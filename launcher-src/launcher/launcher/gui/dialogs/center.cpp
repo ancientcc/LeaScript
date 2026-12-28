@@ -1697,7 +1697,7 @@ void tcenter::ai_handle_list_state_users_bh(const net::tcswamp_finduser_result& 
 	aplt::tcswamp_user& cswamp_user = ai_curr_cswamp_user_;
 	{
 		gui2::tprogress_default_slot slot(std::bind(&net::cswamp_getuserinfo, _1, user.uid,
-			false, std::ref(cswamp_user)));
+			0, false, std::ref(cswamp_user)));
 		bool ret = gui2::run_with_progress(slot, null_str, _("Get user info"), 1000);
 		if (!ret) {
 			return;

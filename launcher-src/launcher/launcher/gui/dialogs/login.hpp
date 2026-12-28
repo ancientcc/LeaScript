@@ -10,7 +10,7 @@ namespace gui2 {
 class tlogin: public tdialog, public trcswamp_login
 {
 public:
-	explicit tlogin(net::truser& current_user);
+	tlogin(net::tcwuser& current_user, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 
 private:
 	/** Inherited from tdialog. */
@@ -24,6 +24,10 @@ private:
 
 	// void app_did_login_status_changed(bool login) override { did_login_status_changed(login); }
 	void app_did_login_status_changed(bool login) override {}
+
+private:
+	// std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls_;
+	// std::map<std::string, aplt::twkocourse>& wkocourses_;
 };
 
 } // namespace gui2

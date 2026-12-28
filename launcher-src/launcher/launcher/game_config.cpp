@@ -544,6 +544,19 @@ void set_last_browse_file_path(const std::string& value)
 	}
 }
 
+std::string working_aplt_bundleid()
+{
+	return preferences::get_str("working_aplt_bundleid");
+}
+
+void set_working_aplt_bundleid(const std::string& value)
+{
+	VALIDATE(!value.empty(), null_str);
+	if (working_aplt_bundleid() != value) {
+		preferences::set_str("working_aplt_bundleid", value);
+	}
+}
+
 std::string wkoscript_dir()
 {
 	return preferences::get_str("wkoscript_dir");
@@ -775,7 +788,7 @@ void save_map_internal(const nav_msgs::OccupancyGrid& map, const std::map<std::s
 	const uint8_t* serialized_map_data = serialized.message_start;
 
 	const std::string bundleid = "com.kos.launcher";
-	tsha1writer sha1file(rspfile, nposm, std::bind(&did_write_rsp_rosmap, _1, bundleid, std::ref(game_config::rose_version), null_str, serialized_map_data, map_len, positions, markers));
+	tsha1writer sha1file(rspfile, nposm, false, std::bind(&did_write_rsp_rosmap, _1, bundleid, std::ref(game_config::rose_version), null_str, serialized_map_data, map_len, positions, markers));
 	sha1file.write();
 }
 

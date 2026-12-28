@@ -35,6 +35,7 @@
 #include "gui/widgets/scroll_panel.hpp"
 #include "gui/widgets/keyboard.hpp"
 #include "gui/widgets/input_view.hpp"
+#include "gui/widgets/toast.hpp"
 #include <preferences.hpp>
 #include "preferences_display.hpp"
 #include "video.hpp"
@@ -216,8 +217,9 @@ twindow::twindow(tdialog& dlg, CVideo& video,
 	, float_vertical_scrollbar_(nullptr)
 	, tooltip_at_(nposm)
 	, float_drag_(nullptr)
-	, float_track_(nullptr)
+	, float_progress_track_(nullptr)
 	, float_mini_track_(nullptr)
+	, float_toast_track_(nullptr)
 	, float_button_("float_button_")
 	, keyboard_widget_(nullptr)
 	, input_view_widget_(nullptr)
@@ -225,6 +227,7 @@ twindow::twindow(tdialog& dlg, CVideo& video,
 	, curr_drag_surf_(nullptr)
 	, event_distributor_(new event::tdistributor(
 			*this, event::tdispatcher::front_child))
+	, toast_(nullptr)
 {
 	twidget::popup_windows ++;
 	enter_orientation(orientation_);
@@ -257,6 +260,11 @@ twindow::twindow(tdialog& dlg, CVideo& video,
 
 twindow::~twindow()
 {
+	VALIDATE(toast_ != nullptr, null_str);
+	toast_->post_show();
+	delete toast_;
+	toast_ = nullptr;
+
 	// SDL_Log("%u {dbg_camera}twindow::~twindow()[1/2] id: %s", SDL_GetTicks(), id_.c_str());
 	if (tprogress_::top_instance == nullptr && keyboard::is_visible()) {
 		keyboard::set_visible(false);
@@ -1015,6 +1023,7 @@ bool twindow::point_in_normal_widget(const int x, const int y, const twidget& wi
 bool twindow::popup_new_window()
 {
 	remove_tooltip();
+	toast_->stop2();
 	draw_float_widgets();
 
 	redraw_ |= tcontainer_::popup_new_window();
@@ -1092,7 +1101,7 @@ void twindow::layout()
 	variables_.add("keyboard_height", variant(settings::keyboard_height / twidget::hdpi_scale));
 
 	int maximum_width = settings::screen_width;
-	if (!automatic_placement_ && w_.has_formula2()) {
+	if (!automatic_placement_ && w_.str_param_not_empty()) {
 		// The hdpi_scale value is unpredictable; after dividing once and then multiplying again, 
 		// it may not return to the original value. so must use round(...)
 		// for example: hdpi_scale = 5.0 / 67, will not original value.
@@ -1100,7 +1109,7 @@ void twindow::layout()
 	}
 
 	int maximum_height = settings::screen_height;
-	if (!automatic_placement_ && h_.has_formula2()) {
+	if (!automatic_placement_ && h_.str_param_not_empty()) {
 		// The hdpi_scale value is unpredictable; after dividing once and then multiplying again, 
 		// it may not return to the original value. so must use round(...)
 		maximum_height = round(h_.to_double(variables_) * twidget::hdpi_scale);
@@ -1201,10 +1210,10 @@ void twindow::layout()
 		size.x = posix_align_ceil2(size.x, hdpi_scale_4_align_floor(twidget::hdpi_scale));
 		size.y = posix_align_ceil2(size.y, hdpi_scale_4_align_floor(twidget::hdpi_scale));
 
-		if (w_.has_formula2()) {
+		if (w_.str_param_not_empty()) {
 			size.x = round(w_.to_double(variables_) * twidget::hdpi_scale);
 		}
-		if (h_.has_formula2()) {
+		if (h_.str_param_not_empty()) {
 			size.y = round(h_.to_double(variables_) * twidget::hdpi_scale);
 		}
 
@@ -1215,10 +1224,11 @@ void twindow::layout()
 		origin.y = y_(variables_) * twidget::hdpi_scale;
 
 		// has calculated size, execut to calculate best size with multiline.
-		tpoint new_size = calculate_best_size_bh(size.x);
-		if (new_size.x > size.x || new_size.y > size.y) {
+
+		tpoint new_bese_size = calculate_best_size_bh(size.x);
+		if (new_bese_size.x > size.x || new_bese_size.y > size.y) {
 			std::stringstream err;
-			err << id_ << ", new_size(" << new_size.x << ", " << new_size.y << ") > size(";
+			err << id_ << ", new_bese_size(" << new_bese_size.x << ", " << new_bese_size.y << ") > size(";
 			err << size.x << ", " << size.y << "), maybe some multi-line widget result to it.";
 			VALIDATE(false, err.str());
 		}
@@ -1477,13 +1487,20 @@ void twindow::insert_float_widget(const twindow_builder::tfloat_widget& builder,
 		widget.set_border("label-tooltip");
 		widget.disable_allow_handle_event();
 
-	} else if (type == flt_track) {
+	} else if (type == flt_progress_track) {
 		// widget.disable_allow_handle_event();
-		float_track_ = float_widgets_.back().get();
+		float_progress_track_ = float_widgets_.back().get();
 
 	} else if (type == flt_mini_track) {
 		// widget.disable_allow_handle_event();
 		float_mini_track_ = float_widgets_.back().get();
+
+	} else if (type == flt_toast_track) {
+		// widget.disable_allow_handle_event();
+		float_toast_track_ = float_widgets_.back().get();
+
+		VALIDATE(toast_ == nullptr, null_str);
+		toast_ = new ttoast(*this);
 
 	} else if (type == flt_button) {
 		tfloat_button& button = float_button_;

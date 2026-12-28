@@ -389,8 +389,10 @@ void imwrite(const texture& tex, const std::string& path)
 
 	surface dst = create_neutral_surface(width, height);
 	{
+		// It must be 'texture_clip_rect_setter' first, followed by 'trender_target_lock'. 
+		// Otherwise, 'SDL_RenderGetClipRect' inside 'clip_rect_setter' will always return {0, 0, 0, 0}.
+		texture_clip_rect_setter clip_rect(nullptr);
 		trender_target_lock target_lock(get_renderer(), tex);
-		texture_clip_rect_setter clip_rect(NULL);
 		surface_lock dst_lock(dst);
 		SDL_RenderReadPixels(get_renderer(), NULL, format, dst->pixels, 4 * width);
 	}
@@ -410,8 +412,10 @@ surface save_texture_to_surface(const texture& tex)
 
 	surface dst = create_neutral_surface(width, height);
 	{
+		// It must be 'texture_clip_rect_setter' first, followed by 'trender_target_lock'. 
+		// Otherwise, 'SDL_RenderGetClipRect' inside 'clip_rect_setter' will always return {0, 0, 0, 0}.
+		texture_clip_rect_setter clip_rect_setter(NULL);
 		trender_target_lock target_lock(get_renderer(), tex);
-		texture_clip_rect_setter clip_rect(NULL);
 		surface_lock dst_lock(dst);
 		SDL_RenderReadPixels(get_renderer(), NULL, format, dst->pixels, 4 * width);
 	}

@@ -318,6 +318,13 @@ void thealth_scene::app_OnMessage(rtc::Message* msg)
 		}
 		break;
 
+	case MSG_COPY_TO_PLANS:
+		{
+			tmsg_data_copy_to_plans* pdata = static_cast<tmsg_data_copy_to_plans*>(msg->pdata);
+			controller_.do_copy_to_plans(pdata->mat2_at);
+		}
+		break;
+
 	default:
 		VALIDATE(false, null_str);
 	}

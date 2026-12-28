@@ -168,7 +168,7 @@ public:
 		did_item_longpress_ = did;
 	}
 
-	int get_at2(const void* cookie) const;
+	int get_at2(uint64_t cookie) const;
 	const tgrid::tchild& get_child(int at) const;
 	void set_boddy(twidget* boddy);
 

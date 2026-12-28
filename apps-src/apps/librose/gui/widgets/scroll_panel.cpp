@@ -70,7 +70,9 @@ tpoint tscroll_panel::calculate_best_size_bh(const int width)
 		return cfg_size;
 	}
 
-	tpoint text_size = content_grid_->calculate_best_size_bh(width);
+	const tspace4 border_size = margin();
+	tpoint text_size = content_grid_->calculate_best_size_bh(width - (border_size.l + border_size.r));
+	// tpoint text_size = content_grid_->calculate_best_size_bh(width);
 
 	// text size must >= minimum size. 
 	const tpoint minimum = get_config_min_text_size();
@@ -102,7 +104,7 @@ tpoint tscroll_panel::calculate_best_size_bh(const int width)
 	}
 
 	// the widget's best size derived from tcontainer_ include margin. 
-	const tspace4 border_size = margin();
+	// const tspace4 border_size = margin();
 	result.x += border_size.l + border_size.r;
 	result.y += border_size.t + border_size.b;
 	return result;

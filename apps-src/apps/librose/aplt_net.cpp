@@ -10,6 +10,7 @@
 #include "base_instance.hpp"
 #include "SDL_image.h"
 #include "chinese.hpp"
+// #include <inttypes.h>
 
 #include <net/base/port_util.h>
 #include <net/base/upload_data_stream.h>
@@ -18,6 +19,7 @@
 
 #include "minizip/minizip.hpp"
 #include "wkoscript.hpp"
+#include "wkocourse.hpp"
 
 #define ERRCODE_LOW_VERSION		-2
 #define ERRCODE_NO_MOBILE		-3
@@ -32,11 +34,9 @@
 #define TIMEOUT_30S		30000
 #define TIMEOUT_45S		45000
 
-// const tuser null_user2;
-// tuser current_user;
+extern void wkocourse_enrolls_to_pref(const std::map<std::string, aplt::twkocourse_enroll>& enrolls);
 
 static int invalid_faceid_in_villageserver = 0;
-
 
 const std::map<int, std::string> material_types {
 	{rspmaterialtype_courseware, "courseware"},
@@ -66,13 +66,13 @@ bool check_vericode_size(const int size)
 	return size == 4 || size == 6;
 }
 
-truser::truser()
+tcwuser::tcwuser()
 	: uid(nposm)
 	, expire_time(nposm)
-	, keepalive(10)
+	, keepalive(10) // 
 {}
 
-void truser::did_logout()
+void tcwuser::did_logout()
 {
 	sessionid.clear();
 	uid = nposm;
@@ -261,16 +261,16 @@ bool cswamp_did_post_agbox(const net::RoseDelegate& delegate, int status, gui2::
 	try {
 		Json::Reader reader;
 		Json::Value json_object;
+		if (game_config::os == os_windows && !data_received.empty()) {
+			tfile file(game_config::preferences_dir + "/4.dat", GENERIC_WRITE, CREATE_ALWAYS);
+			VALIDATE(file.valid(), null_str);
+			posix_fwrite(file.fp, data_received.c_str(), data_received.size());
+		}
 		if (!reader.parse(data_received, json_object)) {
 			utils::string_map symbols;
 			symbols["url"] = entity.url;
 			err << vgettext2("$url   Response is invalid json foramt", symbols);
 		} else {
-			if (game_config::os == os_windows) {
-				tfile file(game_config::preferences_dir + "/4.dat", GENERIC_WRITE, CREATE_ALWAYS);
-				VALIDATE(file.valid(), null_str);
-				posix_fwrite(file.fp, data_received.c_str(), data_received.size());
-			}
 			Json::Value& code_json = json_object["code"];
 			int code = code_json.asInt();
 
@@ -801,9 +801,10 @@ bool cswamp_finduser(gui2::tprogress_& progress,
 class thttp_cswamp_device_getuserinfo: public ihttp_cswamp
 {
 public:
-	thttp_cswamp_device_getuserinfo(gui2::tprogress_& progress, int64_t uid, bool quiet, aplt::tcswamp_user& result)
+	thttp_cswamp_device_getuserinfo(gui2::tprogress_& progress, int64_t uid, uint32_t type, bool quiet, aplt::tcswamp_user& result)
 		: ihttp_cswamp(progress, form_url2("cswamp/device/getuserinfo"), quiet)
 		, uid_(uid)
+		, type_(type)
 		, timeout_(TIMEOUT_10S)
 		, quiet_(quiet)
 		, result_(result)
@@ -819,6 +820,7 @@ private:
 
 private:
 	const int64_t uid_;
+	const uint32_t type_;
 	const int timeout_;
 	const bool quiet_;
 	aplt::tcswamp_user& result_;
@@ -829,9 +831,28 @@ void thttp_cswamp_device_getuserinfo::verify_param()
 	VALIDATE(uid_ > 0, null_str);
 }
 
+const std::map<int, std::string> userinfo_types = {
+	{userinfo_material, "material"},
+	{userinfo_course, "course"},
+};
+
 bool thttp_cswamp_device_getuserinfo::pre(Json::Value& json_params) const
 {
 	json_params["uid"] = uid_;
+
+	std::string type_str;
+	int types[] = {userinfo_material, userinfo_course};
+	int NUM = sizeof(types) / sizeof(types[0]);
+	for (int at = 0; at < NUM; at ++) {
+		int flag = types[at];
+		if (type_ & flag) {
+			if (!type_str.empty()) {
+				type_str.append(",");
+			}
+			type_str.append(userinfo_types.find(flag)->second);
+		}
+	}
+	json_params["type"] = type_str;
 
 	return true;
 }
@@ -860,6 +881,49 @@ std::string thttp_cswamp_device_getuserinfo::post(Json::Value& results)
 				}
 			}
 		}
+
+		Json::Value& json_courses = results["course"];
+		if (json_courses.isArray()) {
+			aplt::tcswamp_course tmp;
+			int course_size = json_courses.size();
+			std::map<std::string, int> existed_id2s;
+			for (int at = 0; at < course_size; at ++) {
+				tmp.clear();
+
+				const Json::Value& item = json_courses[at];
+				tmp.aplt = item["aplt"].asString();
+				tmp.course_id = item["course_id"].asString();
+				tmp.uid = item["uid"].asInt64();
+				tmp.price = item["price"].asInt();
+				tmp.purchase = item["purchase"].asInt64();
+				tmp.active = item["active"].asInt64();
+				if (tmp.active == 0) {
+					tmp.active = nposm;
+				}
+				
+				if (tmp.valid()) {
+					std::string id2 = utils::join_app_prefix_id(tmp.aplt, tmp.course_id);
+					SDL_Log("(cswamp)[%i/%i]id2: %s, purchase: %" PRId64 ", active: %" PRId64 " ", 
+						at, course_size, id2.c_str(), tmp.purchase, tmp.active);
+
+					std::map<std::string, int>::iterator found_it = existed_id2s.find(id2);
+					if (found_it != existed_id2s.end()) {
+						int existed_at = found_it->second;
+						aplt::tcswamp_course& existed = result_.courses[existed_at];
+						if (tmp.purchase > existed.purchase) {
+							existed = tmp;
+
+						} else {
+							continue;
+						}
+					} else {
+						existed_id2s.insert(std::make_pair(id2, result_.courses.size()));
+					}
+
+					result_.courses.push_back(tmp);
+				}
+			}
+		}
 	}
 
 	if (!result_.valid()) {
@@ -868,12 +932,18 @@ std::string thttp_cswamp_device_getuserinfo::post(Json::Value& results)
 	return null_str;
 }
 
-bool cswamp_getuserinfo(gui2::tprogress_& progress, int64_t uid, bool quiet, aplt::tcswamp_user& result)
+bool cswamp_getuserinfo(gui2::tprogress_& progress, int64_t uid, uint32_t type, bool quiet, aplt::tcswamp_user& result)
 {
-	thttp_cswamp_device_getuserinfo entity(progress, uid, quiet, result);
+	thttp_cswamp_device_getuserinfo entity(progress, uid, type, quiet, result);
 	return cswamp_do_agbox(progress, entity, false, false);
 }
 
+bool cswamp_getuserinfo2(int64_t uid, uint32_t type, bool quiet, aplt::tcswamp_user& result)
+{
+	gui2::tprogress_default_slot slot(std::bind(&net::cswamp_getuserinfo, _1, uid, type,
+		quiet, std::ref(result)));
+	return gui2::run_with_progress(slot, null_str, _("Get user info"), 1000);
+}
 
 // cswamp/device/uploadfile
 class thttp_cswamp_device_uploadfile: public ihttp_cswamp
@@ -1303,7 +1373,7 @@ bool cswamp_vericode(gui2::tprogress_& progress, const std::string& mobile, int 
 }
 
 
-bool cswamp_vericode2(truser& user, const std::string& mobile, int type, int timeout, bool quiet)
+bool cswamp_vericode2(tcwuser& user, const std::string& mobile, int type, int timeout, bool quiet)
 {
 	VALIDATE(!mobile.empty(), null_str);
 
@@ -1440,7 +1510,7 @@ static std::string login_devicename()
 	return devicename;
 }
 
-bool cswamp_register2(truser& user, const std::string& mobile, const std::string& password, const std::string& vericode, int timeout, bool quiet)
+bool cswamp_register2(tcwuser& user, const std::string& mobile, const std::string& password, const std::string& vericode, int timeout, bool quiet)
 {
 	VALIDATE(!mobile.empty(), null_str);
 	VALIDATE(!password.empty(), null_str);
@@ -1564,11 +1634,19 @@ bool cswamp_login(gui2::tprogress_& progress, int username_type, int password_ty
 	return cswamp_do_agbox(progress, entity, false, false);
 }
 
-bool cswamp_login2(truser& user, int username_type, int password_type, const std::string& username, const std::string& password, int timeout, bool quiet)
+#define app_can_follow_wkocourse(app_code)	((app_code) == aplt::app_kdesktop)
+
+bool cswamp_login2(tcwuser& user, int username_type, int password_type, const std::string& username, const std::string& password, int timeout, bool quiet,
+	std::map<std::string, aplt::twkocourse_enroll>* p_enrolls, std::map<std::string, aplt::twkocourse>* p_wkocourses)
 {
 	VALIDATE(!username.empty(), null_str);
 	VALIDATE(!password.empty(), null_str);
 	VALIDATE(!user.deviceid.empty(), null_str);
+	if (p_enrolls != nullptr) {
+		VALIDATE(p_wkocourses != nullptr, null_str);
+	} else {
+		VALIDATE(p_wkocourses == nullptr, null_str);
+	}
 
 	// net::tcswamp_login_result result;
 	const std::string devicename = login_devicename();
@@ -1606,10 +1684,112 @@ bool cswamp_login2(truser& user, int username_type, int password_type, const std
 	preferences::set_login_username(user.username);
 	preferences::set_login_mobile(user.mobile);
 
+	if (!user.valid()) {
+		return false;
+	}
+
+	if (p_enrolls == nullptr) {
+		return true;
+	}
+	VALIDATE(p_wkocourses != nullptr, null_str);
+
+	if (!app_can_follow_wkocourse(game_config::app_code)) {
+		return true;
+	}
+
+	std::map<std::string, aplt::twkocourse_enroll>& enrolls = *p_enrolls;
+	std::map<std::string, aplt::twkocourse>& wkocourses = *p_wkocourses;
+
+	aplt::tcswamp_user cswamp_user;
+	bool ret2 = cswamp_getuserinfo2(user.uid, net::userinfo_course, true, cswamp_user);
+	if (ret2) {
+		std::set<std::string> cswamp_id2s;
+		int count = cswamp_user.courses.size();
+		bool enrolls_dirty = false;
+		for (int at = 0; at < count; at ++) {
+			const aplt::tcswamp_course& cswamp_course = cswamp_user.courses[at];
+			std::string id2 = utils::join_app_prefix_id(cswamp_course.aplt, cswamp_course.course_id);
+/*
+			SDL_Log("(login2)[%i/%i]id2: %s, purchase: %" PRId64 ", active: %" PRId64 " ", 
+				at, count, id2.c_str(), cswamp_course.purchase, cswamp_course.active);
+			if (id2 == "aplt.leagor.khomelua__posture_fix_30days") {
+				int ii = 0;
+			}
+*/
+			if (enrolls.count(id2) != 0) {
+				aplt::twkocourse_enroll& enroll = enrolls.find(id2)->second;
+				if (enroll.purchase != cswamp_course.purchase) {
+					// The purchase time on the server shall prevail.
+					enroll.purchase = cswamp_course.purchase;
+
+					if (enroll.active != nposm && enroll.active < enroll.purchase) {
+						// since use server's purchase, local's is old, it's active should nposm.
+						enroll.active = nposm;
+						enroll.active_day_at = 0;
+					}
+					enrolls_dirty = true;
+				}
+				if (cswamp_course.active > 0) {
+					if (enroll.active != cswamp_course.active) {
+						// The active time on the server shall prevail.
+						enroll.active = cswamp_course.active;
+						enrolls_dirty = true;
+					}
+
+				} else {
+					if (enroll.active == nposm && wkocourses.count(enroll.id2) != 0) {
+						const aplt::twkocourse& course = wkocourses.find(id2)->second;
+						int64_t force_active_ts = enroll.calc_force_active(course.grace_period_days);
+						int64_t t = time(nullptr);
+						if (t > force_active_ts) {
+							enroll.active = t;
+							enrolls_dirty = true;
+						}
+					}
+					// The course on the server is not activated.
+					if (enroll.active > 0) {
+						cswamp_activecourse2(user, cswamp_course.aplt, cswamp_course.course_id, enroll.active, nposm, true);
+					}
+				}
+				if (enroll.price != cswamp_course.price) {
+					// The purchase time on the server shall prevail.
+					enroll.price = cswamp_course.price;
+					enrolls_dirty = true;
+				}
+			} else {
+				// insert this id2 to preference.
+				std::pair<std::map<std::string, aplt::twkocourse_enroll>::iterator, bool> ins = enrolls.insert(std::make_pair(id2, aplt::twkocourse_enroll()));
+				VALIDATE(ins.second, null_str);
+
+				aplt::twkocourse_enroll& enroll = ins.first->second;
+				enroll.do_purchase(cswamp_course.aplt, cswamp_course.course_id, cswamp_course.price);
+				if (cswamp_course.active != nposm) {
+					enroll.active = cswamp_course.active;
+					// enroll.active_day_at = WKO_DFLT_ACTIVE_DAY_AT;
+				}
+				enrolls_dirty = true;
+			}
+			cswamp_id2s.insert(id2);
+		}
+		for (std::map<std::string, aplt::twkocourse_enroll>::iterator it = enrolls.begin(); it != enrolls.end(); ) {
+			const std::string& id2 = it->first;
+			if (cswamp_id2s.count(id2) == 0) {
+				enrolls.erase(it ++);
+				enrolls_dirty = true;
+			} else {
+				++ it;
+			}
+		}
+		if (enrolls_dirty) {
+			wkocourse_enrolls_to_courses(instance->applets(), enrolls, wkocourses);
+			wkocourse_enrolls_to_pref(enrolls);
+		}
+	}
+
 	return ret;
 }
 
-void cswamp_login3(truser& user)
+void cswamp_login3(tcwuser& user, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
 {
 	if (preferences::login_pwcookie().empty()) {
 		return;
@@ -1620,7 +1800,8 @@ void cswamp_login3(truser& user)
 		preferences::login_mobile(): preferences::login_username();
 	std::string cookie = preferences::login_pwcookie();
 	if (username_type != nposm && !username.empty() && !cookie.empty()) {
-		net::cswamp_login2(user, username_type, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true);
+		net::cswamp_login2(user, username_type, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true,
+			&enrolls, &wkocourses);
 	}
 }
 
@@ -1724,7 +1905,7 @@ bool cswamp_resetpwd(gui2::tprogress_& progress, const std::string& mobile, cons
 	return cswamp_do_agbox(progress, entity, false, false);
 }
 
-bool cswamp_resetpwd2(truser& user, const std::string& mobile, const std::string& vericode, const std::string& password, int timeout, bool quiet)
+bool cswamp_resetpwd2(tcwuser& user, const std::string& mobile, const std::string& vericode, const std::string& password, int timeout, bool quiet)
 {
 	VALIDATE(!vericode.empty(), null_str);
 	VALIDATE(!password.empty(), null_str);
@@ -1788,7 +1969,7 @@ bool cswamp_updateusername(gui2::tprogress_& progress, const std::string& sessio
 	return cswamp_do_agbox(progress, entity, false, false);
 }
 
-bool cswamp_updateusername2(truser& user, const std::string& username, int timeout, bool quiet)
+bool cswamp_updateusername2(tcwuser& user, const std::string& username, int timeout, bool quiet)
 {
 	VALIDATE(user.valid(), null_str);
 	VALIDATE(user.username != username, null_str);
@@ -1858,7 +2039,7 @@ bool cswamp_eraseuser(gui2::tprogress_& progress, const std::string& sessionid, 
 	return cswamp_do_agbox(progress, entity, false, false);
 }
 
-bool cswamp_eraseuser2(truser& user, const std::string& vericode, int timeout, bool quiet)
+bool cswamp_eraseuser2(tcwuser& user, const std::string& vericode, int timeout, bool quiet)
 {
 	VALIDATE(user.valid(), null_str);
 	VALIDATE(!vericode.empty(), null_str);
@@ -1873,6 +2054,172 @@ bool cswamp_eraseuser2(truser& user, const std::string& vericode, int timeout, b
 	user.did_logout();
 	user.username.clear();
 	preferences::set_login_pwcookie(user.pwcookie);
+
+	return ret;
+}
+
+// cswamp --> device/preorder
+class thttp_cswamp_device_preorder: public ihttp_cswamp
+{
+public:
+	thttp_cswamp_device_preorder(gui2::tprogress_& progress, const std::string& sessionid, const std::string& aplt, const std::string& course_id, int total_days, int grace_period_days, int price, 
+		int timeout, bool quiet, std::string& orderinfo)
+		: ihttp_cswamp(progress, form_url2("cswamp/device/preorder"), quiet)
+		, sessionid_(sessionid)
+		, aplt_(aplt)
+		, course_id_(course_id)
+		, total_days_(total_days)
+		, grace_period_days_(grace_period_days)
+		, price_(price)
+		, timeout_(timeout)
+		, quiet_(quiet)
+		, orderinfo_(orderinfo)
+	{
+		orderinfo_.clear();
+	}
+
+private:
+	void verify_param() override;
+	int timeout_ms() const override { return timeout_; }
+	bool pre(Json::Value& json_params) const override;
+	std::string post(Json::Value& results) override;
+
+private:
+	const std::string sessionid_;
+	const std::string aplt_;
+	const std::string course_id_;
+	int total_days_;
+	int grace_period_days_;
+	int price_; 
+	int timeout_;
+	bool quiet_;
+	std::string& orderinfo_;
+};
+
+void thttp_cswamp_device_preorder::verify_param()
+{
+	VALIDATE(!sessionid_.empty(), null_str);
+	VALIDATE(is_bundleid(aplt_), null_str);
+	VALIDATE(!course_id_.empty(), null_str);
+	VALIDATE(is_valid_total_days(total_days_), null_str);
+	VALIDATE(is_valid_grace_period_days(grace_period_days_), null_str);
+	VALIDATE(is_valid_wkocourse_price(price_), null_str);
+}
+
+bool thttp_cswamp_device_preorder::pre(Json::Value& json_params) const
+{
+	json_params["sessionid"] = sessionid_;
+	json_params["aplt"] = aplt_;
+	json_params["course_id"] = course_id_;
+	json_params["total_days"] = total_days_;
+	json_params["grace_period_days"] = grace_period_days_;
+	json_params["price"] = price_;
+
+	return true;
+}
+
+std::string thttp_cswamp_device_preorder::post(Json::Value& results)
+{
+	orderinfo_ = results["orderinfo"].asString();
+	return null_str;
+}
+
+bool cswamp_preorder(gui2::tprogress_& progress, const std::string& sessionid, const std::string& aplt, const std::string& course_id, int total_days, int grace_period_days, int price, 
+	int timeout, bool quiet, std::string& orderinfo)
+{
+	thttp_cswamp_device_preorder entity(progress, sessionid, aplt, course_id, total_days, grace_period_days, price, 
+		timeout == nposm? TIMEOUT_NORMAL: timeout, quiet, orderinfo);
+	return cswamp_do_agbox(progress, entity, false, false);
+}
+
+bool cswamp_preorder2(tcwuser& user, const std::string& aplt, const std::string& course_id, int total_days, int grace_period_days, int price, 
+	int timeout, bool quiet, std::string& orderinfo)
+{
+	VALIDATE(user.valid(), null_str);
+
+	gui2::tprogress_default_slot slot(std::bind(&net::cswamp_preorder, _1, 
+			user.sessionid, aplt, course_id, total_days, grace_period_days, price, timeout, quiet, std::ref(orderinfo)));
+	bool ret = gui2::run_with_progress(slot, null_str, _("Prepare for in-app purchase"), 1500);
+	if (!ret) {
+		return false;
+	}
+
+	return ret;
+}
+
+// cswamp --> device/activecourse
+class thttp_cswamp_device_activecourse: public ihttp_cswamp
+{
+public:
+	thttp_cswamp_device_activecourse(gui2::tprogress_& progress, const std::string& sessionid, const std::string& aplt, const std::string& course_id, int64_t active_ts,
+		int timeout, bool quiet)
+		: ihttp_cswamp(progress, form_url2("cswamp/device/activecourse"), quiet)
+		, sessionid_(sessionid)
+		, aplt_(aplt)
+		, course_id_(course_id)
+		, active_ts_(active_ts)
+		, timeout_(timeout)
+		, quiet_(quiet)
+	{
+	}
+
+private:
+	void verify_param() override;
+	int timeout_ms() const override { return timeout_; }
+	bool pre(Json::Value& json_params) const override;
+	std::string post(Json::Value& results) override;
+
+private:
+	const std::string sessionid_;
+	const std::string aplt_;
+	const std::string course_id_;
+	int64_t active_ts_;
+	int timeout_;
+	bool quiet_;
+};
+
+void thttp_cswamp_device_activecourse::verify_param()
+{
+	VALIDATE(!sessionid_.empty(), null_str);
+	VALIDATE(is_bundleid(aplt_), null_str);
+	VALIDATE(!course_id_.empty(), null_str);
+	VALIDATE(active_ts_ > 0, null_str);
+}
+
+bool thttp_cswamp_device_activecourse::pre(Json::Value& json_params) const
+{
+	json_params["sessionid"] = sessionid_;
+	json_params["aplt"] = aplt_;
+	json_params["course_id"] = course_id_;
+	json_params["active"] = active_ts_;
+
+	return true;
+}
+
+std::string thttp_cswamp_device_activecourse::post(Json::Value& results)
+{
+	return null_str;
+}
+
+bool cswamp_activecourse(gui2::tprogress_& progress, const std::string& sessionid, const std::string& aplt, const std::string& course_id, int64_t active_ts, 
+	int timeout, bool quiet)
+{
+	thttp_cswamp_device_activecourse entity(progress, sessionid, aplt, course_id, active_ts, 
+		timeout == nposm? TIMEOUT_NORMAL: timeout, quiet);
+	return cswamp_do_agbox(progress, entity, false, false);
+}
+
+bool cswamp_activecourse2(tcwuser& user, const std::string& aplt, const std::string& course_id, int64_t active_ts,
+	int timeout, bool quiet)
+{
+	VALIDATE(user.valid(), null_str);
+
+	gui2::tprogress_default_slot slot(std::bind(&net::cswamp_activecourse, _1, 
+			user.sessionid, aplt, course_id, active_ts, timeout, quiet));
+	bool ret = gui2::run_with_progress(slot, null_str, _("Active course"), 1500);
+	if (!ret) {
+		return false;
+	}
 
 	return ret;
 }
@@ -2018,8 +2365,8 @@ bool thttp_cswamp_device_addevent::pre_binary(Json::Value& json_params, tuint8da
 	json_params["sessionid"] = sessionid_;
 	json_params["time"] = ts_;
 	json_params["type"] = cswamp_event_types.find(type_)->second;
-	if (receiver_uid_ != nposm) {
-		json_params["receiver_uid"] = receiver_uid_;
+	if (receiver_uid_ != uid_nposm) {
+		json_params["receiver_uids"] = str_cast(receiver_uid_);
 	}
 	json_params["event"] = json_event_;
 	json_params["imageformat"] = image_format_ != nposm? image_formats[image_format_]: null_str;
@@ -2072,7 +2419,7 @@ bool cswamp_addevent(gui2::tprogress_& progress, const std::string& sessionid, i
 	return cswamp_do_agbox(progress, entity, true, false);
 }
 
-bool cswamp_addevent2(truser& user, int64_t ts, int type, int64_t receiver_uid, const Json::Value& json_event, int image_format, const std::vector<timage_pair>& images, bool quiet)
+bool cswamp_addevent2(tcwuser& user, int64_t ts, int type, int64_t receiver_uid, const Json::Value& json_event, int image_format, const std::vector<timage_pair>& images, bool quiet)
 {
 	VALIDATE(user.valid(), null_str);
 
@@ -2151,7 +2498,8 @@ std::string thttp_cswamp_device_getevent::post_binary(const uint8_t* data, int s
 
 	Json::Value& event_list = json_events_;
 	if (event_list.isArray()) {
-		for (int at = 0; at < (int)event_list.size(); at ++) {
+		int event_count = event_list.size();
+		for (int at = 0; at < event_count; at ++) {
 			const Json::Value& json_event = event_list[at];
 
 			// events_.push_back(trobot_event());
@@ -2168,7 +2516,8 @@ std::string thttp_cswamp_device_getevent::post_binary(const uint8_t* data, int s
 
 			const Json::Value& image_list = json_event["images"];
 			if (image_list.isArray()) {
-				for (int at2 = 0; at2 < (int)image_list.size(); at2 ++) {
+				int image_count = image_list.size();
+				for (int at2 = 0; at2 < image_count; at2 ++) {
 					const Json::Value& json_image = image_list[at2];
 					const std::string desc = json_image["desc"].asString();
 					int offset = json_image["offset"].asInt();
@@ -2176,7 +2525,18 @@ std::string thttp_cswamp_device_getevent::post_binary(const uint8_t* data, int s
 					if (offset < 0 || size <= 0 || offset + size > imagesize) {
 						return "image's offset or size error";
 					}
-					new_event.images.push_back(timage_pair(desc, data + offset, size));
+
+					if (new_event.revise.op_type == aplt::twkorevise::optype_upload_user) {
+						// std::string tmp_dir = get_saves_health_tmp_dir();
+						// char filename[512];
+						// SDL_snprintf(filename, sizeof(filename), "evt%s/%" PRId64 "_%" PRId64 "_user%i.pb", 
+						//	tmp_dir.c_str(), new_event.revise.evt_ts, new_event.revise.uid, at2);
+						std::string filename = new_event.revise.filename_for_upload_user(at2);
+						write_file(filename, data + offset, size);
+
+					} else {
+						new_event.images.push_back(timage_pair(desc, data + offset, size));
+					}
 /*
 					char filename[256];
 					SDL_snprintf(filename, sizeof(filename), "%s/evt(%i)-img(%i)-offset(%i)-size(%i).png", 

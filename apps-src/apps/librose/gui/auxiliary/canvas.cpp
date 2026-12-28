@@ -1038,11 +1038,12 @@ public:
 	/** Implement shape::draw(). */
 	void draw(texture& canvas, const int canvas_width, const int canvas_height, const game_logic::map_formula_callable& variables, std::vector<SDL_Rect>& drawn_rects);
 
-	void set_default_fields(int font_size, int color_tpl, int maximum_width) 
+	void set_default_fields(int font_size, int color_tpl, int maximum_width, uint32_t exclusive_color) 
 	{ 
 		default_font_size_ = font_size; 
 		default_color_tpl_ = color_tpl;
 		default_maximum_width_ = maximum_width;
+		exclusive_color_ = exclusive_color;
 	}
 
 private:
@@ -1076,6 +1077,7 @@ private:
 	int default_font_size_;
 	int default_color_tpl_;
 	int default_maximum_width_;
+	uint32_t exclusive_color_;
 
 	enum {hdpi_x, hdpi_y, hdpi_count};
 	bool hdpi_off_[hdpi_count];
@@ -1096,6 +1098,7 @@ ttext::ttext(const config& cfg)
 	, default_font_size_(0)
 	, default_color_tpl_(0)
 	, default_maximum_width_(0)
+	, exclusive_color_(0)
 {
 	VALIDATE(font_size_ == 0, "'[text]font_size' has been deprecated and replaced with '[resolution]text_font_size'");
 	type = tcanvas::text_shape;
@@ -1148,7 +1151,9 @@ void ttext::draw(texture& canvas, const int canvas_width, const int canvas_heigh
 	VALIDATE(font_size != 0, _("Text has a font size of 0."));
 
 	uint32_t argb = color_;
-	if (color_ == FORMULA_COLOR) {
+	if (exclusive_color_ != 0) {
+		argb = exclusive_color_;
+	} else if (color_ == FORMULA_COLOR) {
 		tformula<unsigned> f(color_str_);
 		argb = f(variables);
 	} else if (color_ >= PREDEFINE_COLOR && color_ < PREDEFINE_COLOR + theme::tpl_colors) {
@@ -1303,7 +1308,7 @@ void tblit::draw(texture& canvas, const int canvas_width, const int canvas_heigh
 			, _("Image doesn't fit on canvas.")
 			, (formatter() << "h = " << static_cast<int>(h) << ".").str());
 
-	if ((!w && w_.has_formula2()) || (!h && h_.has_formula2())) { 
+	if ((!w && w_.str_param_not_empty()) || (!h && h_.str_param_not_empty())) { 
 		return;
 	}
 	if (!w) {
@@ -1572,7 +1577,7 @@ void tcanvas::draw(const tcontrol& widget, const SDL_Rect& canvas_clip_rect, boo
 				if (shape.type == text_shape) {
 					// this is text shape
 					ttext* text = dynamic_cast<ttext*>(&shape);
-					text->set_default_fields(widget.get_text_font_size(), widget.get_text_color_tpl(), widget.get_maximum_text_width_4_camvas());
+					text->set_default_fields(widget.get_text_font_size(), widget.get_text_color_tpl(), widget.get_maximum_text_width_4_camvas(), widget.get_exclusive_text_font_color());
 
 				} else if (shape.type == anim_shape) {
 					// this is animation shape

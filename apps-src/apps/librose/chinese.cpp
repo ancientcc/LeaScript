@@ -686,9 +686,6 @@ std::string calculate_string_pinyin(const std::string& utf8str)
 //
 // pinyin section
 //
-#define SYMBOL_DASH			0x2014	// chinese (--)
-#define SYMBOL_ELLIPSIS		0x2026	// chinese (.......)
-
 tpinyin::tusing_id_lock::tusing_id_lock(tpinyin& pinyin, int id)
 	: pinyin_(pinyin)
 {
@@ -734,8 +731,8 @@ tpinyin::tpinyin()
 
 	reset();
 
-	pair_symbols_.insert(SYMBOL_DASH);
-	pair_symbols_.insert(SYMBOL_ELLIPSIS);
+	pair_symbols_.insert(CN_PUNCT_DASH);
+	pair_symbols_.insert(CN_PUNCT_ELLIPSIS);
 
 	standstill_.insert(std::make_pair(0x0021, 1000)); // english (!)
 	standstill_.insert(std::make_pair(0x002c, 500)); // english (,)
@@ -744,8 +741,8 @@ tpinyin::tpinyin()
 	standstill_.insert(std::make_pair(0x003b, 750)); // english (;)
 	standstill_.insert(std::make_pair(0x003f, 1000)); // english (?)
 
-	standstill_.insert(std::make_pair(SYMBOL_DASH, 500));		// chinese (--)
-	standstill_.insert(std::make_pair(SYMBOL_ELLIPSIS, 1000));	// chinese (.......)
+	standstill_.insert(std::make_pair(CN_PUNCT_DASH, 500));		// chinese (--)
+	standstill_.insert(std::make_pair(CN_PUNCT_ELLIPSIS, 1000));	// chinese (.......)
 	standstill_.insert(std::make_pair(0x3001, 400)); // chinese (\ a slight-pause mark)
 	standstill_.insert(std::make_pair(0x3002, 1000)); // chinese (.)
 	standstill_.insert(std::make_pair(0xff01, 1000)); // chinese (!)
@@ -2522,7 +2519,7 @@ bool xchange_pinyin_rsp_ver_1_and_11(const std::string& rsp_1, const std::string
 	const std::string& src_filename = to_11? rsp_1: rsp_11;
 	const std::string& dst_filename = to_11? rsp_11: rsp_1;
 
-	tsha1writer sha1file(dst_filename, nposm, std::bind(&did_write_xchange_rsp_pinyin, _1, std::ref(src_filename), to_11));
+	tsha1writer sha1file(dst_filename, nposm, false, std::bind(&did_write_xchange_rsp_pinyin, _1, std::ref(src_filename), to_11));
 	return sha1file.write();
 }
 

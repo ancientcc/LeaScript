@@ -212,7 +212,7 @@ int trpy_sensor::pitch_vertical_level(float* pitch_ptr) const
 	if (pitch_ <= -87) {
 		result = level_ok;
 
-	} else if (pitch_ <= -85) {
+	} else if (pitch_ <= -86) {
 		result = level_warn;
 	}
 	return result;

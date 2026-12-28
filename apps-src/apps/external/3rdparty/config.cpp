@@ -319,6 +319,14 @@ config::attribute_value& config::attribute_value::from_string(const std::string 
 		return *this;
 	}
 
+	bool is_integer = false;
+	int64_t tmp_i64 = utils::to_int64(v, false, &is_integer);
+	if (is_integer) {
+		type_ = var_type_integer;
+		int_value_ = tmp_i64;
+		return *this;
+	}
+	
 	// Attempt to convert to a number.
 	char *eptr;
 

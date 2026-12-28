@@ -384,6 +384,7 @@ static void setup_user_data_dir()
 
 	create_directory_if_missing(dir_path + "/saves/logs");
 	create_directory_if_missing(dir_path + "/saves/health");
+	create_directory_if_missing(dir_path + "/saves/health/tmp");
 }
 
 void set_preferences_dir(std::string path)

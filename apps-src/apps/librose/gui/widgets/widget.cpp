@@ -21,6 +21,7 @@
 #include "gui/dialogs/dialog.hpp"
 #include "rose_config.hpp"
 
+
 namespace gui2 {
 
 int cfg_2_os_size(const int cfg_size)

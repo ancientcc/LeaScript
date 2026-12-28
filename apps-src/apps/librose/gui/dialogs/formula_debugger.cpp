@@ -79,7 +79,7 @@ void tformula_debugger::pre_show()
 		for(int d = 0; d < c; ++d) {
 			stack_text << indent;
 		}
-		stack_text << "#" << ht::generate_format(i.counter(), color_to_uint32(font::GOOD_COLOR))
+		stack_text << "#" << ht::generate_format(str_cast(i.counter()), color_to_uint32(font::GOOD_COLOR))
 				<<": \""<< ht::generate_format(i.name(), color_to_uint32(font::GOOD_COLOR))
 				<< "\": '" << i.str() << "' " << std::endl;
 		++c;
@@ -98,11 +98,11 @@ void tformula_debugger::pre_show()
 			execution_text << indent;
 		}
 		if(!i.evaluated()) {
-			execution_text << "#" << ht::generate_format(i.counter(), color_to_uint32(font::GOOD_COLOR))
+			execution_text << "#" << ht::generate_format(str_cast(i.counter()), color_to_uint32(font::GOOD_COLOR))
 					<< ": \"" << ht::generate_format(i.name(), color_to_uint32(font::GOOD_COLOR))
 					<< "\": '" << i.str() << "' " << std::endl;
 		} else {
-			execution_text << "#" << ht::generate_format(i.counter(), color_to_uint32(font::BLUE_COLOR))
+			execution_text << "#" << ht::generate_format(str_cast(i.counter()), color_to_uint32(font::BLUE_COLOR))
 					<< ": \"" << ht::generate_format(i.name(), color_to_uint32(font::BLUE_COLOR))
 					<< "\": '" << i.str() << "' = "
 					<< ht::generate_format(i.value().to_debug_string(NULL,false), color_to_uint32(font::BAD_COLOR))

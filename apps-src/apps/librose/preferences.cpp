@@ -79,7 +79,7 @@ void tapp_preferences::load_prefs(const std::string& prefs_file)
 		// Power down, restart, will destroy the 'preferences'. 
 		// Here's a copy of it to see what kind of destruction it is.
 		const std::string prefs_startup = get_user_data_dir() + "/preferences_startup";
-		SDL_CopyFiles(get_prefs_file().c_str(), prefs_startup.c_str());
+		SDL_CopyFiles(get_prefs_file().c_str(), prefs_startup.c_str(), SDL_FALSE);
 	}
 
 	std::string stream;

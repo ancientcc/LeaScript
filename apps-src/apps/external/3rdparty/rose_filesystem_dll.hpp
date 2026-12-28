@@ -39,6 +39,7 @@
 #include "rose_string_utils.hpp"
 
 extern LIB3RDPARTY_DECL const std::string backup_postfix;
+extern LIB3RDPARTY_DECL const std::string tmp_postfix;
 
 LIB3RDPARTY_DECL void backup_did_file_write_simple(const std::string& file, int backup_type);
 typedef void (*fbackup_did_file_write)(const std::string& file, int backup_type);
@@ -47,7 +48,8 @@ extern LIB3RDPARTY_DECL fbackup_did_file_write backup_did_file_write;
 class LIB3RDPARTY_DECL tbakreader: public tfile
 {
 public:
-	explicit tbakreader(const std::string& src_name, bool use_backup, const std::function<bool (tfile& file, int64_t dsize, bool bak)>& did_read);
+	tbakreader(const std::string& src_name, bool use_backup, const std::function<bool (tfile& file, int64_t dsize, bool bak)>& did_read);
+	virtual ~tbakreader() {}
 
 	virtual int64_t read();
 
@@ -61,7 +63,7 @@ protected:
 class LIB3RDPARTY_DECL tsha1reader: public tbakreader
 {
 public:
-	explicit tsha1reader(const std::string& src_name, bool use_backup, const std::function<bool (tfile& file, int64_t dsize, bool bak)>& did_read)
+	tsha1reader(const std::string& src_name, bool use_backup, const std::function<bool (tfile& file, int64_t dsize, bool bak)>& did_read)
 		: tbakreader(src_name, use_backup, did_read)
 	{}
 
@@ -76,14 +78,17 @@ enum {backup_on_fixed_delay, backup_on_idle, backup_type_count};
 class LIB3RDPARTY_DECL tbakwriter
 {
 public:
-	explicit tbakwriter(const std::string& src_name, int backup_type, const std::function<bool (tfile& file)>& did_write, const std::function<bool ()>& did_pre_write = NULL);
+	tbakwriter(const std::string& src_name, int backup_type, bool sync_data, const std::function<bool (tfile& file)>& did_write, const std::function<bool ()>& did_pre_write = NULL);
+	virtual ~tbakwriter() {}
 
 	virtual bool write();
 
 protected:
 	const std::string src_name_;
 	std::string bak_name_;
+	std::string tmp_name_;
 	int backup_type_;
+	bool sync_data_;
 	const std::function<bool ()> did_pre_write_;
 	const std::function<bool (tfile& file)> did_write_;
 };
@@ -91,8 +96,8 @@ protected:
 class LIB3RDPARTY_DECL tsha1writer: public tbakwriter
 {
 public:
-	explicit tsha1writer(const std::string& src_name, int backup_type, const std::function<bool (tfile& file)>& did_write)
-		: tbakwriter(src_name, backup_type, did_write)
+	tsha1writer(const std::string& src_name, int backup_type, bool sync_data, const std::function<bool (tfile& file)>& did_write)
+		: tbakwriter(src_name, backup_type, sync_data, did_write)
 	{}
 
 	bool write() override;
@@ -149,7 +154,10 @@ LIB3RDPARTY_DECL void write_file(const std::string& fname, const void* data, int
 LIB3RDPARTY_DECL int64_t file_size(const std::string& fname);
 LIB3RDPARTY_DECL time_t file_3times(const std::string& fname, time_t* creation_time, time_t* last_access_time);
 
-LIB3RDPARTY_DECL std::string get_saves_logs_path();
+LIB3RDPARTY_DECL std::string get_saves_fans_dir();
+LIB3RDPARTY_DECL std::string get_saves_health_dir();
+LIB3RDPARTY_DECL std::string get_saves_health_tmp_dir();
+LIB3RDPARTY_DECL std::string get_saves_logs_dir();
 
 LIB3RDPARTY_DECL std::string get_aplt_user_data_dir(const std::string& lua_bundleid);
 LIB3RDPARTY_DECL std::string get_aplt_prefs_file(const std::string& lua_bundleid);

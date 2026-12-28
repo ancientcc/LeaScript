@@ -1353,14 +1353,15 @@ LIB3RDPARTY_DECL void list_wkoscript_files_by_type(const std::string& wkoscript_
 //
 // twkorevise
 //
-extern LIB3RDPARTY_DECL std::map<int, tcode3> wko_revise_obj_types;
+// extern LIB3RDPARTY_DECL std::map<int, tcode3> wko_revise_obj_types;
 extern LIB3RDPARTY_DECL std::map<int, tcode3> wko_revise_op_types;
 
 class DECLSPEC twkorevise
 {
 public:
-	enum {objtype_wkoscript, objtype_health_dat, objtype_count};
-	enum {optype_comment, optype_upload, optype_count};
+	// enum {objtype_wkoscript, objtype_health_dat, objtype_msg, objtype_count};
+	enum {optype_comment, optype_upload_health_dat, 
+		optype_mass_send, optype_upload_user, optype_count};
 
 	static bool is_may_valid_string(const std::string& str);
 
@@ -1369,10 +1370,14 @@ public:
 		clear();
 	}
 
-	void set_comment(int64_t evt_ts, int64_t uid, const std::string& aplt, const std::string& id, int64_t ts, 
+	void set_comment(int64_t evt_ts, int64_t uid, const std::string& username, const std::string& deviceid, const std::string& aplt, const std::string& id, int64_t ts, 
 		const std::string& title, const SDL_Range& range_ms, const std::string& msg);
 
-	void set_upload_health_dat(int64_t evt_ts, int64_t uid, int64_t ts);
+	void set_upload_health_dat(int64_t evt_ts, int64_t uid, const std::string& username, const std::string& deviceid, int64_t ts);
+
+	void set_mass_send(int64_t evt_ts, int64_t uid, const std::string& username, const std::string& deviceid, const std::string& msg);
+
+	void set_upload_user(int64_t evt_ts, int64_t uid, const std::string& username, const std::string& deviceid, const std::vector<std::string>& nicks);
 
 	bool from_cfg_or_json(const config* pcfg, const Json::Value* pjson_root);
 	void to_cfg_or_json(config* pcfg, Json::Value* pjson_root) const;
@@ -1390,28 +1395,42 @@ public:
 
 	bool valid() const 
 	{ 
-		if (obj_type < 0 || obj_type >= objtype_count || op_type < 0 || op_type >= optype_count) {
-			return false;
-		}
-		if (obj_type == objtype_health_dat) {
-			return ts != nposm;
-		}
 		if (evt_ts == nposm) {
 			return false;
 		}
 		if (!is_valid_uid(uid)) {
 			return false;
 		}
+		if (username.empty()) {
+			return false;
+		}
+		if (deviceid.empty()) {
+			return false;
+		}
+		if (op_type == optype_comment) {
+			return is_bundleid(aplt) && !id.empty() && ts != nposm && !msg.empty();
 
-		return is_bundleid(aplt) && !id.empty() && ts != nposm && !msg.empty(); 
+		} else if (op_type == optype_upload_health_dat) {
+			return ts != nposm;
+
+		} else if (op_type == optype_mass_send) {
+			return !msg.empty();
+
+		} else if (op_type == optype_upload_user) {
+			return !msg.empty();
+		}
+
+		VALIDATE(false, null_str);
+		return false;
 	}
 
 	void clear()
 	{
-		obj_type = nposm;
 		op_type = nposm;
 		evt_ts = nposm;
 		uid = uid_nposm;
+		username.clear();
+		deviceid.clear();
 
 		aplt.clear();
 		id.clear();
@@ -1427,11 +1446,14 @@ public:
 	bool log_can_action(int result) const;
 	std::string log_error_msg(const std::string& reason) const;
 
+	std::string filename_for_upload_user(int at) const;
+
 public:
-	int obj_type;
 	int op_type;
 	int64_t evt_ts;
 	int64_t uid;
+	std::string username;
+	std::string deviceid;
 
 	std::string aplt;
 	std::string id;
@@ -1459,24 +1481,9 @@ public:
 	twkoevent()
 		: ts(0)
 	{}
-/*
-	std::string to_log_msg() const
-	{
-		return join_to_log_msg(ts, devicename, desc, images);
-	
-	}
-*/
+
 	std::string to_log_msg() const;
-/*
-	bool operator<(const twkoevent& that) const noexcept
-	{
-		if (ts != that.ts) {
-			return ts > that.ts;
-		}
-		int cmp = SDL_strcmp(devicename.c_str(), that.devicename.c_str());
-		return cmp < 0;
-	}
-*/
+
 	bool operator<(const twkoevent& that) const noexcept
 	{
 		if (ts != that.ts) {

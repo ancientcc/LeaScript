@@ -22,6 +22,8 @@
 #include "rose_exception.hpp"
 #include "aplt_clazz.hpp"
 
+#include "aplt_api.hpp"
+
 #include <boost/foreach.hpp>
 
 namespace aplt {
@@ -2360,7 +2362,329 @@ void twkocourse_enroll::do_active()
 	active_day_at = 0;
 }
 
-std::string health_dat_filename_from_ts(time_t t)
+std::map<std::string, tbody_part> body_parts;
+std::vector<std::string> body_parts_vec;
+
+std::map<std::string, ttarget_muscle> target_muscles;
+std::vector<std::string> target_muscles_vec;
+
+static const tread_kcoach_tpls_lock* curr_read_kcoach_tpls_lock = nullptr;
+
+tread_kcoach_tpls_lock::tread_kcoach_tpls_lock(const std::string& filename, bool recover)
+	: filename(filename)
+	, recover(recover)
+	, loc(nposm)
+	, locs{
+		{loc_res, tcode3(loc_res, "res", "res")},
+		{loc_user_data, tcode3(loc_user_data, "user_data", "user_data")},
+		{loc_aplt, tcode3(loc_aplt, "aplt", "aplt")},
+	}
+	, orig_exercise_tpls(exercise_tpls) 
+{
+	VALIDATE(curr_read_kcoach_tpls_lock == nullptr, null_str);
+	curr_read_kcoach_tpls_lock = this;
+
+	if (!recover) {
+		VALIDATE(exercise_tpls.empty(), null_str);
+	} else {
+		VALIDATE(!exercise_tpls.empty(), null_str);
+	}
+
+	std::string filename2 = utils::lowercase(utils::normalize_path(filename));
+	std::string pref_dir2 = utils::lowercase(game_config::preferences_dir);
+	if (filename2.find("data/core/cert") != std::string::npos) {
+		loc = loc_res;
+
+	} else if (filename2.find(pref_dir2) == 0) {
+		loc = loc_user_data;
+
+	} else {
+		loc = loc_aplt;
+	}
+	SDL_Log("tread_kcoach_tpls_lock: %s, => %s", 
+		filename.c_str(), locs.find(loc)->second.name.c_str());
+
+	std::string stream;
+	{
+		const int max_cw_default_cfg_size = 256 * 1024; // 256K bytes
+		tfile file(filename, GENERIC_READ, OPEN_EXISTING);
+		int fsize = file.read_2_data();
+		if (fsize > 0 && fsize <= max_cw_default_cfg_size) {
+			bool all_is_utf8 = utils::is_utf8str(file.data, fsize);
+			if (all_is_utf8) {
+				stream.assign(file.data, fsize);
+			}
+		}
+	}
+
+	if (!stream.empty()) {
+		aplt::read_config_ex(stream, true, top_cfg);
+	}
+}
+
+tread_kcoach_tpls_lock::~tread_kcoach_tpls_lock()
+{
+	VALIDATE(curr_read_kcoach_tpls_lock != nullptr, null_str);
+	curr_read_kcoach_tpls_lock = nullptr;
+
+	if (recover) {
+		exercise_tpls = orig_exercise_tpls;
+	}
+}
+
+const std::map<int, tcode2> ex_phases = {
+	{ex_phase_prep, tcode2(ex_phase_prep, "prep")},
+	{ex_phase_workout, tcode2(ex_phase_workout, "workout")},
+	{ex_phase_summary, tcode2(ex_phase_summary, "summary")},
+};
+
+int ex_phase_from_str(const std::string& str)
+{
+	for (std::map<int, tcode2>::const_iterator it = ex_phases.begin(); it != ex_phases.end(); ++ it) {
+		const std::string& that = it->second.id;
+		if (that == str) {
+			return it->first;
+		}
+	}
+	return nposm;
+}
+
+void texercise_tpl::did_from_cfg_quited(const std::string& err_msg)
+{
+	VALIDATE(curr_read_kcoach_tpls_lock != nullptr, null_str);
+	const tread_kcoach_tpls_lock& lock = *curr_read_kcoach_tpls_lock;
+
+	if (!err_msg.empty()) {
+		std::string msg = "<";
+		msg.append(lock.locs.find(lock.loc)->second.name + ">/kcoach_tpls.cfg: ");
+		msg.append(err_msg);
+
+		tb_api& b_api = get_b_api();
+		b_api.aplt_add_msg_log(time(nullptr), msg, 0, false);
+
+		clear();
+	}
+}
+
+bool texercise_tpl::from_cfg(const config& cfg)
+{
+	clear();
+
+	std::string err_msg;
+	tauto_destruct_executor destruct_executor(std::bind(&texercise_tpl::did_from_cfg_quited, this, std::ref(err_msg)));
+
+	id = cfg["id"].str();
+	SDL_Range id_chars{3, 40};
+	if (!utils::isvalid_underline_id(id, true, id_chars.min, id_chars.max)) {
+		err_msg = "Invalid id";
+		return false;
+	}
+	name = cfg["name"].str();
+	if (!isvalid_normal_utf8_name224(name)) {
+		err_msg = "Invalid name";
+		return false;
+	}
+
+	std::vector<std::string> v_str = utils::split(cfg["phase"].str(), ';');
+	for (std::vector<std::string>::const_iterator it = v_str.begin(); it != v_str.end(); ++ it) {
+		const std::string& str = *it;
+		int phase = ex_phase_from_str(str);
+		if (phase == nposm) {
+			err_msg = "Invalid phase";
+			return false;
+		}
+		if (phases.count(phase) != 0) {
+			err_msg = "Repeat phase";
+			return false;
+		}
+		phases.insert(phase);
+	}
+
+	name = cfg["name"].str();
+	if (!isvalid_normal_utf8_name224(name)) {
+		return false;
+	}
+	
+	weight_kg = cfg["weight_kg"].to_double(float_nposm);
+	weight_step = cfg["weight_step"].to_double(float_nposm);
+	if (is_float_nposm(weight_kg)) {
+		if (!is_float_nposm(weight_step)) {
+			err_msg = "Invalid weight_step";
+			return false;
+		}
+	} else if (is_float_nposm(weight_step)) {
+		err_msg = "Invalid weight_step";
+		return false;
+	}
+
+	reps = cfg["reps"].to_int(nposm);
+
+	duration_sec = cfg["duration_s"].to_int(nposm);
+	duration_step = cfg["duration_step"].to_int(nposm);
+	if (duration_sec == nposm) {
+		if (duration_step != nposm) {
+			err_msg = "Invalid duration_step";
+			return false;
+		}
+	} else if (duration_step == nposm) {
+		err_msg = "Invalid duration_step";
+		return false;
+	}
+
+	if (reps == nposm && duration_sec == nposm) {
+		err_msg = "reps or duration_sec at least one vaid";
+		return false;
+	}
+	float min_weight_step = 1.0f;
+	if (!is_float_nposm(weight_step) && weight_step < min_weight_step) {
+		err_msg = "Invalid weight_step";
+		return false;
+	}
+
+	int min_duration_step = 10;
+	if (duration_step != nposm && duration_step < min_duration_step) {
+		err_msg = "Invalid duration_step";
+		return false;
+	}
+
+	v_str = utils::split(cfg["body_part"].str(), ';');
+	for (std::vector<std::string>::const_iterator it = v_str.begin(); it != v_str.end(); ++ it) {
+		const std::string& str = *it;
+		if (aplt::body_parts.count(str) == 0) {
+			err_msg = "Invalid body_part";
+			return false;
+		}
+		if (body_parts.count(str) != 0) {
+			err_msg = "repeat body_part";
+			return false;
+		}
+		body_parts.insert(str);
+	}
+
+	// destruct_executor.cancel_execute();
+	return true;
+}
+
+std::map<std::string, texercise_tpl> exercise_tpls;
+
+const std::map<int, tcode2> freq_chip_types = {
+	{chip_common, tcode2(chip_common, "common")},
+	{chip_sleep_quality, tcode2(chip_sleep_quality, "sleep_quality")},
+	{chip_pain, tcode2(chip_pain, "pain")},
+	{chip_ex_note, tcode2(chip_ex_note, "ex_note")},
+	{chip_status, tcode2(chip_status, "status")},
+	{chip_performance, tcode2(chip_performance, "performance")},
+	{chip_homework, tcode2(chip_homework, "homework")},
+};
+
+int chip_type_from_str(const std::string& str)
+{
+	for (std::map<int, tcode2>::const_iterator it = freq_chip_types.begin(); it != freq_chip_types.end(); ++ it) {
+		const std::string& that = it->second.id;
+		if (that == str) {
+			return it->first;
+		}
+	}
+	return nposm;
+}
+
+bool tchip_tpl::from_cfg(const config& cfg)
+{
+	clear();
+
+	tauto_destruct_executor destruct_executor(std::bind(&tchip_tpl::clear, this));
+
+	id = cfg["id"].str();
+	SDL_Range id_chars{3, 40};
+	if (!utils::isvalid_underline_id(id, true, id_chars.min, id_chars.max)) {
+		return false;
+	}
+
+	type = chip_type_from_str(id);
+	VALIDATE(type != nposm, null_str);
+
+	name = cfg["name"].str();
+	if (!isvalid_normal_utf8_name224(name)) {
+		return false;
+	}
+
+	std::vector<std::string> v_str = utils::split(cfg["chips"].str(), ';');
+	for (std::vector<std::string>::const_iterator it = v_str.begin(); it != v_str.end(); ++ it) {
+		const std::string& str = *it;
+		if (set.count(str) != 0) {
+			continue;
+		}
+		set.insert(str);
+		vec.push_back(str);
+	}
+
+	destruct_executor.cancel_execute();
+	return true;
+}
+
+std::map<int, tchip_tpl> freq_chip_tpls;
+
+bool twkotrain_goal::from_cfg(const config& cfg)
+{
+	clear();
+
+	tauto_destruct_executor destruct_executor(std::bind(&twkotrain_goal::clear, this));
+
+	id = cfg["id"].str();
+	SDL_Range id_chars{3, 40};
+	if (!utils::isvalid_underline_id(id, true, id_chars.min, id_chars.max)) {
+		return false;
+	}
+
+	name = cfg["name"].str();
+	if (!isvalid_normal_utf8_name224(name)) {
+		return false;
+	}
+
+	std::vector<std::string> v_str = utils::split(cfg["goals"].str(), ';');
+	for (std::vector<std::string>::const_iterator it = v_str.begin(); it != v_str.end(); ++ it) {
+		const std::string& str = *it;
+		if (set.count(str) != 0) {
+			continue;
+		}
+		set.insert(str);
+		vec.push_back(str);
+	}
+
+	destruct_executor.cancel_execute();
+	return true;
+}
+std::map<std::string, twkotrain_goal> wkotrain_goals;
+std::vector<std::string> wkotrain_goals_vec;
+
+bool twkonote_example::from_cfg(const config& cfg)
+{
+	clear();
+
+	tauto_destruct_executor destruct_executor(std::bind(&twkonote_example::clear, this));
+
+	goal = cfg["goal"].str();
+	if (!isvalid_normal_utf8_name224(goal)) {
+		return false;
+	}
+
+	prep_note = cfg["prep_note"].str();
+	if (!utils::isvalid_utf8_name(prep_note, 24, 128)) {
+		return false;
+	}
+
+	summary_note = cfg["summary_note"].str();
+	if (!utils::isvalid_utf8_name(summary_note, 24, 128)) {
+		return false;
+	}
+
+	destruct_executor.cancel_execute();
+	return true;
+}
+
+std::map<std::string, twkonote_example> wkonote_examples;
+
+std::string health_filename_from_ts(time_t t, int type)
 {
 	const struct tm* timeptr = localtime(&t);
 	if (timeptr == nullptr) {
@@ -2370,7 +2694,12 @@ std::string health_dat_filename_from_ts(time_t t)
 	}
 
 	char buf[512];
-	SDL_snprintf(buf, sizeof(buf), "health%04d%02d%02d.dat", 1900 + timeptr->tm_year, timeptr->tm_mon + 1, timeptr->tm_mday);
+	if (type == health_type_dat) {
+		SDL_snprintf(buf, sizeof(buf), "health%04d%02d%02d.dat", 1900 + timeptr->tm_year, timeptr->tm_mon + 1, timeptr->tm_mday);
+
+	} else if (type == health_type_pb) {
+		SDL_snprintf(buf, sizeof(buf), "health%04d%02d%02d.pb", 1900 + timeptr->tm_year, timeptr->tm_mon + 1, timeptr->tm_mday);
+	}
 	return buf;
 }
 

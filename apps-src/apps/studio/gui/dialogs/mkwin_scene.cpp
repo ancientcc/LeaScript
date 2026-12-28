@@ -194,7 +194,7 @@ void tmkwin_scene::fill_object_list(const unit_map& units)
 
 		ss.str("");
 		ss << (index ++);
-		ss << "(" << ht::generate_format(u.get_map_index(), color_to_uint32(font::BLUE_COLOR));
+		ss << "(" << ht::generate_format(str_cast(u.get_map_index()), color_to_uint32(font::BLUE_COLOR));
 		list_item_item.insert(std::make_pair("number", ss.str()));
 
 		list_item_item.insert(std::make_pair("id", u.cell().id));

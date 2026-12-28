@@ -35,7 +35,7 @@ class tregister : public tdialog
 {
 public:
 	enum {type_register, type_resetpwd, type_eraseuser, type_count};
-	tregister(net::truser& current_user, int type, const std::string& caller_mobile);
+	tregister(net::tcwuser& current_user, int type, const std::string& caller_mobile);
 
 private:
 
@@ -62,7 +62,7 @@ private:
 	void vericode_timer_handler();
 
 private:
-	net::truser& current_user_;
+	net::tcwuser& current_user_;
 	int type_;
 	const std::string caller_mobile_;
 	tbutton* get_vericode_;

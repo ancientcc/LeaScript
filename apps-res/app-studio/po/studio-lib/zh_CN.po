@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: studio-lib\n"
 "Report-Msgid-Bugs-To: http://bugs.wesnoth.org/\n"
-"POT-Creation-Date: 2026-03-22 14:52+0800\n"
-"PO-Revision-Date: 2026-03-22 14:53+0800\n"
+"POT-Creation-Date: 2026-12-06 14:42+0800\n"
+"PO-Revision-Date: 2026-12-06 14:45+0800\n"
 "Last-Translator: \n"
 "Language-Team: Chinese/Simplified <i18n-translation@lists.linux.net.cn>\n"
 "Language: zh_CN\n"
@@ -19,7 +19,7 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-Bookmarks: -1,-1,-1,3,-1,-1,-1,-1,-1,-1\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/_bonus.cpp:1
 msgid "studio"
@@ -54,12 +54,12 @@ msgid "Belonging to app"
 msgstr "归属到的app"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:15
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1132
 msgid "Best height"
 msgstr "标称高度"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:17
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1132
 msgid "Best width"
 msgstr "标称宽度"
 
@@ -163,8 +163,7 @@ msgid "File name"
 msgstr "文件名"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:65
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:830
-msgid "Fixed clos"
+msgid "Fixed cols"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:67
@@ -188,7 +187,7 @@ msgid "Font size"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:77
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:859
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:863
 msgid "Gap"
 msgstr "间隔"
 
@@ -290,7 +289,7 @@ msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:125
 #: apps-src/apps/studio/gui/dialogs/anim.cpp:2063
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2093
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2095
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:1125
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:1205
 msgid "OK"
@@ -337,8 +336,8 @@ msgid "Report's id"
 msgstr "报表的id"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:147
-#: apps-src/apps/studio/mkwin_controller.cpp:1310
-#: apps-src/apps/studio/mkwin_controller.cpp:1575
+#: apps-src/apps/studio/mkwin_controller.cpp:1349
+#: apps-src/apps/studio/mkwin_controller.cpp:1614
 msgid "Save"
 msgstr "保存"
 
@@ -369,10 +368,10 @@ msgid "Text to code"
 msgstr "文本转编码"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:161
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2001
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2003
 #: apps-src/apps/studio/gui/dialogs/mkwin_scene.cpp:119
-#: apps-src/apps/studio/mkwin_controller.cpp:1641
-#: apps-src/apps/studio/mkwin_controller.cpp:2671
+#: apps-src/apps/studio/mkwin_controller.cpp:1680
+#: apps-src/apps/studio/mkwin_controller.cpp:2709
 msgid "Theme"
 msgstr "主题"
 
@@ -399,7 +398,7 @@ msgid "Unit width"
 msgstr "单元宽度"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:173
-#: apps-src/apps/studio/mkwin_controller.cpp:1064
+#: apps-src/apps/studio/mkwin_controller.cpp:1065
 msgid "Use max layer's best size"
 msgstr ""
 "最大页的标称尺寸作为该控件的标称尺寸（不论是否勾选，布局时要遵循能容下最大"
@@ -510,8 +509,8 @@ msgid "grow_factor"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:227
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1127
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1538
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1147
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1558
 msgid "height"
 msgstr "高度"
 
@@ -545,8 +544,8 @@ msgid "widget^definition"
 msgstr "风格"
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:243
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1127
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1538
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1147
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1558
 msgid "width"
 msgstr "宽度"
 
@@ -558,7 +557,7 @@ msgstr "x"
 msgid "y"
 msgstr ""
 
-#: apps-src/apps/studio/editor.cpp:1726
+#: apps-src/apps/studio/editor.cpp:1728
 msgid "import^nonutf8 remark"
 msgstr ""
 
@@ -852,203 +851,207 @@ msgstr "新建app"
 msgid "Edit app capabilities"
 msgstr "编辑app属性"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:57
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:58
 msgid "Invalid '$id' value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:65
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:66
 msgid "Must not empty."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:77
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:78
 msgid "Error $id expression!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:97
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:108
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:98
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:109
 msgid "Double edge align. Maybe stretch"
 msgstr "两端对齐。可能拉伸"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:99
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:100
 msgid "Align left"
 msgstr "左对齐。不放大"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:101
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:102
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:113
 msgid "Align center"
 msgstr "中央对齐。不放大"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:103
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:104
 msgid "Align right"
 msgstr "右对齐。不放大"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:111
 msgid "Align top"
 msgstr "上对齐。不放大"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:114
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:115
 msgid "Align bottom"
 msgstr "下对齐。不放大"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:119
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:126
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:120
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:127
 msgid "Always invisible"
 msgstr "一直不显示"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:121
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:128
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:122
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:129
 msgid "Auto visible"
 msgstr "自动显示"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:135
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:136
 msgid "Auto"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:136
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:137
 #: apps-src/apps/studio/gui/dialogs/new_tpl_widget.cpp:39
-#: apps-src/apps/studio/mkwin_controller.cpp:1721
+#: apps-src/apps/studio/mkwin_controller.cpp:1760
 msgid "Landscape"
 msgstr "横屏"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:137
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:138
 #: apps-src/apps/studio/gui/dialogs/new_tpl_widget.cpp:41
-#: apps-src/apps/studio/mkwin_controller.cpp:1723
+#: apps-src/apps/studio/mkwin_controller.cpp:1762
 msgid "Portrait"
 msgstr "竖屏"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:182
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:183
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:89
 msgid "Base"
 msgstr "基本"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:183
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:184
 msgid "Best size"
 msgstr "标称尺寸"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:184
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:185
 msgid "Advanced"
 msgstr "高级"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:470
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1471
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:474
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1491
 msgid "Toggle button"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:470
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1471
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:474
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1491
 msgid "Button"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:486
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:491
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:490
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:495
 msgid "Usable variable: screen_width, screen_height"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:699
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:703
 msgid "id error"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:770
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:774
 msgid "must be integer."
 msgstr "必须是整数值"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:776
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:780
 msgid "must be >= 0."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:794
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:798
 msgid "Can not empty!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:805
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:809
 msgid "Maximum value must large than minimum value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:811
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:815
 msgid "Step size must > 0!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:815
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:819
 msgid "Step size must < maximum_value - minimum_value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:830
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:859
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:834
+msgid "Fixed clos"
+msgstr ""
+
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:834
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:863
 msgid "must not be less than 0!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1130
 msgid "Max width"
 msgstr "最大宽度"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1130
 msgid "Max height"
 msgstr "最大高度"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1131
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1151
 msgid ""
 "The $field calculated according to the content at that time is the best "
 "$field."
 msgstr "根据当时内容算出的$field作为标称$field。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1136
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1156
 msgid ""
 "The $field calculated according to the content at that time is the best "
 "$field, but maximum should not exceed cfg_2_os_size($size)."
 msgstr ""
 "根据当时内容算出的$field作为标称$field，但最大不能超过cfg_2_os_size($size)。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1138
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1158
 msgid ""
 "The $field calculated according to the content at that time is the best "
 "$field, but maximum should not exceed ($size) * hdpi_scale."
 msgstr ""
 "根据当时内容算出的$field作为标称$field，但最大不能超过($size) * hdpi_scale。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1142
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1162
 msgid "Best $field is fixed to cfg_2_os_size($size)."
 msgstr "标称$field固定为cfg_2_os_size($size)。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1144
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1164
 msgid "Best $field is fixed to ($size) * hdpi_scale."
 msgstr "标称$field固定为($size) * hdpi_scale。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1162
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1182
 msgid "min_text_width"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1166
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1186
 msgid "$field is fixed to cfg_2_os_size(max(cfg->min_width, $size))."
 msgstr "$field等于cfg_2_os_size(max(cfg->min_width, $size))。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1168
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1188
 msgid ""
 "$field is fixed to max(cfg_2_os_size(cfg->min_width), ($size) * hdpi_scale)."
 msgstr "$field等于max(cfg_2_os_size(cfg->min_width), ($size) * hdpi_scale)。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1415
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1435
 msgid "Multi line"
 msgstr "多行报表"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1415
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1435
 msgid "Tabbar"
 msgstr "单行报表"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1548
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1568
 msgid ""
 "The report control's current $field is divided by $fixed_cols as the unit "
 "$field."
 msgstr "报表控件当前的$field除以$fixed_cols作为单元$field。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1551
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1571
 msgid "The best $field calculated by the item at that time is the unit $field."
 msgstr "根据单元当时算出的标称$field作为单元$field。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1555
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1575
 msgid "Unit $field is fixed to cfg_2_os_size($size)."
 msgstr "单元$field固定为cfg_2_os_size($size)。"
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1557
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1577
 msgid "Unit $field is fixed to ($size) * hdpi_scale."
 msgstr "单元$field固定为($size) * hdpi_scale。"
 
@@ -1098,11 +1101,11 @@ msgstr "聊天"
 #: apps-src/apps/studio/gui/dialogs/home.cpp:431
 #: apps-src/apps/studio/gui/dialogs/home.cpp:481
 #: apps-src/apps/studio/gui/dialogs/home.cpp:706
-#: apps-src/apps/studio/gui/dialogs/home.cpp:840
-#: apps-src/apps/studio/gui/dialogs/home.cpp:863
-#: apps-src/apps/studio/gui/dialogs/home.cpp:942
-#: apps-src/apps/studio/gui/dialogs/home.cpp:961
-#: apps-src/apps/studio/gui/dialogs/home.cpp:977
+#: apps-src/apps/studio/gui/dialogs/home.cpp:842
+#: apps-src/apps/studio/gui/dialogs/home.cpp:865
+#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:979
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:195
 msgid "Fail"
 msgstr "失败"
@@ -1154,160 +1157,160 @@ msgstr "从$src导出$app包到$dst，$result！"
 msgid "Exported from Rose Studio"
 msgstr "由Rose Studio导出"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:830
+#: apps-src/apps/studio/gui/dialogs/home.cpp:832
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:162
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:172
 msgid "$file isn't existed, generate fail"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:840
-#: apps-src/apps/studio/gui/dialogs/home.cpp:863
-#: apps-src/apps/studio/gui/dialogs/home.cpp:900
-#: apps-src/apps/studio/gui/dialogs/home.cpp:942
-#: apps-src/apps/studio/gui/dialogs/home.cpp:961
-#: apps-src/apps/studio/gui/dialogs/home.cpp:977
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2561
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2589
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2610
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2622
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2633
+#: apps-src/apps/studio/gui/dialogs/home.cpp:842
+#: apps-src/apps/studio/gui/dialogs/home.cpp:865
+#: apps-src/apps/studio/gui/dialogs/home.cpp:902
+#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:979
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2563
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2591
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2612
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2624
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2635
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:195
 msgid "Success"
 msgstr "成功"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:841
+#: apps-src/apps/studio/gui/dialogs/home.cpp:843
 msgid "Export rsp. [1/2]Zip $aplt from \"$src\" to \"$dst\", $result!"
 msgstr "导出rsp包。[1/2]从$src压缩到$dst，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:864
-#: apps-src/apps/studio/gui/dialogs/home.cpp:901
+#: apps-src/apps/studio/gui/dialogs/home.cpp:866
+#: apps-src/apps/studio/gui/dialogs/home.cpp:903
 msgid "Export $aplt|'rsp from \"$src\" to \"$dst\", $result!"
 msgstr "从$src导出$aplt的rsp包到$dst，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:883
+#: apps-src/apps/studio/gui/dialogs/home.cpp:885
 msgid "$file is not a valid apk file"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:946
 msgid "Export $app|'s .ksa from \"$src\" to \"$dst\", $result!"
 msgstr "从$src导出$app .ksa包到$dst，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:965
 msgid "Copy $app|'s resource from \"$src\" to \"$dst\", $result!"
 msgstr "从$src复制$app的资源包到$dst，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:979
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2635
+#: apps-src/apps/studio/gui/dialogs/home.cpp:981
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2637
 msgid "Create iOS kit on \"$dst\", $result!"
 msgstr "在$dst创建iOS工作包，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1092
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1236
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1094
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1238
 msgid "Import $app from $res fail!"
 msgstr "从$res导入$app失败！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1095
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1239
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1097
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1241
 msgid "There is no importable app in $res!"
 msgstr "在$res没有可导入的app！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1463
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1465
 msgid "Choose resource directory of Work Kit or App Package"
 msgstr "选择要从它倒入的工作包或app包的资源包目录"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1477
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1479
 msgid "Do you want to import app from $src?"
 msgstr "您想从$src倒入app吗？"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1498
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1500
 msgid "Unknown Rose version in $res. Can not import."
 msgstr "不能确定$res中的Rose版本。不能导入。"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1501
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1503
 msgid "Work Kit's Rose version is less than in $res. Can not import."
 msgstr "正在使用的工作包中的Rose版本低于$res的。不能导入。"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1973
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1984
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1975
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1986
 msgid "App"
 msgstr "App"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1974
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1985
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1976
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1987
 msgid "Applet"
 msgstr "小程序"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1976
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1978
 msgid "New"
 msgstr "新建"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1987
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1989
 msgid "Import"
 msgstr "导入"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1999
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2024
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2001
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2026
 msgid "New dialog"
 msgstr "新建对话框"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2000
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2002
 msgid "New scene"
 msgstr "新建场景"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2003
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2025
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2005
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2027
 msgid "Export private package"
 msgstr "导出私有包"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2004
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2006
 msgid "Edit capabilities"
 msgstr "编辑属性"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2005
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2026
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2007
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2028
 msgid "Export rsp package(*.rsp)"
 msgstr "导出rsp安装包(*.rsp)"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2007
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2028
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2009
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2030
 msgid "Remove"
 msgstr "移除"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2092
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2094
 msgid "New applet"
 msgstr "新建小程序"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2220
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2293
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2222
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2295
 msgid "Do you want to remove $app from work kit?"
 msgstr "您想从工作包移除$app吗？"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2563
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2565
 msgid "Export App Package from \"$src\" to \"$dst successfully!"
 msgstr "成功从$src导出app包到$dst！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2578
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2580
 msgid "Import $apps from \"$src\" successfully."
 msgstr "成功从$src导入$apps。"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2591
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2593
 msgid "New $app, $result!"
 msgstr "新建$app，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2592
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2613
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2625
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2594
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2615
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2627
 msgid ""
 "If you are runing Visual Studio and opening apps.sln, please execute \"Close "
 "Solution\", then open again."
 msgstr ""
 "如果你正运行Visual Studio打开着apps.sln，请先“Close Solution”，然后重新打开。"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2612
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2614
 msgid "Remove $app, $result!"
 msgstr "移除$app，$result！"
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2624
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2626
 msgid "New dialog(id = $id) to $app successfully."
 msgstr "在$app成功新建了对话框（id = $id）。"
 
@@ -1423,8 +1426,8 @@ msgid "Pack"
 msgstr "合成模板控件"
 
 #: apps-src/apps/studio/gui/dialogs/mkwin_scene.cpp:121
-#: apps-src/apps/studio/mkwin_controller.cpp:1641
-#: apps-src/apps/studio/mkwin_controller.cpp:2673
+#: apps-src/apps/studio/mkwin_controller.cpp:1680
+#: apps-src/apps/studio/mkwin_controller.cpp:2711
 msgid "Dialog"
 msgstr "对话框"
 
@@ -1513,23 +1516,23 @@ msgid ""
 "Only $show are shown below"
 msgstr "$time 包含$pinyins条拼音。生成时发现$total条错误，下面只显示$show条"
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:419
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:428
 msgid "Err file name"
 msgstr "文件名错误"
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:420
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:429
 msgid "Repeat file name"
 msgstr "文件名重复"
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:421
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:430
 msgid "Err file size"
 msgstr "文件长度错误"
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:422
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:431
 msgid "Open fail"
 msgstr "打开失败"
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:423
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:432
 msgid "Err file format"
 msgstr "内容错误"
 
@@ -1675,11 +1678,11 @@ msgstr "($widget)设置了文本，垂直方向不能设置为两端对齐。"
 msgid "widget($widget) is stack, there is all spacer layer."
 msgstr "($widget)是栈层控件，存在全是占位控件的网格。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1065
+#: apps-src/apps/studio/mkwin_controller.cpp:1066
 msgid "widget($widget) is stack, must enable '$opt' in scene."
 msgstr "($widget)是栈层控件，用在场景时，必须打开“$opt”。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1075
+#: apps-src/apps/studio/mkwin_controller.cpp:1077
 msgid ""
 "widget($widget) is scroll_panel and best height is 0, there is tow or more "
 "rows in one column, it's row's grow_factor must be set >= 1."
@@ -1687,68 +1690,76 @@ msgstr ""
 "($widget)设置了可滚动面板，标称高度是0，而且一列中有两行甚至更多，它的行"
 "grow_facotr必须>=1。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1082
+#: apps-src/apps/studio/mkwin_controller.cpp:1084
 msgid ""
 "widget($widget) is scroll_panel, and has multiline widget, it's width must "
 "be empty."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1095
+#: apps-src/apps/studio/mkwin_controller.cpp:1097
 msgid ""
 "widget($widget) is listbox. Body is up to two rows, and only one column."
 msgstr "($widget)是列表控件。Body部分只能一列，最多两行。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1098
+#: apps-src/apps/studio/mkwin_controller.cpp:1100
 msgid ""
 "widget($widget) is listbox. In body, first must be toggle_panel, and second "
 "must be grid"
 msgstr "($widget)是列表控件。在Body，第一单元必须是开关面板，第二单元是网格。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1105
+#: apps-src/apps/studio/mkwin_controller.cpp:1107
 msgid ""
 "widget($widget) is listbox and has left drag_grid, must not in scroll panel. "
 "Maybe implete by LongPress."
 msgstr ""
 "($widget)是带有左滑网格的列表，不能出现在滚动面板。或许可用长按去实现。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1119
+#: apps-src/apps/studio/mkwin_controller.cpp:1122
+#, fuzzy
+#| msgid "widget($widget) is label, it's vertical align must not set edge."
+msgid ""
+"widget($widget) is track, it's parent can have at most one scroll_container "
+"widget."
+msgstr "($widget)设置了文本，垂直方向不能设置为两端对齐。"
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1136
 msgid "widget($widget) is tree view, only one row in 1th grid."
 msgstr "($widget)是树形控件，节点的顶层网格只能存在一行。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1121
+#: apps-src/apps/studio/mkwin_controller.cpp:1138
 msgid ""
 "widget($widget) is foldable tree view, first widget must be tree_node's "
 "style toggle_button."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1123
+#: apps-src/apps/studio/mkwin_controller.cpp:1140
 msgid ""
 "widget($widget) is foldable tree view, first widget's grow_factor must be 0."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1127
+#: apps-src/apps/studio/mkwin_controller.cpp:1144
 msgid ""
 "widget($widget) is unable fold tree view, first widget must not be "
 "tree_node's style toggle_button."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1133
+#: apps-src/apps/studio/mkwin_controller.cpp:1150
 msgid "widget($widget) is template widget, it's id must not empty."
 msgstr "($widget)是模板控件，id字段不能是空。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1140
+#: apps-src/apps/studio/mkwin_controller.cpp:1159
 msgid "widget($widget) set multiline, it's label_is_text must be yes."
 msgstr "($widget)设置了可能多行文本，它的label_is_text必须是yes。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1143
+#: apps-src/apps/studio/mkwin_controller.cpp:1162
 msgid "widget($widget) set multiline, must not set linked_group."
 msgstr "($widget)设置了可能多行文本，不能再设置等尺寸组。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1151
+#: apps-src/apps/studio/mkwin_controller.cpp:1170
 msgid "widget($widget) set multiline, must not in tree's node."
 msgstr "($widget)设置了可能多行文本，不能出现在树形的节点网格。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1164
+#: apps-src/apps/studio/mkwin_controller.cpp:1183
 msgid ""
 "widget($widget) set multiline, there is tow or more cols in one row, it's "
 "col's grow_factor must be set >= 1."
@@ -1756,34 +1767,64 @@ msgstr ""
 "($widget)设置了可能多行文本，而且所在的行又存在多个控件，它的列grow_facotr必"
 "须>=1。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1171
+#: apps-src/apps/studio/mkwin_controller.cpp:1190
 msgid "widget($widget) set multiline, it's horizontal align must not set edge."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1177
+#: apps-src/apps/studio/mkwin_controller.cpp:1196
 msgid "widget($widget) set multiline, it's vertical align must not set edge."
 msgstr "($widget)设置了可能多行文本，垂直方向不能设置为两端对齐。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1184
+#: apps-src/apps/studio/mkwin_controller.cpp:1203
 msgid ""
 "widget($widget) set multiline, both best_width and best_height must be empty."
 msgstr "($widget)设置了可能多行文本，标称宽度和高度都必须是空。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1194
+#: apps-src/apps/studio/mkwin_controller.cpp:1219
+msgid ""
+"widget($widget)'s parnet has mult-unit, and column.grow_factor == 0, it's "
+"horizontal align must not set edge."
+msgstr ""
+"此控件所有行有多个控件，而且此控件column.grow_factor是0，此时水平对齐不能设置"
+"为“两端对齐”。\n"
+"\n"
+"一旦两端对齐，运行时通过 set_label(label) 改变值将不会触发父控件重布局，因此"
+"可能导致该行的 best_size 不正确。例如，控件 A 某次 set_label() 将其 "
+"best_size.w 变大；由于不触发父控件重布局，该行返回的 best_size.w 仍是“行内其"
+"他控件的 best_size.w + 控件 A 新的 best_width”。但行未重布局，其他控件的 "
+"best_size.w 本应因 A 变大而相应变小，却未更新，导致新得到的 best_size.w 超过"
+"可用渲染宽度，最终在 tgrid::place 中抛出异常。"
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1225
+msgid ""
+"widget($widget)'s parnet has mult-unit, and row.grow_factor == 0, it's "
+"vertical align must not set edge."
+msgstr ""
+"此控件所有行有多个控件，而且此控件row.grow_factor是0，此时垂直对齐不能设置为"
+"“两端对齐”。（以下换为解释换为把best_size.w换为best_size.h、水平换为垂直）\n"
+"\n"
+"一旦两端对齐，运行时通过 set_label(label) 改变值将不会触发父控件重布局，因此"
+"可能导致该行的 best_size 不正确。例如，控件 A 某次 set_label() 将其 "
+"best_size.w 变大；由于不触发父控件重布局，该行返回的 best_size.w 仍是“行内其"
+"他控件的 best_size.w + 控件 A 新的 best_width”。但行未重布局，其他控件的 "
+"best_size.w 本应因 A 变大而相应变小，却未更新，导致新得到的 best_size.w 超过"
+"可用渲染宽度，最终在 tgrid::place 中抛出异常。"
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1233
 msgid ""
 "widget($widget) is scorllable widget, best width is 0, must set horizontal "
 "align to edge."
 msgstr ""
 "($widget)是滚动控件，而且设置了标称宽度是0，那水平方向必须设置为两端对齐。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1199
+#: apps-src/apps/studio/mkwin_controller.cpp:1238
 msgid ""
 "widget($widget) is scorllable widget, best height is 0, must set vertical "
 "align to edge."
 msgstr ""
 "($widget)是滚动控件，而且设置了标称高度是0，那垂直方向必须设置为两端对齐。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1210
+#: apps-src/apps/studio/mkwin_controller.cpp:1249
 #, fuzzy
 #| msgid ""
 #| "widget($widget) is listbox and has left drag_grid, must not in scroll "
@@ -1794,77 +1835,77 @@ msgid ""
 msgstr ""
 "($widget)是带有左滑网格的列表，不能出现在滚动面板。或许可用长按去实现。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1267
+#: apps-src/apps/studio/mkwin_controller.cpp:1306
 msgid "Window isn't ready!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1312
+#: apps-src/apps/studio/mkwin_controller.cpp:1351
 msgid "Load"
 msgstr "读取"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1318
+#: apps-src/apps/studio/mkwin_controller.cpp:1357
 msgid "Save As"
 msgstr "另存为"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1321
+#: apps-src/apps/studio/mkwin_controller.cpp:1360
 msgid "Preferences"
 msgstr "首选项"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1324
-#: apps-src/apps/studio/mkwin_controller.cpp:1645
+#: apps-src/apps/studio/mkwin_controller.cpp:1363
+#: apps-src/apps/studio/mkwin_controller.cpp:1684
 msgid "Quit"
 msgstr "退出"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1438
+#: apps-src/apps/studio/mkwin_controller.cpp:1477
 msgid "Choose a Window to Open"
 msgstr "选择要打开的窗口"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1440
+#: apps-src/apps/studio/mkwin_controller.cpp:1479
 msgid "gui/scene"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1442
-#: apps-src/apps/studio/mkwin_controller.cpp:1579
+#: apps-src/apps/studio/mkwin_controller.cpp:1481
+#: apps-src/apps/studio/mkwin_controller.cpp:1618
 msgid "gui/window"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1458
+#: apps-src/apps/studio/mkwin_controller.cpp:1497
 msgid "Filename extension must be *.cfg!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1478
+#: apps-src/apps/studio/mkwin_controller.cpp:1517
 msgid "Invalid dialog cfg file!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1575
+#: apps-src/apps/studio/mkwin_controller.cpp:1614
 msgid "Choose a Window to Save"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1577
+#: apps-src/apps/studio/mkwin_controller.cpp:1616
 msgid "data/themes"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1638
+#: apps-src/apps/studio/mkwin_controller.cpp:1677
 msgid "Do you really want to quit?"
 msgstr "您真的想退出吗？"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1642
+#: apps-src/apps/studio/mkwin_controller.cpp:1681
 msgid "Changes in the $window since the last save will be lost."
 msgstr "之前在$window所做的修改将丢失。"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1703
+#: apps-src/apps/studio/mkwin_controller.cpp:1742
 msgid "Once unpake, can not be back to template. Do you want to unpake $id?"
 msgstr "一旦拆散，就不能恢复回模板。您真的要拆散$id吗？"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1726
+#: apps-src/apps/studio/mkwin_controller.cpp:1765
 msgid "Select desire unpack orientation"
 msgstr "选择要展开的朝向"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1829
+#: apps-src/apps/studio/mkwin_controller.cpp:1868
 msgid "Do you want to generate template widget($id) at $file?"
 msgstr "要在$file创建/修改模板控件（$id）吗？"
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1831
+#: apps-src/apps/studio/mkwin_controller.cpp:1870
 msgid ""
 "It will modify relative *.cfg. After build, exit Studio, then run again."
 msgstr "将会修改相关cfg文件。在重新Build后，请退出Studio，然后重新运行。"

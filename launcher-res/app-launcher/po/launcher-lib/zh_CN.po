@@ -3,8 +3,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: launcher-lib\n"
 "Report-Msgid-Bugs-To: http://www.libsdl.cn/\n"
-"POT-Creation-Date: 2026-10-27 10:22+0800\n"
-"PO-Revision-Date: 2026-10-27 10:25+0800\n"
+"POT-Creation-Date: 2026-11-09 21:30+0800\n"
+"PO-Revision-Date: 2026-12-01 21:10+0800\n"
 "Last-Translator: \n"
 "Language-Team: Chinese/Simplified <i18n-translation@lists.linux.net.cn>\n"
 "Language: zh_CN\n"
@@ -14,14 +14,14 @@ msgstr ""
 "Plural-Forms: nplurals=1; plural=0;\n"
 "X-Poedit-SourceCharset: UTF-8\n"
 "X-Poedit-Bookmarks: -1,-1,-1,3,-1,-1,-1,-1,-1,-1\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/_bonus.cpp:1
 msgid "launcher"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:1
-#: apps-src/apps/launcher/main.cpp:763 apps-src/apps/launcher/main.cpp:1604
+#: apps-src/apps/launcher/main.cpp:763 apps-src/apps/launcher/main.cpp:1608
 msgid "AI driver"
 msgstr "AI驱动"
 
@@ -71,7 +71,7 @@ msgid "Charge"
 msgstr "充电"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:23
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:137
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:140
 #: apps-src/apps/launcher/main.cpp:760
 msgid "DCamera driver"
 msgstr "深度相机驱动"
@@ -153,7 +153,7 @@ msgid "Insert if judge"
 msgstr "添加if判断"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:61
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:143
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:146
 #: apps-src/apps/launcher/main.cpp:761
 msgid "IoT driver"
 msgstr "IoT驱动"
@@ -176,13 +176,13 @@ msgid "Map position"
 msgstr "地图位置"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:71
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:508
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:529
 msgid "Mass send"
 msgstr "群发"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:73
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:138
-#: apps-src/apps/launcher/main.cpp:759 apps-src/apps/launcher/main.cpp:3702
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:141
+#: apps-src/apps/launcher/main.cpp:759 apps-src/apps/launcher/main.cpp:3703
 msgid "Moveit driver"
 msgstr "机械臂驱动"
 
@@ -205,18 +205,18 @@ msgstr "序号"
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:81
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:3203
 #: apps-src/apps/launcher/gui/dialogs/func_editor.cpp:335
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:368
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:402
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:532
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:395
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:429
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:553
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:908
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1117
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1283
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1993
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:2040
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2159
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:453
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:585
-#: apps-src/apps/launcher/mkscript_controller.cpp:2638
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1877
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:456
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:588
+#: apps-src/apps/launcher/mkscript_controller.cpp:2623
 msgid "OK"
 msgstr "确定"
 
@@ -238,9 +238,9 @@ msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:91
 #: apps-src/apps/launcher/gui/dialogs/base_courseware.cpp:170
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:615
-#: apps-src/apps/launcher/mkscript_controller.cpp:1078
-#: apps-src/apps/launcher/mkscript_controller.cpp:2609
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:297
+#: apps-src/apps/launcher/mkscript_controller.cpp:1058
+#: apps-src/apps/launcher/mkscript_controller.cpp:2594
 msgid "Reference"
 msgstr "参考"
 
@@ -264,55 +264,59 @@ msgid "Save map"
 msgstr "保存地图"
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:101
+msgid "Save profile"
+msgstr "保存档案"
+
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:103
 msgid "Show nagtive"
 msgstr "显示负值"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:103
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:144
-#: apps-src/apps/launcher/main.cpp:762 apps-src/apps/launcher/main.cpp:3758
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:105
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:147
+#: apps-src/apps/launcher/main.cpp:762 apps-src/apps/launcher/main.cpp:3759
 msgid "Speech driver"
 msgstr "语音驱动"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:105
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:107
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:58
-#: apps-src/apps/launcher/mkscript_controller.cpp:2922
+#: apps-src/apps/launcher/mkscript_controller.cpp:2907
 msgid "State"
 msgstr "状态"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:107
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:109
 #: apps-src/apps/launcher/gui/dialogs/statusbar.cpp:245
-#: apps-src/apps/launcher/mkscript_controller.cpp:2615
+#: apps-src/apps/launcher/mkscript_controller.cpp:2600
 msgid "State name"
 msgstr "状态名"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:109
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:111
 #: apps-src/apps/launcher/chart_controller.cpp:911
 msgid "Stop"
 msgstr "停止"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:111
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:113
 #: apps-src/apps/launcher/game_tray.cpp:325
 msgid "Stop speak"
 msgstr "停止语音"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:113
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:115
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:785
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:903
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1112
 msgid "String"
 msgstr "字符串"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:115
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:117
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:164
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:70
 msgid "Task"
 msgstr "任务"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:117
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:119
 msgid "To state"
 msgstr "末状态"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:119
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:121
 msgid ""
 "Turn on Bluetooth Discovery. To make kDesktop discover Launcher, you need to "
 "turn on the service."
@@ -320,46 +324,50 @@ msgstr ""
 "开启蓝牙发现服务。若要让kDesktop发现Launcher，须要开启服务。一旦开启蓝牙发现"
 "服务，不要在“设置/Settings”中关闭蓝牙"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:121
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:399
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:123
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:426
 msgid "Update BLE password"
 msgstr "修改蓝牙密码"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:123
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:125
 msgid "Upgrade app"
 msgstr "升级App"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:125
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:127
 msgid "View"
 msgstr "查看"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:127
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:129
 msgid "Voice"
 msgstr "语音"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:129
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:131
+msgid "Working applet"
+msgstr "当前小程序"
+
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:133
 msgid "camera^Snapshot"
 msgstr "拍照 "
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:131
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:135
 msgid "exam^Points"
 msgstr "分数"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:133
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:137
 msgid "misc/arrow_down.png"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:135
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:139
 msgid "misc/erase.png"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:137
-#: apps-src/apps/launcher/mkscript_controller.cpp:1072
-#: apps-src/apps/launcher/mkscript_controller.cpp:1147
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:141
+#: apps-src/apps/launcher/mkscript_controller.cpp:1052
+#: apps-src/apps/launcher/mkscript_controller.cpp:1127
 msgid "object^Name"
 msgstr "名称"
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:139
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:143
 msgid "pose_unsatisfied_msgstr label"
 msgstr "不满足该姿态判断时提示"
 
@@ -407,7 +415,7 @@ msgid "Timing is not right, it cannot be executed"
 msgstr "时机不对，不能执行"
 
 #: apps-src/apps/launcher/bg_task2.cpp:126
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:803
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:870
 msgid ""
 "Valid base-drive needs to be set up, as well as serial's path and baudrate"
 msgstr "需要设置底盘驱动，以及底盘串口路径和波特率"
@@ -518,7 +526,7 @@ msgstr "正保存声音到“$file”文件。一旦超过$size|M字节，会自
 msgid "Play"
 msgstr ""
 
-#: apps-src/apps/launcher/game_config.cpp:623
+#: apps-src/apps/launcher/game_config.cpp:636
 msgid "As long as this window is displayed, no new $klink task will run."
 msgstr "只要显示着这窗口，就不会运行新的$klink任务，以及由声音控制机器人。"
 
@@ -547,7 +555,7 @@ msgid "Video"
 msgstr "视频"
 
 #: apps-src/apps/launcher/game_tray.cpp:341
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:199
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:208
 msgid "User guide"
 msgstr "使用指南"
 
@@ -671,9 +679,9 @@ msgid "Tex tail"
 msgstr "Tex尾"
 
 #: apps-src/apps/launcher/gui/dialogs/base_courseware.cpp:162
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:599
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2108
-#: apps-src/apps/launcher/mkscript_controller.cpp:2599
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:281
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1826
+#: apps-src/apps/launcher/mkscript_controller.cpp:2584
 msgid "Title"
 msgstr "标题"
 
@@ -818,7 +826,7 @@ msgid "Choose where to go"
 msgstr "选译要去的位置"
 
 #: apps-src/apps/launcher/gui/dialogs/center.cpp:746
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:181
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:183
 msgid "Unknown"
 msgstr "未知"
 
@@ -1093,8 +1101,8 @@ msgid "Teacher Version"
 msgstr "教师版"
 
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:2643
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2033
-#: apps-src/apps/launcher/mkscript_controller.cpp:3143
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1733
+#: apps-src/apps/launcher/mkscript_controller.cpp:3128
 msgid ""
 "$type file has been generated.\n"
 "Path: $file"
@@ -1146,7 +1154,7 @@ msgstr "有数据错误，不能保存。要不保存而继续$action吗？"
 
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:2757
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:349
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:487
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:490
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:626
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:969
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:972
@@ -1388,59 +1396,59 @@ msgstr ""
 msgid "Freq value"
 msgstr "常用值"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:168
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:170
 msgid "battery^max"
 msgstr "最大电压"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:169
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:171
 msgid "battery^charge"
 msgstr "充电电压"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:170
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:172
 msgid "battery^cutoff"
 msgstr "截止电压"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:171
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:173
 msgid "battery^curr"
 msgstr "当前电压"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:200
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:209
 msgid "help desc, $icon, $user_guide"
 msgstr "初次使用，请单击系统托盘区的$icon，选择【帮助】->【$user_guide】"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:224
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:233
 msgid "Device name"
 msgstr "设备名"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:285
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:312
 msgid "Restart base node"
 msgstr "重启底盘节点"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:346
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:373
 msgid ""
 "Failed to start Bluetooth advertising(Peripheral). Please check whether the "
 "device has a Bluetooth hardware module installed."
 msgstr "启动蓝牙广播(Peripheral)失败。请检查设备是否安装了蓝牙硬件模块。"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:362
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:389
 msgid "ASCII printable characters or chinese"
 msgstr "可打印ASCII字符或汉字"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:367
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:394
 msgid "device name remark [$min, $max]"
 msgstr ""
 "设备名会用于蓝牙搜索设备时、显示的名称。字节数需在范围[$min, $max]，一个汉字"
 "大概3字节。"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:400
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:427
 msgid "Digit or alpha"
 msgstr "数字或字母"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:401
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:428
 msgid "If not modified, the password is $password"
 msgstr "如果没有修改过，密码是$password"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:460
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:487
 msgid "upgrade launcher on windows"
 msgstr ""
 "1、访问：https://www.cswamp.com/post/23。找到Win10: launcher-res-"
@@ -1453,70 +1461,70 @@ msgstr ""
 "4、不建议删除老版本生成的user目录：<我的文档>/RoseApp/launcher。一旦删除，"
 "launcher.exe就是全新运行，之前你在这电脑上下载的小程序，配置等，都会丢失。"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:516
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:548
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:537
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:569
 msgid "Message"
 msgstr "消息"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:522
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:543
 msgid "wko^mass send remark, $min_charts, $max_chars"
 msgstr "发送给已购课学员 | $min_chars~$max_chars 字 | 每日限发 2 条"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:525
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:546
 msgid "wko^mass msg sample1"
 msgstr ""
 "【直播答疑预告】今晚 8 点我会准时开播。最近看到很多同学在练“平板支撑”时容易塌"
 "腰，今晚专门教大家怎么正确发力！口令：12345678"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:526
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:547
 msgid "wko^mass msg sample2"
 msgstr ""
 "恭喜大家马上就要完成本阶段打卡啦！有很多同学问的【进阶强化课】刚刚上架，老学"
 "员有专属补贴，可以先点进去看看视频～"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:527
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:548
 msgid "wko^mass msg sample3"
 msgstr ""
 "发现不少新同学觉得前面的操有点难。我连夜做了一份【退阶版课表】，大家点开课程"
 "详情页就能看到，安全第一，不要硬撑！"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:528
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:549
 msgid "wko^mass msg sample4"
 msgstr ""
 "今天是休息日，大家别练太猛啦，可以简单拉伸一下。如果有哪里酸痛，随时给我发消"
 "息，好好放松！"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:579
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:592
 msgid "Sent"
 msgstr "已发送"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:652
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:719
 msgid "Is using LaTex pack(V$version)"
 msgstr "正使用LaTex包(V$version)"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:654
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:721
 msgid "Upgrade"
 msgstr "升级"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:657
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:724
 msgid "No LaTex pack"
 msgstr "没有LaTex包"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:658
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:725
 msgid "Install"
 msgstr "安装"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:702
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:769
 msgid "Failed to extract zip data from File '$rspfile'."
 msgstr "从文件“$rspfile”，提取zip数据失败。"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:752
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:819
 msgid ""
 "Please upgrade the Android image. To use LaTeX, the version must be at least "
 "'$ver'."
 msgstr "请升级Android镜像。要使用LaTex，版本至少“$ver”。"
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:796
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:863
 msgid ""
 "It has been $time that the battery voltage has not been received, check the "
 "base serial's connection. After improve, click"
@@ -1529,14 +1537,14 @@ msgstr "$count条分支。$branches"
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:117
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1212
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1772
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:691
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1166
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1857
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:358
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:692
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1167
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1858
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:361
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:223
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:431
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:2759
-#: apps-src/apps/launcher/mkscript_controller.cpp:2771
+#: apps-src/apps/launcher/mkscript_controller.cpp:2756
 msgid "Empty"
 msgstr "空"
 
@@ -1834,176 +1842,178 @@ msgstr "要删除位置“$name”吗？"
 msgid "Move"
 msgstr "移动"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:355
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:107
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:47
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:112
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:49
 msgid "file^From csv"
 msgstr "从csv文件"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:356
-#: apps-src/apps/launcher/mkscript_controller.cpp:671
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:48
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:50
+#: apps-src/apps/launcher/mkscript_controller.cpp:651
 msgid "file^Empty script"
 msgstr "空脚本"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:357
-#: apps-src/apps/launcher/mkscript_controller.cpp:672
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:49
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:51
+#: apps-src/apps/launcher/mkscript_controller.cpp:652
 msgid "file^Open"
 msgstr "打开"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:358
-#: apps-src/apps/launcher/mkscript_controller.cpp:673
-msgid "file^Save as"
-msgstr "另存为"
-
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:359
-#: apps-src/apps/launcher/mkscript_controller.cpp:674
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:51
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:53
+#: apps-src/apps/launcher/mkscript_controller.cpp:654
 msgid "file^Exit"
 msgstr "退出"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:594
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:276
 msgid "ID"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:604
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2113
-#: apps-src/apps/launcher/mkscript_controller.cpp:1075
-#: apps-src/apps/launcher/mkscript_controller.cpp:2604
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:286
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1831
+#: apps-src/apps/launcher/mkscript_controller.cpp:1055
+#: apps-src/apps/launcher/mkscript_controller.cpp:2589
 msgid "Author"
 msgstr "作者"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:609
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:291
 msgid "wkocourse^Description"
 msgstr "简介"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:622
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:646
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1032
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:304
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:328
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:713
 #, fuzzy
 #| msgid "$key: $value"
 msgid "$name: $value"
 msgstr "$key：$value"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:869
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:550
 msgid "$count rounds"
 msgstr "$count轮"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:998
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:679
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:499
 #, fuzzy
 #| msgid "posture^Workout"
 msgid "Workout"
 msgstr "做操"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1040
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:721
 #: apps-src/apps/launcher/gui/dialogs/mkscript_scene.cpp:41
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:67
-#: apps-src/apps/launcher/mkscript_controller.cpp:1006
+#: apps-src/apps/launcher/mkscript_controller.cpp:110
+#: apps-src/apps/launcher/mkscript_controller.cpp:986
 msgid "Working directory"
 msgstr "工作目录"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1048
-#: apps-src/apps/launcher/mkscript_controller.cpp:1013
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:729
+#: apps-src/apps/launcher/mkscript_controller.cpp:993
 msgid "invalid wkoscript_dir remark, $add_to_working_dir"
 msgstr ""
-"当前脚本文件所在目录不是有效工作目录，仅可查看状态图。如需编辑，请点"
+"当前脚本文件所在目录不是工作目录，仅可查看状态图。如需编辑，请点"
 "击“$add_to_working_dir”，或手动复制文件到工作目录。"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1173
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:850
 #: apps-src/apps/launcher/gui/dialogs/mkscript_scene.cpp:82
 msgid "file^New"
 msgstr "新建"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1209
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:886
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:54
-#: apps-src/apps/launcher/mkscript_controller.cpp:2043
+#: apps-src/apps/launcher/mkscript_controller.cpp:2024
 msgid "file^New from benchmark"
 msgstr "从样板图像新建"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1212
-#: apps-src/apps/launcher/mkscript_controller.cpp:2046
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:889
+#: apps-src/apps/launcher/mkscript_controller.cpp:2027
 msgid "file^New empty script"
 msgstr "新建空脚本"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1217
-#: apps-src/apps/launcher/mkscript_controller.cpp:2051
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:894
+#: apps-src/apps/launcher/mkscript_controller.cpp:2032
 msgid "Are you sure you want to $action?"
 msgstr "确认要$action吗？"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1221
-#: apps-src/apps/launcher/mkscript_controller.cpp:2055
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:898
+#: apps-src/apps/launcher/mkscript_controller.cpp:2036
 msgid "The file has been modified. Do you want to $action without saving?"
 msgstr "文件有过修改。要不保存而继续$action吗？"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1241
-#: apps-src/apps/launcher/mkscript_controller.cpp:2106
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:918
+#: apps-src/apps/launcher/mkscript_controller.cpp:2087
 msgid "The filename and ID are different."
 msgstr "文件名和id不一样。"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1243
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:920
 msgid "Course script"
 msgstr "课程脚本"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1407
-#: apps-src/apps/launcher/mkscript_controller.cpp:2312
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1096
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:618
+#: apps-src/apps/launcher/mkscript_controller.cpp:2297
 msgid "There is a data error, and cannot save."
 msgstr "有数据错误，不能保存。"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1434
-#: apps-src/apps/launcher/mkscript_controller.cpp:2478
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1123
+#: apps-src/apps/launcher/mkscript_controller.cpp:2463
 msgid ""
 "The target location already contains '$file'. Do you want to replace this "
 "file?"
 msgstr "目标位置已存在一个名为“$file”的文件，是否替换此文件？"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1562
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:302
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1251
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:315
 msgid "noun^Workout"
 msgstr "健身操"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1564
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1253
 msgid "todo^workout"
 msgstr ""
 "主要工作：要用到哪些操；此种操由哪些动作组成，决定时长（计时类）或次数（计次"
 "类）"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1607
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1296
 msgid "$count seconds"
 msgstr "$count秒"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1613
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1302
 msgid "$count reps"
 msgstr "$count次"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1624
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1313
 msgid "todo^miss action"
 msgstr "注：要用到动作库中没有的动作，给出演示视频，会给加上。"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1635
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:326
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1324
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:344
 msgid "Course"
 msgstr "课程"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1637
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1326
 msgid "todo^course"
 msgstr "主要工作：每一天要跟练哪些操"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1728
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1417
 msgid "# ... other days"
 msgstr "# ... 其余天数"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1952
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1652
 msgid "Todo list(*.png)"
 msgstr "待做清单（*.png）"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1953
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1653
 msgid "Todo list(*.csv)"
 msgstr "待做清单（*.csv）"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2096
-#: apps-src/apps/launcher/mkscript_controller.cpp:2587
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1814
+#: apps-src/apps/launcher/mkscript_controller.cpp:2572
 msgid "It will be used as the stem name of the script file."
 msgstr "它将作为脚本文件的主文件名。"
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2152
-#: apps-src/apps/launcher/mkscript_controller.cpp:2631
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1870
+#: apps-src/apps/launcher/mkscript_controller.cpp:2616
 msgid "Edit $type"
 msgstr "编辑$type"
 
@@ -2107,26 +2117,34 @@ msgstr "检测到有同名文件，内容不一样。"
 msgid "csv^flag_diff method"
 msgstr "需手动解决"
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:62
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:66
 msgid "wko^New course from csv"
 msgstr "从csv新建课程"
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:81
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:66
+msgid "wko^New workout from csv"
+msgstr "从csv新建健身操"
+
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:86
 msgid "new_wkocourse remark, $csv_file, $working_dir"
 msgstr ""
 "来源：$csv_file\n"
 "工作目录：$working_dir"
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:108
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:113
 msgid ""
 "Files requiring manual handling have been detected. After resolving the "
 "issues, please select \"$new\" again."
 msgstr "检测到有文件需要手动处理，请处理完问题后，再次选择“$new”新建。"
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:112
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:119
 msgid ""
-"Click \"$next\" to generate the script file associated with this course."
-msgstr "单击“$next”，生成此课程关联的脚本文件。"
+"Click \"$next\" to generate $workout_count script and 1 course script file."
+msgstr "单击“$next”，生成 $workout_count 个健身操和 1 个课程脚本文件。"
+
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:122
+msgid "Click \"$next\" to generate only $workout_count script file."
+msgstr "单击“$next”，仅生成 $workout_count 个健身操脚本文件。"
 
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:39
 msgid "cam^pos_front"
@@ -2184,7 +2202,7 @@ msgstr ""
 "持不动，等待定位完成"
 
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:287
-#: apps-src/apps/launcher/mkscript_controller.cpp:213
+#: apps-src/apps/launcher/mkscript_controller.cpp:192
 msgid "wko^Setup"
 msgstr "定位"
 
@@ -2208,37 +2226,37 @@ msgstr "已结束"
 msgid "wko^speak ended msgstr"
 msgstr "xxx，已结束。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:117
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:118
 msgid "desc^timerule_total"
 msgstr ""
 "以1分钟平板撑为例，总时长固定为1分钟。期间无论姿态是否满足，时间到即结束。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:118
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:119
 msgid "desc^timerule_satisfied"
 msgstr ""
 "以1分钟平板撑为例，仅累计姿态满足的时长。若不满足，计时暂停；累计满足时长到达"
 "1分钟，任务结束。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:119
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:120
 msgid "desc^timerule_strict"
 msgstr ""
 "以1分钟平板撑为例，姿态不满足超过一定时间，即“满足到不满足延迟”，当前计时归"
 "零。待姿态再次满足后，从1分钟重新开始倒计时。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:122
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:123
 msgid "desc^timetone_full"
 msgstr "任务全程，每秒播报一次（59, 58, 57...），直到结束。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:123
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:124
 msgid "desc^timetone_split"
 msgstr "开头10秒、最后10秒逐秒倒计时播报；中间完成1/3和2/3时各报一次。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:124
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:125
 msgid "desc^timetone_silent"
 msgstr ""
 "全程均不发声。计时归零后，脚本直接进入下一个状态，发声任务交由后续状态完成。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:153
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:154
 msgid "desc^angle3p(180)"
 msgstr ""
 "由3个点形成的角度，取值范围[0, 180]，不会出现负数。中间点B的位置必须正确，A、"
@@ -2246,7 +2264,7 @@ msgstr ""
 "弯曲角度（如手肘、膝盖）以及普通的肩-髋-膝角度。在不需要区分“塌腰/弓腰”等方向"
 "性动作时，优先选用此类型，因为其物理含义更直观。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:154
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:155
 msgid "desc^angle3p(360)"
 msgstr ""
 "由3个点形成的有向角度，取值范围[0, 360)。以中间B为原点，将顶点A构成的射线"
@@ -2254,50 +2272,50 @@ msgstr ""
 "判断成立。注意，A、C互换会影响计算结果。一般用在肩-髋-膝，针对臀桥等需要区分"
 "“塌腰”和“弓腰”的动作。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:155
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:156
 msgid "desc^angle2p"
 msgstr ""
 "由2个点形成的角度，取值范围[0, 360)，按逆时针方向递增。当角度落在指定范围内"
 "时，判断成立。可以把它想象成：从A点向右画一条水平线（叫它 Ax），然后让这条线"
 "绕着A点逆时针转到AB的方向，转过的就是这角度。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:156
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:157
 msgid "desc^diff(point)"
 msgstr ""
 "计算两点之间距离，采用三角形斜边公式，结果不可能为负数。将数值与指定范围比"
 "较，落在范围内则判断成立。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:157
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:158
 msgid "desc^diff(x)"
 msgstr ""
 "计算两点之间的x坐标差值，差值可能是负数。根据是否启用“取绝对值”，将处理后的数"
 "值与指定范围比较，落在范围内则判断成立。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:158
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:159
 msgid "desc^diff(y)"
 msgstr ""
 "计算两点之间的y坐标差值，差值可能是负数。根据是否启用“取绝对值”，将处理后的数"
 "值与指定范围比较，落在范围内则判断成立。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:159
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:160
 msgid "desc^diff(dist_x)"
 msgstr ""
 "计算两点之间的水平方向（宽度）差值，差值可能是负数。根据是否启用“取绝对值”，"
 "将处理后的数值与指定范围比较，落在范围内则判断成立。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:160
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:161
 msgid "desc^diff(dist_y)"
 msgstr ""
 "计算两点之间的垂直方向（高度）差值，差值可能是负数。根据是否启用“取绝对值”，"
 "将处理后的数值与指定范围比较，落在范围内则判断成立。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:222
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:223
 msgid "ime warning"
 msgstr ""
 "当前中文输入支持不完善，要输入中文时，建议先在“记事本”中写好文字，再复制粘贴"
 "到此处。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:264
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:265
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:625
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:862
 msgid ""
@@ -2305,53 +2323,53 @@ msgid ""
 "saving?"
 msgstr "有数据错误，不能保存。要不保存而继续退出吗？"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:325
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:326
 msgid "wko^is_setup label"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:335
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:336
 #: apps-src/apps/launcher/gui/dialogs/speak_state2.cpp:49
 msgid "wko^debug_skip label"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:357
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:358
 msgid "rep_counter, unsatisfied_threshold_ms label"
 msgstr "不满足首次提醒延迟（毫秒）"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:387
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:388
 msgid "$type task"
 msgstr "$type任务"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:421
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:422
 msgid "track_pose remark"
 msgstr ""
 "姿态点的 x、y 坐标取值范围均为[0.0, 1.0]。其中，x值从图像最左侧的0.0到最右侧"
 "的1.0，y值从图像最上侧的0.0到最下侧的 1.0。\n"
 "当存在多个姿态判断时，必须所有判断同时成立，本次姿态检查才算通过。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:533
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:534
 msgid "pose_unsatisfied_msgstr remark, $generic, $max"
 msgstr ""
 "仅当需要通过提示区分姿态判断不成立是由最小值还是最大值导致时，才需要配"
 "置“$max”。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:548
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:549
 msgid "rep_counter, unsatisfied_2th_msgstr placeholder"
 msgstr "不为空就行。运行时，该内容将被当前阶段的动作提示替换。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:668
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:669
 msgid "Angle in degrees. Can be empty"
 msgstr "度数为单位的角度。或留空"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:670
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:671
 msgid "Length as a float, typically < 2.0. Can be empty"
 msgstr "浮点数表示的长度(<2.0)。或留空"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:673
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:674
 msgid "Angle in degrees, or length as a float (<2.0). Can be empty"
 msgstr "度数为单位的角度。或浮点数表示的长度(<2.0)。或留空"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:762
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:763
 msgid ""
 "unsatisfied remark, tasktype_rep_counter, $unsatisfied_threshold_ms, "
 "$unsatisfied_2th_threshold_s, $unsatisfied_2th_msgstr"
@@ -2364,7 +2382,7 @@ msgstr ""
 "未恢复，系统将每隔$unsatisfied_2th_threshold_s秒交替提示两条信息：一是不满足"
 "的具体原因，二是当前阶段的动作提示。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:765
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:766
 msgid "unsatisfied remark, tasktype_time_counter, $unsatisfied_threshold_ms"
 msgstr ""
 "在姿态检测过程中，当前姿势只要有一帧满足要求，状态就会立即从“不满足”变为“满"
@@ -2372,7 +2390,7 @@ msgstr ""
 "会变为“不满足”。此时，系统会语音提示导致不满足的具体原因（该提示内容在对应的"
 "姿态判断中设置）。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:769
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:770
 msgid ""
 "unsatisfied remark, tasktype_time_counter, 2th is empty, "
 "$unsatisfied_threshold_ms, $unsatisfied_2th_threshold_s, "
@@ -2382,7 +2400,7 @@ msgstr ""
 "原因。此后若仍处于不满足，系统将每隔$unsatisfied_2th_threshold_s秒重复提示一"
 "次当时的具体原因。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:771
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:772
 msgid ""
 "unsatisfied remark, tasktype_time_counter, 2th isn't empty, "
 "$unsatisfied_threshold_ms, $unsatisfied_2th_threshold_s, "
@@ -2393,87 +2411,87 @@ msgstr ""
 "$unsatisfied_2th_threshold_s秒交替提示两条信息：一是导致不满足的具体原因，二"
 "是上述这句语音。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:786
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:787
 msgid "satisfied remark, $satisfied_threshold_s, $satisfied_2th_msgstr"
 msgstr ""
 "若“满足”状态持续$satisfied_threshold_s秒，将播报语"
 "音：“$satisfied_2th_msgstr”。与不满足状态下的多次提示不同，在单次满足状态周期"
 "内，这句语音仅提示一次。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:930
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:931
 msgid "task_time_counter remark, $max_count"
 msgstr ""
 "进入状态后检测姿势。满足姿态判断则开始$max_count秒倒计时。倒计时期间持续满"
 "足，则结束当前状态并进入下一状态。期间一旦姿势不满足，立即重置倒计时。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:937
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:938
 msgid "task_rep_counter remark, $max_count"
 msgstr ""
 "进入状态后检测姿势。每次完整完成一个二阶段动作，计数加1。当计数达到$max_count"
 "次时，结束当前状态并进入下一状态。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1211
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1212
 msgid "At least one pose judgment is required; this item cannot be deleted."
 msgstr "至少得有一个姿态判断，不能删除。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1216
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1217
 msgid "track_pose^pose"
 msgstr "姿态判断"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1605
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1612
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1619
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1606
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1613
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1620
 msgid "Point x, y coordinates"
 msgstr "该点x、y坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1607
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1614
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1621
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1608
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1615
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1622
 msgid "Midpoint x, y coordinates"
 msgstr "中点x、y坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1625
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1626
 msgid "Point x coordinates"
 msgstr "该点x坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1627
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1628
 msgid "Midpoint x coordinates"
 msgstr "中点x坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1631
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1632
 msgid "Point y coordinates"
 msgstr "该点y坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1633
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1634
 msgid "Midpoint y coordinates"
 msgstr "中点y坐标"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1637
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1643
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1638
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1644
 msgid "A second landmark must be added"
 msgstr "须增加第二个姿态点"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1639
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1640
 msgid "Horizontal (x) distance between two points"
 msgstr "两点水平方向(x)距离"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1645
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1646
 msgid "Vertical (y) distance between two points"
 msgstr "两点垂直方向(y)距离"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1677
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1678
 msgid "The image did not detect enough landmark."
 msgstr "图像未检测到足够姿态点。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1694
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1695
 msgid "Calculation failed. Not enough landmarks have been set."
 msgstr "计算失败。未设置足够姿态点。"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1934
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1935
 msgid "Operand $number"
 msgstr "运算单元$number"
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1943
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1944
 msgid "Real-time value"
 msgstr "实时值"
 
@@ -2490,62 +2508,62 @@ msgstr "IM600运行中"
 msgid "Open im948"
 msgstr "打开IM600"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:83
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:86
 msgid "$dist mm"
 msgstr "$dist毫米"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:85
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:88
 msgid "Unset"
 msgstr "未设置"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:139
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:142
 msgid "dcamera_moveit_driver_help $dcamera_driver $moveit_driver"
 msgstr ""
 "一旦有选择$dcamera_driver，但凡要用相机的场合都会只使用深度相机。一旦有选择"
 "$moveit_driver，导航时会要求必须存在深度相机、IMU。"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:145
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:148
 msgid "iot_speech_driver_help $iot_driver $speech_driver"
 msgstr "$iot_driver较消耗CPU，不需要访问IoT智能家居的，就不要设置。"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:288
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:291
 msgid "Not logged in"
 msgstr "未登录"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:450
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:453
 msgid "im948 serial remark $baudrate"
 msgstr ""
 "将使用$baudrate波特率。在Android，主板是ROC-RK3588S-PC的，板上串口是“/dev/"
 "ttyS7”。是鲁班猫4的，板上串口是“/dev/ttyS0”。在Windows，输入像“COM4”。"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:472
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:475
 msgid "Close im948"
 msgstr "关闭IM600"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:488
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:491
 msgid "1/2: step1 of Calibrate magnetometer '$ok'"
 msgstr "1/2：请把模块放在要最后安装机器人的位置，然后点击“$ok”开始校准"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:489
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:495
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:492
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:498
 msgid "Calibrate magnetometer"
 msgstr "磁力计校准"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:494
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:497
 msgid "2/2: step1 of Calibrate magnetometer"
 msgstr ""
 "2/2：请把模块Z轴垂直于水平面和平衡于水平面各旋转一圈以上（转多几圈效果更"
 "好），操作完成后点击本对话框结束校准"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:569
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:572
 msgid "Set charge pile width"
 msgstr "设置充电桩宽度"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:581
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:584
 msgid "Charging pile width, in mm. Range: [$min, $max]"
 msgstr "充电桩宽度，单位毫米，范围：[$min, $max]"
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:652
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:655
 #: apps-src/apps/launcher/map_controller.cpp:1532
 msgid "$file isn't a valid map file"
 msgstr "$file不是一个有效的地图文件"
@@ -3115,6 +3133,26 @@ msgstr "如果设置时间超过现在时间，置为“$state”"
 msgid "strategy^strategy_finished $state"
 msgstr "如果设置时间超过现在时间，置为“$state”"
 
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:57
+msgid "edit^Required"
+msgstr "必填"
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:58
+msgid "edit^Optional"
+msgstr "选填"
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:101
+msgid "wko^Student"
+msgstr "学员"
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:102
+msgid "wko^Coach"
+msgstr "教练"
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:524
+msgid "Edit $role Profile"
+msgstr "编辑$role档案"
+
 #: apps-src/apps/launcher/main.cpp:738
 msgid "_Idle"
 msgstr "_空闲"
@@ -3226,7 +3264,7 @@ msgstr "建图(录制rosbag)"
 msgid "Buildmap(rosbag play)"
 msgstr "建图(回放rosbag)"
 
-#: apps-src/apps/launcher/main.cpp:838 apps-src/apps/launcher/main.cpp:1553
+#: apps-src/apps/launcher/main.cpp:838 apps-src/apps/launcher/main.cpp:1557
 msgid "Navigation"
 msgstr "导航"
 
@@ -3246,20 +3284,20 @@ msgstr "任务脚本"
 msgid "speech_cfg"
 msgstr "语音命令脚本"
 
-#: apps-src/apps/launcher/main.cpp:1164
+#: apps-src/apps/launcher/main.cpp:1168
 msgid "Not implete 'aplt_create_task_api' method, or aplt::tcamera_api object."
 msgstr "小程序没实现“aplt_create_task_api”方法，或提供“aplt::tcamera_api”对象"
 
-#: apps-src/apps/launcher/main.cpp:1181
+#: apps-src/apps/launcher/main.cpp:1185
 msgid "Cannot reach the '$position' position. Not charging"
 msgstr "无法到达“$position”位置。不充电"
 
-#: apps-src/apps/launcher/main.cpp:1189
+#: apps-src/apps/launcher/main.cpp:1193
 #: apps-src/apps/launcher/map_controller.cpp:4126
 msgid "Start charge fail. Please set a valid charging pile width first."
 msgstr "启动充电失败。请先设置充电桩宽度。"
 
-#: apps-src/apps/launcher/main.cpp:1210
+#: apps-src/apps/launcher/main.cpp:1214
 #, fuzzy
 #| msgid ""
 #| "Not implete 'aplt_create_task_api' method, or aplt::tcamera_api object."
@@ -3267,16 +3305,16 @@ msgid ""
 "Not implete 'aplt_create_task_api' method, or aplt::tnonblock_api object."
 msgstr "小程序没实现“aplt_create_task_api”方法，或提供“aplt::tcamera_api”对象"
 
-#: apps-src/apps/launcher/main.cpp:1227
+#: apps-src/apps/launcher/main.cpp:1231
 msgid "block task finished"
 msgstr "阻塞式任务结束"
 
-#: apps-src/apps/launcher/main.cpp:1231
+#: apps-src/apps/launcher/main.cpp:1235
 msgid "Not implete 'aplt_create_task_api' method, or aplt::tblock_api object."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1606 apps-src/apps/launcher/main.cpp:3704
-#: apps-src/apps/launcher/main.cpp:3760
+#: apps-src/apps/launcher/main.cpp:1610 apps-src/apps/launcher/main.cpp:3705
+#: apps-src/apps/launcher/main.cpp:3761
 msgid "To enter '$target', first select a valid $driver in '$settings'."
 msgstr "要进入“$target”，需要先在“$settings”中选择一个有效的$driver。"
 
@@ -3309,109 +3347,104 @@ msgstr "位置1是空时，$position2必须是空"
 msgid "Cannot execute $task. $reason"
 msgstr "不能执行$task。$reason"
 
-#: apps-src/apps/launcher/main.cpp:2372
+#: apps-src/apps/launcher/main.cpp:2373
 msgid "Base node not started"
 msgstr "底盘驱动节点未启动"
 
-#: apps-src/apps/launcher/main.cpp:2376
+#: apps-src/apps/launcher/main.cpp:2377
 msgid "Base is in moveable mode"
 msgstr "底盘正工作在可移动模式"
 
-#: apps-src/apps/launcher/main.cpp:2381
+#: apps-src/apps/launcher/main.cpp:2382
 msgid "A background task using the camera is currently running"
 msgstr "有用到相机的后台任务正在运行"
 
-#: apps-src/apps/launcher/main.cpp:2407
+#: apps-src/apps/launcher/main.cpp:2408
 msgid "No scenes available to suspend"
 msgstr "没有可挂起的场景"
 
-#: apps-src/apps/launcher/main.cpp:2420
+#: apps-src/apps/launcher/main.cpp:2421
 msgid "Unable to start scene"
 msgstr "无法启动场景"
 
-#: apps-src/apps/launcher/main.cpp:2464
+#: apps-src/apps/launcher/main.cpp:2465
 msgid "The AI driver is not installed."
 msgstr "没有安装AI驱动。"
 
-#: apps-src/apps/launcher/main.cpp:2468
+#: apps-src/apps/launcher/main.cpp:2469
 msgid "The AI agent task is terminating and cannot send new NLP request."
 msgstr "正在结束AI agent任务，不能发送新的NLP请求、"
 
-#: apps-src/apps/launcher/main.cpp:2525
+#: apps-src/apps/launcher/main.cpp:2526
 msgid "device: $device"
 msgstr "设备：$device"
 
-#: apps-src/apps/launcher/main.cpp:2565
+#: apps-src/apps/launcher/main.cpp:2566
 msgid "Receive a IoT event, but timing is not right, it cannot be executed"
 msgstr "收到IoT事件，但时机不对，不能执行"
 
-#: apps-src/apps/launcher/main.cpp:2598
+#: apps-src/apps/launcher/main.cpp:2599
 msgid "For voice chat, first select a aiagent drive in '$settings'"
 msgstr "要语音聊天，请先在“$settings”选择一个AI驱动"
 
-#: apps-src/apps/launcher/main.cpp:2602
+#: apps-src/apps/launcher/main.cpp:2603
 msgid ""
 "The large language model is answering the question. Please wait to ask your "
 "question by voice."
 msgstr "大模型正在回答问题，请稍后语音提问"
 
-#: apps-src/apps/launcher/main.cpp:2617
+#: apps-src/apps/launcher/main.cpp:2618
 msgid "$question. Keep your response under $max words."
 msgstr "$question。回答不要超过$max字"
 
-#: apps-src/apps/launcher/main.cpp:2682
+#: apps-src/apps/launcher/main.cpp:2683
 msgid ""
 "The timing is not right, and speech commands cannot be executed at this time"
 msgstr "时机不对，当前不能执行语音命令"
 
-#: apps-src/apps/launcher/main.cpp:2687
+#: apps-src/apps/launcher/main.cpp:2688
 msgid ""
 "What you say satisfies speech command: $speech. But the applet or task "
 "associated with this command does not exist"
 msgstr "您说的话满足语音命令“$speech”，但它关联的小程序或任务不存在"
 
-#: apps-src/apps/launcher/main.cpp:2693
+#: apps-src/apps/launcher/main.cpp:2694
 msgid "Unsupported speech commands"
 msgstr "不支持的语音命令"
 
-#: apps-src/apps/launcher/main.cpp:2733
+#: apps-src/apps/launcher/main.cpp:2734
 msgid "function^distance desc"
 msgstr "用于计算机器人当前位置到地图上某个位置的距离。不会是负值，单位：米。"
 
-#: apps-src/apps/launcher/main.cpp:2798
+#: apps-src/apps/launcher/main.cpp:2799
 #: apps-src/apps/launcher/map_controller.cpp:1585
 #: apps-src/apps/launcher/map_controller.cpp:4067
 msgid "icon^Settings"
 msgstr "设置"
 
-#: apps-src/apps/launcher/main.cpp:2799
+#: apps-src/apps/launcher/main.cpp:2800
 msgid "To perform '$task', first select a base drive in '$settings'"
 msgstr "要想执行“$task”，请先在“$settings”选择一个底盘驱动"
 
-#: apps-src/apps/launcher/main.cpp:2801
+#: apps-src/apps/launcher/main.cpp:2802
 msgid "To perform '$task', select valid serial and baudrate for base drive"
 msgstr "要想执行“$task”，请先为底盘驱动设置串口路径和波特率"
 
-#: apps-src/apps/launcher/main.cpp:3677
+#: apps-src/apps/launcher/main.cpp:3678
 msgid "Base works in unmovable mode and cannot enter '$map'."
 msgstr "底盘正工作在不可移动模式，不能进入“$map”。"
 
-#: apps-src/apps/launcher/main.cpp:3686
+#: apps-src/apps/launcher/main.cpp:3687
 msgid ""
 "It is operating '$moveit' and cannot enter '$map'. To view the camera video, "
 "go to '$dcamera'"
 msgstr "正在操作“$moveit”，不能进入“$map”。如要查看相机视频，进入“$dcamera”。"
 
-#: apps-src/apps/launcher/main.cpp:3809
-#: apps-src/apps/launcher/mkscript_controller.cpp:113
-msgid "kHome"
-msgstr ""
-
-#: apps-src/apps/launcher/main.cpp:3811
+#: apps-src/apps/launcher/main.cpp:3826
 msgid ""
-"Before using the '$target', please install the '$aplt' first. You can "
-"download and install it from the $store."
-msgstr "使用“$target”前，请先安装“$aplt”小程序。您可前往$store下载安装。"
+"Before using the '$target', please first select a working applet at the "
+"bottom"
+msgstr "使用“$target”前，请先在底部选择一个当前小程序。"
 
 #: apps-src/apps/launcher/map_controller.cpp:438
 msgid "Click on the red dot to choose to edit the wall"
@@ -3654,113 +3687,113 @@ msgstr "去"
 msgid "Navigation finished($go|$position): $result"
 msgstr "导航阶段结束（$go|$position）：$result"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:127
+#: apps-src/apps/launcher/mkscript_controller.cpp:124
 msgid "The file extension must be '.$ext_name'."
 msgstr "文件名扩展名必须是“.$ext_name”。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:208
+#: apps-src/apps/launcher/mkscript_controller.cpp:187
 msgid "SKIP"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:279
+#: apps-src/apps/launcher/mkscript_controller.cpp:258
 msgid "voice_state's label surf msg, $msgstr"
 msgstr "语音：$msgstr"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:282
+#: apps-src/apps/launcher/mkscript_controller.cpp:261
 msgid "The state lasts at least $min_duration."
 msgstr "状态至少持续$min_duration。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:287
+#: apps-src/apps/launcher/mkscript_controller.cpp:266
 msgid "Repeat the voice every $repeat_s seconds."
 msgstr "每隔$repeat_s秒重复播报一次。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:374
+#: apps-src/apps/launcher/mkscript_controller.cpp:353
 msgid ""
 "tasktype_rep_counter, line desc, $number, $action_msg, $min_duration_ms, "
 "$cooldowned_ms"
 msgstr "($number)$action_msg：$min_duration_ms毫秒/$cooldowned_ms毫秒"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:385
+#: apps-src/apps/launcher/mkscript_controller.cpp:364
 msgid "pose_state's label surf msg, $tast_type, $pose_count, $special"
 msgstr ""
 "$task_type任务\n"
 "$pose_count个姿态判断\n"
 "$special"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:663
+#: apps-src/apps/launcher/mkscript_controller.cpp:643
 msgid "shape^voice state"
 msgstr "语音状态"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:664
-#: apps-src/apps/launcher/mkscript_controller.cpp:665
+#: apps-src/apps/launcher/mkscript_controller.cpp:644
+#: apps-src/apps/launcher/mkscript_controller.cpp:645
 msgid "shape^pose state"
 msgstr "姿态状态"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:666
+#: apps-src/apps/launcher/mkscript_controller.cpp:646
 #, fuzzy
 #| msgid "shape^pose state"
 msgid "shape^edge"
 msgstr "姿态状态"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:667
+#: apps-src/apps/launcher/mkscript_controller.cpp:647
 #, fuzzy
 #| msgid "shape^pose state"
 msgid "shape^text"
 msgstr "姿态状态"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:670
+#: apps-src/apps/launcher/mkscript_controller.cpp:650
 msgid "file^From benchmark..."
 msgstr "从样板图像..."
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:681
+#: apps-src/apps/launcher/mkscript_controller.cpp:661
 msgid "Add to working"
 msgstr "纳入工作"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:1087
+#: apps-src/apps/launcher/mkscript_controller.cpp:1067
 msgid "$key: $value"
 msgstr "$key：$value"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2087
+#: apps-src/apps/launcher/mkscript_controller.cpp:2068
 msgid "load file fail. $type, $filename"
 msgstr ""
 "无法加载动作脚本：$filename\n"
 "\n"
 "该文件格式无效或已损坏。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2093
+#: apps-src/apps/launcher/mkscript_controller.cpp:2074
 msgid "load file fail. $type, $short_filename, $full_filename"
 msgstr ""
 "无法加载动作脚本：$short_filename\n"
 "\n"
 "该文件格式无效或已损坏。路径：$full_filename"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2108
+#: apps-src/apps/launcher/mkscript_controller.cpp:2089
 msgid "Action script"
 msgstr "动作脚本"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2303
+#: apps-src/apps/launcher/mkscript_controller.cpp:2288
 msgid "Any state appears at most once as the next state of another state."
 msgstr "任一状态，作为其他状态的下一状态，至多出现一次。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2994
+#: apps-src/apps/launcher/mkscript_controller.cpp:2979
 msgid "Action copied to clipboard: $name"
 msgstr "动作已复制到剪贴板：$name。"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3017
+#: apps-src/apps/launcher/mkscript_controller.cpp:3002
 msgid "Clipboard"
 msgstr "剪贴板"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3024
+#: apps-src/apps/launcher/mkscript_controller.cpp:3009
 msgid "Action library"
 msgstr "动作库"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3075
+#: apps-src/apps/launcher/mkscript_controller.cpp:3060
 msgid ""
 "A file with the same name exists in the working directory. Do you want to "
 "overwrite it?"
 msgstr "工作目录下存在同名文件，要覆盖吗？"
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3141
+#: apps-src/apps/launcher/mkscript_controller.cpp:3126
 msgid "Action flowchart"
 msgstr "动作流程图"
 
@@ -3809,6 +3842,9 @@ msgstr "希望$bf移动$dist米"
 #: apps-src/apps/launcher/moveit_calculator.cpp:3374
 msgid "Moveit finished"
 msgstr "操作机械臂结束"
+
+#~ msgid "file^Save as"
+#~ msgstr "另存为"
 
 #, fuzzy
 #~| msgid "Untitle"

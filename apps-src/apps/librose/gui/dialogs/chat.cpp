@@ -638,7 +638,7 @@ void tchat_::generate_channel_tree(tlobby_channel& channel)
 	ss.str("");
 	ss << ht::generate_img(channel_png);
 	ss << channel.nick;
-	ss << " (" << ht::generate_format(channel.users.size(), color_to_uint32(font::YELLOW_COLOR)) << ")";
+	ss << " (" << ht::generate_format(str_cast(channel.users.size()), color_to_uint32(font::YELLOW_COLOR)) << ")";
 	tlabel& label = find_widget<tlabel>(window_, ctrlid_channel_label, false);
 	label.set_label(ss.str());
 
@@ -805,7 +805,7 @@ void tchat_::update_node_internal(const std::vector<tcookie>& cookies, const tco
 			ss << "--/--";
 
 		} else if (tlobby_channel::is_allocatable(channel.cid)) {
-			ss << ht::generate_format(channel.users.size(), color_to_uint32(font::GRAY_COLOR));
+			ss << ht::generate_format(str_cast(channel.users.size()), color_to_uint32(font::GRAY_COLOR));
 
 		} else {
 			size_t talkable = 0;
@@ -819,7 +819,7 @@ void tchat_::update_node_internal(const std::vector<tcookie>& cookies, const tco
 			ss << talkable << "/ " << (cookies.size() - 1);
 		}
 		if (cookie.unread) {
-			ss << " (" << ht::generate_format(cookie.unread, color_to_uint32(font::GOOD_COLOR)) << ")";
+			ss << " (" << ht::generate_format(str_cast(cookie.unread), color_to_uint32(font::GOOD_COLOR)) << ")";
 		}
 
 	} else {
@@ -830,7 +830,7 @@ void tchat_::update_node_internal(const std::vector<tcookie>& cookies, const tco
 
 		ss << cookie.nick << "\n";
 		if (cookie.unread) {
-			ss << " (" << ht::generate_format(cookie.unread, color_to_uint32(font::GOOD_COLOR)) << ")";
+			ss << " (" << ht::generate_format(str_cast(cookie.unread), color_to_uint32(font::GOOD_COLOR)) << ")";
 		}
 
 		update_node_internal(cookies, cookies.front());
@@ -924,18 +924,18 @@ void tchat_::refresh_toolbar(int type, int id)
 	tcontrol* widget;
 	if (type == ft_channel) {
 		tlobby_channel& channel = lobby->chat->get_channel(id);
-		widget = &toolbar_->item(toolbar_->get_at2(reinterpret_cast<void*>(f_part)));
+		widget = &toolbar_->item(toolbar_->get_at2(f_part));
 		if ((!channel.err && channel.users.empty()) || channel.nick == game_config::app_channel) {
 			widget->set_active(false);
 		}
 		if (channel.users.empty()) {
-			widget = &toolbar_->item(toolbar_->get_at2(reinterpret_cast<void*>(f_explore)));
+			widget = &toolbar_->item(toolbar_->get_at2(f_explore));
 			widget->set_active(false);
 		}
 
 	} else if (type == ft_person || type == ft_chan_person) {
 		bool favor = lobby->chat->is_favor_user(id);
-		widget = &toolbar_->item(toolbar_->get_at2(reinterpret_cast<void*>(f_part_friend)));
+		widget = &toolbar_->item(toolbar_->get_at2(f_part_friend));
 		widget->set_active(favor && type == ft_person);
 	}
 

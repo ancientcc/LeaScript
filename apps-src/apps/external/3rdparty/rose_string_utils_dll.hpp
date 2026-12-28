@@ -45,6 +45,9 @@ void CoCreateGuid(GUID* pguid);
 #include <combaseapi.h>
 #endif
 
+/** The type we use to represent Unicode strings. */
+typedef std::vector<wchar_t> wide_string;
+
 namespace utils {
 
 /**
@@ -86,7 +89,7 @@ LIB3RDPARTY_DECL std::vector<std::string> split(std::string const &val, const ch
 LIB3RDPARTY_DECL bool isinteger(const std::string& str);
 
 LIB3RDPARTY_DECL bool to_bool(const std::string& str, bool def = false, bool must_true = false);
-LIB3RDPARTY_DECL int64_t to_int64(const std::string& str, bool hex = false);
+LIB3RDPARTY_DECL int64_t to_int64(const std::string& str, bool hex = false, bool* valid = nullptr);
 LIB3RDPARTY_DECL int to_int(const std::string& str, bool hex = false);
 LIB3RDPARTY_DECL uint64_t to_uint64(const std::string& str, bool hex = false);
 LIB3RDPARTY_DECL uint32_t to_uint32(const std::string& str, bool hex = false);
@@ -117,8 +120,10 @@ LIB3RDPARTY_DECL std::pair<std::string, std::string> split_app_prefix_id(const s
 
 // Convert a UCS-2 value to a UTF-8 string. Taken from SDL_UCS4ToUTF8()
 LIB3RDPARTY_DECL std::string UCS2_to_UTF8(const wchar_t ch);
+LIB3RDPARTY_DECL int16_t UTF8_to_UCS2(const std::string& utf8, bool* valid = nullptr);
+LIB3RDPARTY_DECL int utf8_char_len(unsigned char c);
 
-LIB3RDPARTY_DECL size_t utf8str_len(const std::string& utf8str);
+LIB3RDPARTY_DECL size_t utf8str_len(const std::string& utf8str, int* last_pos = nullptr);
 LIB3RDPARTY_DECL SDL_Point utf8str_len2(const char* data, int len);
 LIB3RDPARTY_DECL int utf8str_bytes(const std::string& utf8str, int chars);
 
@@ -164,6 +169,23 @@ private:
 	std::string::const_iterator string_end;
 	std::pair<std::string::const_iterator, std::string::const_iterator> current_substr;
 };
+
+LIB3RDPARTY_DECL std::string wstring_to_string(const wide_string &);
+LIB3RDPARTY_DECL wide_string string_to_wstring(const std::string &);
+LIB3RDPARTY_DECL std::string wchar_to_string(const wchar_t);
+
+LIB3RDPARTY_DECL std::string utf8str_insert(const std::string& src, const int from, const std::string& insert);
+LIB3RDPARTY_DECL std::string utf8str_erase(const std::string& src, const int from, const int len);
+LIB3RDPARTY_DECL std::string utf8str_substr(const std::string& src, const int from, const int len);
+
+// chinese idnumber
+LIB3RDPARTY_DECL bool is_valid_idnumber(const std::string& value);
+LIB3RDPARTY_DECL bool is_valid_phone(const std::string& phone);
+LIB3RDPARTY_DECL bool is_valid_mobile(const std::string& mobile, bool china_only = true);
+LIB3RDPARTY_DECL bool is_valid_plateno(const std::string& plateno);
+LIB3RDPARTY_DECL std::string desensitize_idnumber(const std::string& idnumber);
+LIB3RDPARTY_DECL std::string desensitize_phone(const std::string& phone);
+LIB3RDPARTY_DECL std::string desensitize_name(const std::string& name);
 
 //
 // encrypt, decrypt
@@ -278,6 +300,9 @@ LIB3RDPARTY_DECL std::string unique_untitle_or_uuid7_id(const std::set<std::stri
 	unique_untitle_or_uuid7_id(existed_ids, null_str, true, postfix, 1)
 
 LIB3RDPARTY_DECL std::string unique_untitle_name(const std::set<std::string>& existed_names, const std::string& _prefix, int start_number);
+
+LIB3RDPARTY_DECL int64_t unique_int64_id();
+
 LIB3RDPARTY_DECL const std::string& landmark_name(int at);
 
 LIB3RDPARTY_DECL SDL_DPoint transform_xy(double x, double y, double theta, const SDL_DPoint& src);
@@ -320,6 +345,7 @@ LIB3RDPARTY_DECL bool isvalid_utf8_name(const std::string& name, int min_chars, 
 #define MAX_NORMAL_UTF8_NAME_CHARS	24
 #define isvalid_normal_utf8_name224(name)  utils::isvalid_utf8_name(name, MIN_NORMAL_UTF8_NAME_CHARS, MAX_NORMAL_UTF8_NAME_CHARS)
 
+bool is_valid_wkoscript_or_wkocourse_title(const std::string& title, int min_chars, int max_chars);
 }
 
 #endif

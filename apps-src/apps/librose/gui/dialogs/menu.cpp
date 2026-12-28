@@ -145,7 +145,7 @@ void tmenu::pre_show()
 	window_->keyboard_capture(&list);
 
 	const std::string& width_formula = list.get_best_width_2th_formula_str();
-	const std::string& height_formula = list.get_best_height_formula_2th_str();
+	const std::string& height_formula = list.get_best_height_2th_formula_str();
 
 	if (!show_find_grid) {
 		list.set_best_size_2th(width_formula, list.get_width_is_max(), "(screen_height * 80) / 100", list.get_height_is_max());
@@ -194,7 +194,9 @@ void tmenu::list_insert_row(const titem& item, tlistbox& list)
 
 	std::map<std::string, std::string> data;
 
-	data["label"] = item.str;
+	int max_chars = twidget::current_landscape? 32: 16;
+	data["label"] = utils::truncate_to_max_chars2(item.str, max_chars, true);
+
 	ttoggle_panel& row = list.insert_row(data);
 	row.set_cookie(item.val);
 

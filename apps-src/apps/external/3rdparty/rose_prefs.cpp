@@ -218,7 +218,7 @@ void trose_prefs::write_prefs()
 {
 	VALIDATE(!prefs_file_.empty(), null_str);
 
-	tbakwriter bakfile(prefs_file_, backup_on_idle, std::bind(&trose_prefs::did_write_preferences_dat, this, _1), std::bind(&trose_prefs::did_pre_write_preferences_dat, this));
+	tbakwriter bakfile(prefs_file_, true, backup_on_idle, std::bind(&trose_prefs::did_write_preferences_dat, this, _1), std::bind(&trose_prefs::did_pre_write_preferences_dat, this));
 	bakfile.write();
 }
 

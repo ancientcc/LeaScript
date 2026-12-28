@@ -38,7 +38,8 @@ REGISTER_DIALOG(launcher, settings)
 tsettings::tsettings(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, tros_instance& ros_instance, tros_map& curmap, 
 	std::map<aplt::taplt_key, aplt::tapplet>& applets, tinstance_slot& slot, aplt::tcfg_cpp_api& cfg_cpp_api, tbase_driver& base_driver, tmoveit_driver& moveit_driver, 
 	tlaser_driver& laser_driver, tdcamera_driver& dcamera_driver, tiot_driver& iot_driver, tspeech_driver& speech_driver, tai_driver& ai_driver,
-	const trobot_imu& robot_imu, const std::string& saves_map_dir)
+	const trobot_imu& robot_imu, const std::string& saves_map_dir,
+	std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
 	: tstatusbar(rdpd_mgr, pble, privacy)
 	, ros_instance_(ros_instance)
 	, curmap_(curmap)
@@ -61,6 +62,8 @@ tsettings::tsettings(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& priva
 	, original_aiagent_aplt_id_(preferences::driver(apltsotype_ai))
 	, robot_imu_(robot_imu)
 	, saves_map_dir_(saves_map_dir)
+	, wkocourse_enrolls_(wkocourse_enrolls)
+	, wkocourses_(wkocourses)
 	, disable_new_aplt_lock_(aplt::tdisable_new_klink_task_lock::reason_settings)
 	, privacy_protection_widget_(nullptr)
 	, status_widget_(nullptr)
@@ -292,7 +295,7 @@ void tsettings::set_login_label()
 
 void tsettings::click_login(tbutton& widget)
 {
-	gui2::tlogin dlg(current_user);
+	gui2::tlogin dlg(current_user, wkocourse_enrolls_, wkocourses_);
 	dlg.show();
 /*
 	if (!curmap_.valid()) {

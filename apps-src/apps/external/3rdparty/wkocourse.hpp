@@ -20,6 +20,8 @@
 
 namespace aplt {
 
+extern LIB3RDPARTY_DECL const std::string wko_dflt_currency;
+
 class DECLSPEC twkocourse
 {
 public:
@@ -264,6 +266,8 @@ public:
 	std::vector<tday> days;
 };
 
+extern LIB3RDPARTY_DECL const int wkocourse_csv_fids[7];
+
 LIB3RDPARTY_DECL int day_at_to_course_day_at(int day_at, int64_t enroll_active, int course_total_days);
 #define today_day_at_to_course_day_at(enroll_active, course_total_days) \
 	day_at_to_course_day_at((course_total_days) - 1, enroll_active, course_total_days)
@@ -273,6 +277,8 @@ LIB3RDPARTY_DECL int MAX_HEALTH_day_at_to_course_day_at(int day_at, int64_t enro
 enum {type_wkocourse_ids, type_wkocourse_cfgfiles, type_wkocourse_new_benchmarks, type_wkocourse_new_dirs, type_wkocourse_count};
 LIB3RDPARTY_DECL void list_wkocourse_files_by_type(const std::string& wkocourse_dir2, int type, std::set<std::string>& result_set);
 
+LIB3RDPARTY_DECL void wkocourse_enrolls_to_courses(const std::map<aplt::taplt_key, aplt::tapplet>& applets, const std::map<std::string, aplt::twkocourse_enroll>& enrolls,
+	std::map<std::string, aplt::twkocourse>& wkocourses);
 }
 
 #endif

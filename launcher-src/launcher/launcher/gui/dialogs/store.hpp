@@ -31,7 +31,7 @@ class twkocourse_enroll;
 class twkocourse;
 }
 
-void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
+// void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 
 namespace gui2 {
 class tpanel;
@@ -50,14 +50,14 @@ private:
 	bool rstore_show_confirm_install(int type, const std::string& bundleid) override;
 	void rstore_did_applet_installed(const aplt::tapplet& applet) override
 	{
-		wkocourse_enrolls_to_courses(wkocourse_enrolls_, wkocourses_);
+		wkocourse_enrolls_to_courses(applets_, wkocourse_enrolls_, wkocourses_);
 	}
 
 	bool rstore_show_confirm_uninstall(const aplt::tapplet& aplt) override;
 	// void rstore_did_applet_will_uninstall(int source, const std::string& bundleid, const std::string& res_path) override;
 	void rstore_did_applet_uninstalled(int source, const std::string& bundleid) override
 	{
-		wkocourse_enrolls_to_courses(wkocourse_enrolls_, wkocourses_);
+		wkocourse_enrolls_to_courses(applets_, wkocourse_enrolls_, wkocourses_);
 	}
 
 	// void did_applet_installed_or_uninstalled(int source, const std::string& bundleid);

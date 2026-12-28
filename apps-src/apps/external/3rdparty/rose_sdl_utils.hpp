@@ -369,9 +369,11 @@ LIB3RDPARTY_DECL SDL_Color inverse(const SDL_Color& color);
 #define FORMULA_COLOR		0x1 // 0 indicate no color.
 #define PREDEFINE_COLOR		0x2
 LIB3RDPARTY_DECL uint32_t decode_color(const std::string& color);
-LIB3RDPARTY_DECL std::string encode_color(const uint32_t argb);
+LIB3RDPARTY_DECL std::string encode_uint32_color(const uint32_t argb);
 
-LIB3RDPARTY_DECL SDL_Color uint32_to_color(const Uint32 argb);
+LIB3RDPARTY_DECL std::string encode_SDL_color(const SDL_Color& argb);
+
+LIB3RDPARTY_DECL SDL_Color uint32_to_color(const uint32_t argb);
 LIB3RDPARTY_DECL uint32_t color_to_uint32(const SDL_Color& color);
 
 LIB3RDPARTY_DECL SDL_Color create_color(const unsigned char red
@@ -573,7 +575,7 @@ LIB3RDPARTY_DECL SDL_Surface* u8_data_2_cell_surf(uint32_t def_value, const uint
 
 std::ostream& operator<<(std::ostream& s, const SDL_Rect& rect);
 
-#define MIN_ROSE_IMAGE_SIZE		64
+#define MIN_ROSE_IMAGE_SIZE		1
 
 class LIB3RDPARTY_DECL timage_pair
 {

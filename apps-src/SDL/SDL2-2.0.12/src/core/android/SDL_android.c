@@ -1139,27 +1139,38 @@ JNIEXPORT void JNICALL SDL_JAVA_INTERFACE(nativeOnRecordingError)(
     (*env)->ReleaseStringUTFChars(env, error, errMsg);
 }
 
+extern IAPPurchaseCallback IAP_callback;
+extern void* IAP_userdata;
+extern int IAP_transaction_id;
+
 /* alipay result callback */
 JNIEXPORT void JNICALL SDL_JAVA_INTERFACE(nativeOnAlipayResult)(
         JNIEnv *env, jclass cls,
         jstring resultStatus, jstring resultInfo)
 {
     const char* status = (*env)->GetStringUTFChars(env, resultStatus, NULL);
-    const char *info = (*env)->GetStringUTFChars(env, resultInfo, NULL);
+    const char* info = (*env)->GetStringUTFChars(env, resultInfo, NULL);
 
     SDL_Log("Native: =alipay result, status: %s, info: %s", status, info);
     
+    int result = SDL_IAP_RESULT_FAIL;
     if (strcmp(status, "9000") == 0) {
         // Payment successful; notify the business layer.
         SDL_Log("{alipay}Payment successful; notify the business layer");
+        result = SDL_IAP_RESULT_OK;
+
     } else if (strcmp(status, "6001") == 0) {
         // User canceled midway.
         SDL_Log("{alipay}User canceled midway");
+        result = SDL_IAP_RESULT_CANCELED;
+
     } else {
         // Payment failed.
         SDL_Log("{alipay}Payment failed");
     }
     
+    IAP_callback(result, info, IAP_transaction_id, "android.jws", IAP_userdata);
+
     (*env)->ReleaseStringUTFChars(env, resultStatus, status);
     (*env)->ReleaseStringUTFChars(env, resultInfo, info);
 }

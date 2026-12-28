@@ -207,7 +207,7 @@ void tlatex2::click_generate_rsp(tbutton& widget)
 	const std::string bundleid = "latex.leagor.miktex";
 	const std::string desc = _("2025-09-15 Physics homework");
 	start_ticks = SDL_GetTicks();
-	tsha1writer sha1file(latex_rsp, nposm, std::bind(&gui2::did_write_rsp_latex, _1, bundleid, std::ref(game_config::rose_version), 
+	tsha1writer sha1file(latex_rsp, nposm, false, std::bind(&gui2::did_write_rsp_latex, _1, bundleid, std::ref(game_config::rose_version), 
 		rsplatextype_miktex, desc, zipfile_, std::ref(rsp_ts)));
 	sha1file.write();
 	SDL_Log("[2/2]sha1file(%s) coust %u ms", latex_rsp.c_str(), SDL_GetTicks() - start_ticks);

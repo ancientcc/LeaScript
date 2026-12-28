@@ -79,6 +79,7 @@ enum {
 
 #define uid_nposm			-1
 #define is_valid_uid(uid)	((uid) > 0)
+#define MIN_UID				1
 
 #define rose_u16_nan		0
 
@@ -93,7 +94,9 @@ enum {
 
 #define CONSTANT_1G			1073741824
 #define CONSTANT_64M		67108864
+#define CONSTANT_4M			4194304
 #define CONSTANT_1M			1048576
+#define CONSTANT_4K			4096
 #define CONSTANT_1K			1024
 
 void SDL_SimplerMB(const char* fmt, ...);

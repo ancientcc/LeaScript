@@ -127,6 +127,8 @@ public:
 	tgrid* content_grid() { return content_grid_; }
 	const tgrid* content_grid() const { return content_grid_; }
 
+	const tspacer* content_spacer() const { return content_; }
+
 	/** Inherited from tcontainer_. */
 	twidget* find(const std::string& id, const bool must_be_active) override;
 
@@ -195,8 +197,6 @@ protected:
 		{ return horizontal_scrollbar_mode_; }
 
 	const tscrollbar_* vertical_scrollbar() const { return vertical_scrollbar_; }
-
-	const tspacer* content_spacer() const { return content_; }
 
 	const SDL_Rect& content_visible_area() const { return content_visible_area_; }
 

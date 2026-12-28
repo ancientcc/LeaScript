@@ -41,7 +41,7 @@ public:
 	tfloat_widget& flt_upload_widget() { return *flt_upload_widget_; }
 	tfloat_widget& flt_erase_widget() { return *flt_erase_widget_; }
 
-	enum {MSG_SHOW_MESSAGE = POST_MSG_MIN_APP, MSG_DO_COMMENT};
+	enum {MSG_SHOW_MESSAGE = POST_MSG_MIN_APP, MSG_DO_COMMENT, MSG_COPY_TO_PLANS};
 	struct tmsg_data_show_message: public rtc::MessageData {
 		explicit tmsg_data_show_message(const std::string& msg)
 			: msg(msg)
@@ -59,6 +59,17 @@ public:
 		{}
 
 		~tmsg_data_do_comment()
+		{}
+
+		const int mat2_at;
+	};
+
+	struct tmsg_data_copy_to_plans: public rtc::MessageData {
+		explicit tmsg_data_copy_to_plans(int mat2_at)
+			: mat2_at(mat2_at)
+		{}
+
+		~tmsg_data_copy_to_plans()
 		{}
 
 		const int mat2_at;

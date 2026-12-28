@@ -3,4 +3,4 @@
 #include "net.hpp"
 #include "gettext.hpp"
 
-net::truser current_user;
+net::tcwuser current_user;

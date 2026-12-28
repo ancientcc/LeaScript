@@ -7,35 +7,86 @@
 #include "health_unit_map.hpp"
 #include "map.hpp"
 #include "health.hpp"
+#include "health_pb.hpp"
 #include "cairo2.hpp"
 #include "wkoscript.hpp"
 #include "wkocourse.hpp"
 
+#include "wkocoaches.pb.h"
+
+namespace net {
+struct tcwuser;
+}
+
 double chart_height_using_hdpi_scale();
+void SDL_NotifyMediaFileAdded2(const surface& bg_surf, const std::string& filename, const std::string& file_type);
 
 void wkocourse_enrolls_to_pref(const std::map<std::string, aplt::twkocourse_enroll>& enrolls);
-void wkocourse_enrolls_from_pref(std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>* p_wkocourses);
-void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
+void wkocourse_enrolls_from_pref(std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
+// void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 std::string wkocourse_enroll_miss_course_msg(const std::map<aplt::taplt_key, aplt::tapplet>& applets, const std::string& enroll_id2);
 
 class twkocourse_helper
 {
 public:
-	twkocourse_helper(std::map<aplt::taplt_key, aplt::tapplet>& applets, aplt::thealth& health, 
+	twkocourse_helper(net::tcwuser& user, std::map<aplt::taplt_key, aplt::tapplet>& applets, aplt::thealth& health,
 		std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
-		: applets_(applets)
+		: user_(user)
+		, applets_(applets)
 		, health_(health)
 		, wkocourse_enrolls_(wkocourse_enrolls)
 		, wkocourses_(wkocourses)
-	{}
+		, transaction_id_(1)
+	{
+		clear_iap_4data();
+	}
 
-	void purchase_wkocourse(const std::string& aplt, const std::string& id, int price);
+	bool purchase_wkocourse_1th(const std::string& rlwindow_id, const std::string& aplt, const std::string& id, int total_days, int grace_period_days, int price, bool& finished);
+	void purchase_wkocourse_2th(const std::string& aplt, const std::string& id, int price);
+
+	int transaction_id() const { return transaction_id_; }
+	void increase_transaction_id() { transaction_id_ ++; }
+
+	struct tiap_4data
+	{
+		std::string rlwindow_id;
+		std::string aplt;
+		std::string course_id;
+		int price;
+	};
+	const tiap_4data& iap_4data() const { return iap_4data_; }
 
 private:
+	void set_iap_4data(const std::string& _rlwindow_id, const std::string& _aplt, const std::string& _course_id, int _price)
+	{
+		VALIDATE(!_rlwindow_id.empty(), null_str);
+		VALIDATE(is_bundleid(_aplt), null_str);
+		VALIDATE(!_course_id.empty(), null_str);
+		VALIDATE(is_valid_wkocourse_price(_price), null_str);
+
+		iap_4data_.rlwindow_id = _rlwindow_id;
+		iap_4data_.aplt = _aplt;
+		iap_4data_.course_id = _course_id;
+		iap_4data_.price = _price;
+	}
+
+	void clear_iap_4data()
+	{
+		iap_4data_.rlwindow_id.clear();
+		iap_4data_.aplt.clear();
+		iap_4data_.course_id.clear();
+		iap_4data_.price = nposm;
+	}
+
+private:
+	net::tcwuser& user_;
 	std::map<aplt::taplt_key, aplt::tapplet>& applets_;
 	aplt::thealth& health_;
 	std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls_;
 	std::map<std::string, aplt::twkocourse>& wkocourses_;
+
+	int transaction_id_;
+	tiap_4data iap_4data_;
 };
 
 struct tchart_metrics
@@ -49,6 +100,7 @@ public:
 	const SDL_Point chart_margin_;
 	const int charts_gap_y_;
 	const double chart_radius_;
+	const int summary_note_icon_size_;
 
 	const int chart_height_;
 	const int posture_small_font_size_;
@@ -65,15 +117,14 @@ public:
 	const SDL_Color day_period_color_[2];
 
 	const int chart_title_font_size_;
+
+	const surface do_question_surf;
+	const surface do_comment_surf;
 };
 
 namespace gui2 {
 class ttext_box;
 class thealth_scene;
-}
-
-namespace net {
-struct truser;
 }
 
 struct trectdata_C {
@@ -87,8 +138,9 @@ struct trectdata2_C {
 	int size;
 };
 
-enum {dyncharttype_idcontain, dyncharttype_course, cyncharttype_count};
+enum {dyncharttype_idcontain, dyncharttype_course, dyncharttype_coach, dyncharttype_count};
 extern const std::map<int, std::string> dynchart_types;
+bool is_valid_dyn_chart_coach_fields(int64_t uid, const std::string& training_goal);
 
 class tlru_cache
 {
@@ -234,6 +286,7 @@ public:
 	public:
 		tdyn_chartsel()
 			: type(nposm)
+			, i64key(nposm)
 			, draw_items_before_workout(nposm)
 			, snapshot_size({nposm, nposm})
 			, workout_at2s(sizeof(tworkout_at2))
@@ -245,7 +298,8 @@ public:
 			memset(share_workout_count, 0, sizeof(share_workout_count));
 			memset(max_range, 0, sizeof(max_range));
 
-			memset(result2s, 0, sizeof(result2s));
+			memset(workout_result2s, 0, sizeof(workout_result2s));
+			memset(wkocoach_result2s, 0, sizeof(wkocoach_result2s));
 		}
 
 		~tdyn_chartsel()
@@ -271,7 +325,37 @@ public:
 			clear();
 		}
 
-		bool valid() const { return type != nposm && !key.empty(); }
+		void set_coach(int64_t _uid, const std::string& _training_goal)
+		{
+			VALIDATE(is_valid_dyn_chart_coach_fields(_uid, _training_goal), null_str);
+
+			type = dyncharttype_coach;
+			key = _training_goal;
+			i64key = _uid;
+
+			clear();
+		}
+
+		bool valid() const 
+		{ 
+			if (type == nposm) {
+				return false;
+			}
+			if (type == dyncharttype_idcontain || type == dyncharttype_course) {
+				if (key.empty() || i64key != nposm) {
+					return false;
+				}
+			} else if (type == dyncharttype_coach) {
+				if (!is_valid_dyn_chart_coach_fields(i64key, key)) {
+					return false;
+				}
+
+			} else {
+				return false;
+			}
+
+			return true;
+		}
 
 		void to_pref(config& cfg) const;
 		// void from_pref(const config& cfg);
@@ -279,6 +363,7 @@ public:
 		{
 			type = nposm;
 			key.clear();
+			i64key = nposm;
 		}
 
 		std::string title(const health_controller& controller) const;
@@ -294,20 +379,31 @@ public:
 			memset(share_workout_count, 0, sizeof(share_workout_count));
 			memset(max_range, 0, sizeof(max_range));
 
-			int count = sizeof(result2s) / sizeof(result2s[0]);
+			int count = sizeof(workout_result2s) / sizeof(workout_result2s[0]);
 			for (int at = 0; at < count; at ++) {
-				if (result2s[at] != nullptr) {
-					delete result2s[at];
-					result2s[at] = nullptr;
+				if (workout_result2s[at] != nullptr) {
+					delete workout_result2s[at];
+					workout_result2s[at] = nullptr;
+				}
+			}
+
+			count = sizeof(wkocoach_result2s) / sizeof(wkocoach_result2s[0]);
+			for (int at = 0; at < count; at ++) {
+				if (wkocoach_result2s[at] != nullptr) {
+					delete wkocoach_result2s[at];
+					wkocoach_result2s[at] = nullptr;
 				}
 			}
 
 			workout_at2s.clear();
 		}
 
+		bool is_type_coach_match(const pb2::twkocoach& wkocoach) const;
+
 	public:
 		int type;
 		std::string key;
+		int64_t i64key;
 
 		int draw_items_before_workout;
 		SDL_Size snapshot_size;
@@ -318,19 +414,20 @@ public:
 		int share_workout_count[MAX_HEALTH_DAYS];
 		SDL_Range max_range[MAX_HEALTH_DAYS];
 
-		aplt::thealth::thealth_result2* result2s[MAX_HEALTH_DAYS];
+		aplt::thealth::thealth_result2* workout_result2s[MAX_HEALTH_DAYS];
+		pb2::tday_wkocoaches* wkocoach_result2s[MAX_HEALTH_DAYS];
 
 		struct tworkout_at2
 		{
 			int day_at;
-			int workout_at;
+			// int workout_at2;
 		};
 		telem_array_C workout_at2s;
 	};
 
 	health_controller(trhealth_scene_slot& scene_slot, const config &app_cfg, CVideo& video,
-		aplt::thealth& health, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, 
-		std::map<std::string, aplt::twkocourse>& wkocourses, net::truser& current_user, const std::string& launcher_user_dir, int sdl_field_small_font_size);
+		aplt::thealth& health, aplt::thealth_pb& health_pb, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, 
+		std::map<std::string, aplt::twkocourse>& wkocourses, net::tcwuser& current_user, int sdl_field_small_font_size);
 	~health_controller();
 
 	health_display& gui() { return *gui_; }
@@ -347,6 +444,9 @@ public:
 	void app_first_drawn();
 	void app_resize_screen();
 
+	int calc_mat2_type2(int workout_at, int workout_count, const aplt::thealth::thealth_result2& result2, 
+		int wkocoach_at, int wkocoach_count, const pb2::tday_wkocoaches& wkocoaches) const;
+
 	std::vector<tdyn_chartsel*>& dyn_chartsels() { return dyn_chartsels_; }
 	int64_t day_chartsel_2_t(int64_t sel);
 	void refresh_chart_by_sel(int64_t sel);
@@ -354,6 +454,8 @@ public:
 
 	void switch_user_data(bool is_initial);
 	void click_switch_user(gui2::tbutton& widget);
+	int64_t dyn_chart_select_special_student_uid() const;
+	std::string dyn_chart_select_special_training_goal() const;
 	bool verify_dyn_chart_inc_id(const std::string& label) const;
 	void click_insert_dyn_chart(gui2::tbutton& widget);
 	void click_flt_to_top(gui2::tbutton& widget);
@@ -361,8 +463,9 @@ public:
 	void click_flt_erase(gui2::tbutton& widget);
 	void click_test_lrn_cache();
 
-	bool verify_comment(const std::string& label, const std::string& initial) const;
+	bool verify_question_or_comment(const std::string& label, const std::string& initial, int maxbytes) const;
 	void do_comment(int mat2_at) const;
+	void do_copy_to_plans(int mat2_at) const;
 
 	SDL_Size calculate_snapshot_size(bool conside_share) const;
 	void did_watermark_text_changed(gui2::ttext_box& widget);
@@ -403,11 +506,22 @@ public:
 	}
 
 	#define chartsel_has_header_mat(sel)	is_day_chartsel(sel)
-	#define chartsel_has_sit_mat(sel)		is_day_chartsel(sel)
+	#define chartsel_has_sit_mat(sel)	\
+		(game_config::app_code == aplt::app_launcher && is_day_chartsel(sel))
 
 	inline bool chartsel_has_summary_mat(int sel)
 	{
 		return sel >= chartsel_dyn_min;
+	}
+
+	bool dyn_chartsel_has_wkocoach(int type) const
+	{
+		return type == dyncharttype_course || type == dyncharttype_coach;
+	}
+
+	bool dyn_chartsel_use_only_key(int type) const
+	{
+		return type == dyncharttype_idcontain || type == dyncharttype_course;
 	}
 
 	enum {mattype_day_header, mattype_day_sit, mattype_summary, mattype_day_workout, 
@@ -444,8 +558,22 @@ public:
 	((btn) == pl_btn_play || (btn) == pl_btn_stop || (btn) == pl_btn_progressbar || (btn) == pl_btn_share)
 
 	// enum {btn_play, btn_stop, btn_progressbar, btn_count};
+	// why min valude is 1? 
+	// ---clear use 'memset(mat2, 0, sizeof(tworkout_mat2_C));'
+	enum {type2_workout = 1, type2_wkocoach};
+#define type2_nposm		0
+#define is_type2_nposm(type2)	\
+	((type2) == type2_nposm)
+
+#define is_valid_type2(type2)	\
+	((type2) == type2_workout || (type2) == type2_wkocoach)
+
 	struct tworkout_mat2_C
 	{
+		int type2;
+		// at in workout_result2(type2 == type2_workout) or wkocoach_result2(type2 == type2_wkocoach)
+		int at_in_result2;
+
 		tuint8data_C zip_workout;
 		tchardata_C wkoscript_cfg_data;
 		config* wkoscript_cfg;
@@ -502,9 +630,11 @@ public:
 		memset(&mat2, 0, sizeof(mat2));
 	}
 
-	static void set_workout_mat2_data(tworkout_mat2_C& mat2, const uint8_t* zip_workout_data, int zip_workout_len,
-		const char* wkoscript_cfg_data, int wkoscript_cfg_len, const aplt::thealth::tevent_item* wkon32_event_items, int wkon32_event_item_count)
+	static void validate_nposm_workout_mat2_C(const tworkout_mat2_C& mat2)
 	{
+		VALIDATE(is_type2_nposm(mat2.type2), null_str);
+		VALIDATE(mat2.at_in_result2 == 0, null_str);
+
 		VALIDATE(mat2.zip_workout.ptr == nullptr, null_str);
 		VALIDATE(mat2.wkoscript_cfg_data.ptr == nullptr, null_str);
 		VALIDATE(mat2.wkoscript_cfg == nullptr, null_str);
@@ -512,9 +642,17 @@ public:
 		VALIDATE(mat2.wkon32_event_items == nullptr, null_str);
 		VALIDATE(mat2.workout_mat == nullptr, null_str);
 		VALIDATE(mat2.landmarks_mat == nullptr, null_str);
+	}
+
+	static void set_workout_mat2_data_4workout(tworkout_mat2_C& mat2, int at_in_result2, const uint8_t* zip_workout_data, int zip_workout_len,
+		const char* wkoscript_cfg_data, int wkoscript_cfg_len, const aplt::thealth::tevent_item* wkon32_event_items, int wkon32_event_item_count)
+	{
+		validate_nposm_workout_mat2_C(mat2);
 
 		// don't modify some field, for example: 'share'
 		// memset(&mat2, 0, sizeof(mat2));
+		mat2.type2 = type2_workout;
+		mat2.at_in_result2 = at_in_result2;
 
 		if (zip_workout_data != nullptr) {
 			VALIDATE(zip_workout_len != 0, null_str);
@@ -541,6 +679,16 @@ public:
 		mat2.wkon32_event_items = (aplt::thealth::tevent_item*)malloc(s);
 		memcpy(mat2.wkon32_event_items, wkon32_event_items, s);
 		mat2.wkon32_event_item_count = wkon32_event_item_count;
+	}
+
+	static void set_workout_mat2_data_4wkocoach(tworkout_mat2_C& mat2, int at_in_result2)
+	{
+		validate_nposm_workout_mat2_C(mat2);
+
+		// don't modify some field, for example: 'share'
+		// memset(&mat2, 0, sizeof(mat2));
+		mat2.type2 = type2_wkocoach;
+		mat2.at_in_result2 = at_in_result2;
 	}
 
 	void clear_workout_mat2s()
@@ -607,7 +755,8 @@ private:
 	{
 	public:
 		tdays_mat_slot(health_controller& controller, bool to_image, int mat_width, double radius, const SDL_Point& map_margin, const SDL_Point& chart_margin,
-			int small_font_size, int days, aplt::thealth::thealth_result2** result2s = nullptr)
+			int small_font_size, int days, aplt::thealth::thealth_result2** workout_result2s = nullptr, 
+			pb2::tday_wkocoaches** wkocoach_result2s = nullptr)
 			: controller_(controller)
 			, to_image(to_image)
 			, mat_width(mat_width)
@@ -616,7 +765,8 @@ private:
 			, chart_margin(chart_margin)
 			, small_font_size(small_font_size)
 			, days(days)
-			, result2s_(result2s)
+			, workout_result2s_(workout_result2s)
+			, wkocoach_result2s_(wkocoach_result2s)
 		{}
 		virtual ~tdays_mat_slot() {}
 
@@ -627,14 +777,15 @@ private:
 		virtual void get_3height(int max_day_labels_height, int& title_height, int& legend_height, int& day_labels_height) = 0;
 		virtual cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) = 0;
 		virtual void did_load_valid_result2(int day, const aplt::thealth::thealth_result2& result2) {}
-		virtual cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, std::string& day_label_val) = 0;
+		virtual cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) = 0;
 		virtual int get_chart_height_bonus() const { return 0; }
 		virtual cv::Mat cairo_draw_days_mat(int mat_height) = 0;
 		virtual const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) = 0;
 		virtual const cairo::tsdl_field& post_render_day_array(int day, surface& surf) = 0;
 		virtual void post_render_other_sdl_fields(surface& surf) {}
 
-		aplt::thealth::thealth_result2** result2s() { return result2s_; }
+		aplt::thealth::thealth_result2** workout_result2s() { return workout_result2s_; }
+		pb2::tday_wkocoaches** wkocoach_result2s() { return wkocoach_result2s_; }
 
 	protected:
 		health_controller& controller_;
@@ -645,7 +796,8 @@ private:
 		const SDL_Point chart_margin;
 		int small_font_size;
 		int days;
-		aplt::thealth::thealth_result2** result2s_;
+		aplt::thealth::thealth_result2** workout_result2s_;
+		pb2::tday_wkocoaches** wkocoach_result2s_;
 	};
 
 	struct tdays_sit_mat_slot: public tdays_mat_slot
@@ -676,7 +828,7 @@ private:
 			day_labels_height = fields.day_labels_height;
 		}
 		cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) override;
-		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, std::string& day_label_val) override;
+		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) override;
 		cv::Mat cairo_draw_days_mat(int mat_height) override;
 		const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) override;
 		const cairo::tsdl_field& post_render_day_array(int day, surface& surf) override;
@@ -714,7 +866,7 @@ private:
 			day_labels_height = fields.day_labels_height;
 		}
 		cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) override;
-		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, std::string& day_label_val) override;
+		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) override;
 		cv::Mat cairo_draw_days_mat(int mat_height) override;
 		const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) override;
 		const cairo::tsdl_field& post_render_day_array(int day, surface& surf) override;
@@ -730,7 +882,8 @@ private:
 			int small_font_size, int days, const std::string& title, bool is_sharing, SDL_Rect* btn_rects, trectdata2_C& tip_rects, const bool_set_t& share,
 			tdyn_chartsel* dyn_chartsel)
 			: tdays_mat_slot(controller, to_image, mat_width, radius, map_margin, chart_margin, small_font_size, days, 
-				dyn_chartsel != nullptr? dyn_chartsel->result2s: nullptr)
+				dyn_chartsel != nullptr? dyn_chartsel->workout_result2s: nullptr,
+				dyn_chartsel != nullptr? dyn_chartsel->wkocoach_result2s: nullptr)
 			, title(title)
 			, fields(is_sharing)
 			, btn_rects(btn_rects)
@@ -761,7 +914,7 @@ private:
 		}
 		cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) override;
 		void did_load_valid_result2(int day, const aplt::thealth::thealth_result2& result2) override;
-		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, std::string& day_label_val) override;
+		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) override;
 		cv::Mat cairo_draw_days_mat(int mat_height) override;
 		const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) override;
 		const cairo::tsdl_field& post_render_day_array(int day, surface& surf) override;
@@ -782,7 +935,7 @@ private:
 			int small_font_size, int days, const std::string& title, SDL_Rect* btn_rects, trectdata2_C& tip_rects, const bool_set_t& share,
 			tdyn_chartsel& dyn_chartsel)
 			: tdays_mat_slot(controller, to_image, mat_width, radius, map_margin, chart_margin, small_font_size, days, 
-				dyn_chartsel.result2s)
+				dyn_chartsel.workout_result2s, dyn_chartsel.wkocoach_result2s)
 			, wkocourse(controller.wkocourses_.find(dyn_chartsel.key)->second)
 			, wkocourse_enroll(controller_.wkocourse_enrolls_.find(dyn_chartsel.key)->second)
 			, title(title)
@@ -792,9 +945,11 @@ private:
 			, tip_rects(tip_rects)
 			, share(share)
 			, dyn_chartsel(dyn_chartsel)
+			, day_xx_height(nposm)
 		{
 			VALIDATE(is_bundleid(course_bundleid), null_str);
 			calc_workout_id_colors();
+			calc_coach_surf();
 		}
 	private:
 		int fid_count() const override { return fields.fid_count; }
@@ -819,8 +974,8 @@ private:
 			day_labels_height = fields.day_labels_height;
 		}
 		cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) override;
-		void did_load_valid_result2(int day, const aplt::thealth::thealth_result2& result2) override;
-		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, std::string& day_label_val) override;
+		// void did_load_valid_result2(int day, const aplt::thealth::thealth_result2& result2) override;
+		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) override;
 		int get_chart_height_bonus() const override;
 		cv::Mat cairo_draw_days_mat(int mat_height) override;
 		const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) override;
@@ -828,6 +983,7 @@ private:
 		void post_render_other_sdl_fields(surface& surf) override;
 
 		void calc_workout_id_colors();
+		void calc_coach_surf();
 
 	private:
 		const aplt::twkocourse& wkocourse;
@@ -841,6 +997,61 @@ private:
 		tdyn_chartsel& dyn_chartsel;
 		std::map<std::string, SDL_DColor> id2_colors;
 		std::map<int, int> top_day_label_ats;
+		std::map<int, int> coach_counts;
+		int day_xx_height;
+		surface coach_surf;
+	};
+
+	struct tdays_coach_summary_mat_slot: public tdays_mat_slot
+	{
+	public:
+		tdays_coach_summary_mat_slot(health_controller& controller, bool to_image, int mat_width, double radius, const SDL_Point& map_margin, const SDL_Point& chart_margin, 
+			int small_font_size, int days, const std::string& title, bool is_sharing, SDL_Rect* btn_rects, trectdata2_C& tip_rects, const bool_set_t& share,
+			tdyn_chartsel& dyn_chartsel)
+			: tdays_mat_slot(controller, to_image, mat_width, radius, map_margin, chart_margin, small_font_size, days, 
+				dyn_chartsel.workout_result2s,
+				dyn_chartsel.wkocoach_result2s)
+			, title(title)
+			, fields(is_sharing)
+			, btn_rects(btn_rects)
+			, tip_rects(tip_rects)
+			, share(share)
+			, dyn_chartsel(dyn_chartsel)
+		{}
+	private:
+		int fid_count() const override { return fields.fid_count; }
+		int bar_labels_size() const override { return fields.bar_4labels.size(); }
+		std::string day_pattern_val() const override { return "02:23:20-12:23:59"; }
+		void get_chart2_margin(int& left, int& right) override
+		{
+			left = chart_margin.x + fields.Y_axis_label_width + fields.Y_axis_label_chart_gap;
+			right = left;
+		}
+		void get_3height(int max_day_labels_height, int& title_height, int& legend_height, int& day_labels_height) override
+		{
+			fields.title_height = fields.title.name_text_size.y + chart_margin.y - 5;
+			fields.legend_height = fields.legend_daily_session.name_text_size.y * 2 
+				+ 12 + fields.y_axis_title_gap_y;
+			fields.day_labels_height = max_day_labels_height;
+			fields.day_labels_height += fields.chart_remark.name_text_size.y;
+
+			title_height = fields.title_height;
+			legend_height = fields.legend_height;
+			day_labels_height = fields.day_labels_height;
+		}
+		cairo::tsdl_field* pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color) override;
+		cairo::tsdl_field* fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val) override;
+		cv::Mat cairo_draw_days_mat(int mat_height) override;
+		const cairo::tsdl_field& post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color) override;
+		const cairo::tsdl_field& post_render_day_array(int day, surface& surf) override;
+
+	private:
+		const std::string title;
+		cairo::tdays_coach_summary_fields fields;
+		SDL_Rect* btn_rects;
+		trectdata2_C& tip_rects;
+		const bool_set_t& share;
+		tdyn_chartsel& dyn_chartsel;
 	};
 
 	cv::Mat draw_days_mat(bool to_image, int mat_width, double radius, const SDL_Point& map_margin, const SDL_Point& chart_margin, 
@@ -862,8 +1073,12 @@ private:
 
 	cv::Mat draw_miss_days_course_summary_mat(const tdyn_chartsel& dyn_chartsel, int mat_width);
 
+	cv::Mat draw_days_coach_summary_mat(bool to_image, int mat_width, double radius, const SDL_Point& map_margin, const SDL_Point& chart_margin,
+		int small_font_size, int days, const std::string& title, bool is_sharing, SDL_Rect* btn_rects, trectdata2_C& tip_rects, const bool_set_t& share,
+		tdyn_chartsel& dyn_chartsel);
+
 	SDL_Color day_label_color(int day_at, const cairo::tsdl_field& day_field) const;
-	bool can_do_comment() const;
+	bool is_question_or_comment() const;
 	bool can_upload_health_dat() const;
 
 	void clear_fake_workouts_rects()
@@ -944,7 +1159,37 @@ private:
 	};
 	tclick in_which_rect(int screen_x, int screen_y) const;
 
-	const aplt::thealth::thealth_result2& calc_result2_and_workout_at(int workout_at_in_page, int& workout_at_in_result2) const;
+	struct tresult2_pair
+	{
+		tresult2_pair()
+			: workout_result2(nullptr)
+			, workout_at_in_result2(nposm)
+			, wkocoach_result2(nullptr)
+			, wkocoach_at_in_result2(nposm)
+		{}
+
+		void set(const aplt::thealth::thealth_result2& _result2, int _workout_at_in_result2)
+		{
+			VALIDATE(workout_result2 == nullptr && wkocoach_result2 == nullptr, null_str);
+			workout_result2 = &_result2;
+			workout_at_in_result2 = _workout_at_in_result2;
+		}
+
+		void set(const pb2::tday_wkocoaches& _result2, int _wkocoach_at_in_result2)
+		{
+			VALIDATE(workout_result2 == nullptr && wkocoach_result2 == nullptr, null_str);
+			wkocoach_result2 = &_result2;
+			wkocoach_at_in_result2 = _wkocoach_at_in_result2;
+		}
+
+		const aplt::thealth::thealth_result2* workout_result2;
+		int workout_at_in_result2;
+
+		const pb2::tday_wkocoaches* wkocoach_result2;
+		int wkocoach_at_in_result2;
+	};
+
+	tresult2_pair calc_result2_and_workout_at(int workout_at_in_page) const;
 	void validate_landmarks_mat_are_nullptr() const;
 
 	void player_seek_to(int screen_x, int screen_y);
@@ -990,10 +1235,11 @@ public:
 private:
 	trhealth_scene_slot& scene_slot_;
 	aplt::thealth& health_;
+	aplt::thealth_pb& health_pb_;
 	std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls_;
 	std::map<std::string, aplt::twkocourse>& wkocourses_;
-	net::truser& current_user_;
-	const std::string& launcher_user_dir_;
+	net::tcwuser& curr_user_;
+	const std::string fans_dir_;
 	tmap map_;
 	health_unit_map units_;
 	health_display* gui_;
@@ -1044,6 +1290,7 @@ private:
 	std::vector<tdyn_chartsel*> dyn_chartsels_;
 	int64_t curr_chartsel_;
 	aplt::thealth::thealth_result2 curr_day_result2_;
+	pb2::tday_wkocoaches curr_day_wkocoaches_;
 	bool is_sharing_;
 	int watermark_font_size_;
 	SDL_Color watermark_font_color_;

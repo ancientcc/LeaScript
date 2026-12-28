@@ -190,7 +190,7 @@ bool remove_project(const std::string& app)
 	const std::string sln = game_config::apps_src_path + "/apps/projectfiles/vc/apps.sln";
 
 	// const std::string sln3 = game_config::apps_src_path + "/apps/projectfiles/vc/apps.sln3";
-	// SDL_CopyFiles(sln.c_str(), sln3.c_str());
+	// SDL_CopyFiles(sln.c_str(), sln3.c_str(), SDL_FALSE);
 
 	tfile file(sln,  GENERIC_WRITE, OPEN_EXISTING);
 	int fsize = file.read_2_data();
@@ -459,7 +459,7 @@ bool new_dialog(const std::string& app, const std::vector<std::string>& files)
 	const std::string vcxproj_tmp = game_config::preferences_dir + "/__tmp";
 	
 	{
-		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str());
+		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 		int fsize = file.read_2_data();
 		if (!fsize) {
@@ -500,7 +500,7 @@ bool new_dialog(const std::string& app, const std::vector<std::string>& files)
 		const std::string filters = game_config::apps_src_path + "/apps/projectfiles/vc/" + app + ".vcxproj.filters";
 		tfile file(filters, GENERIC_WRITE, OPEN_EXISTING);
 
-		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str());
+		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		// tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 
 		int fsize = file.read_2_data();
@@ -537,7 +537,7 @@ bool new_dialog(const std::string& app, const std::vector<std::string>& files)
 		posix_fseek(file.fp, 0);
 		posix_fwrite(file.fp, file.data, fsize);
 	}
-	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str());
+	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str(), SDL_FALSE);
 	SDL_DeleteFiles(vcxproj_tmp.c_str());
 
 	return true;
@@ -604,7 +604,7 @@ bool add_aplt(const std::string& lua_bundleid, const std::vector<std::string>& f
 	const std::string vcxproj_tmp = game_config::preferences_dir + "/__tmp";
 	
 	{
-		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str());
+		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 		int fsize = file.read_2_data();
 		if (!fsize) {
@@ -662,7 +662,7 @@ bool add_aplt(const std::string& lua_bundleid, const std::vector<std::string>& f
 		const std::string filters = game_config::apps_src_path + "/apps/projectfiles/vc/applet.vcxproj.filters";
 		tfile file(filters, GENERIC_WRITE, OPEN_EXISTING);
 
-		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str());
+		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		// tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 
 		int fsize = file.read_2_data();
@@ -758,7 +758,7 @@ bool add_aplt(const std::string& lua_bundleid, const std::vector<std::string>& f
 		posix_fwrite(file.fp, file.data, fsize);
 	}
 
-	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str());
+	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str(), SDL_FALSE);
 	SDL_DeleteFiles(vcxproj_tmp.c_str());
 
 	return true;
@@ -809,7 +809,7 @@ bool remove_aplt(const std::string& lua_bundleid)
 	const std::string vcxproj_tmp = game_config::preferences_dir + "/__tmp";
 	
 	{
-		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str());
+		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 		int fsize = file.read_2_data();
 		if (!fsize) {
@@ -856,7 +856,7 @@ bool remove_aplt(const std::string& lua_bundleid)
 		const std::string filters = game_config::apps_src_path + "/apps/projectfiles/vc/applet.vcxproj.filters";
 		tfile file(filters, GENERIC_WRITE, OPEN_EXISTING);
 
-		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str());
+		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		// tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 
 		int fsize = file.read_2_data();
@@ -916,7 +916,7 @@ bool remove_aplt(const std::string& lua_bundleid)
 		file.truncate(fsize);
 	}
 
-	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str());
+	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str(), SDL_FALSE);
 	SDL_DeleteFiles(vcxproj_tmp.c_str());
 
 	return true;
@@ -930,7 +930,7 @@ bool new_dialog_aplt(const std::string& lua_bundleid, const std::vector<std::str
 	const std::string vcxproj_tmp = game_config::preferences_dir + "/__tmp";
 	
 	{
-		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str());
+		SDL_CopyFiles(vcxproj.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 		int fsize = file.read_2_data();
 		if (!fsize) {
@@ -959,7 +959,7 @@ bool new_dialog_aplt(const std::string& lua_bundleid, const std::vector<std::str
 		const std::string filters = game_config::apps_src_path + "/apps/projectfiles/vc/applet.vcxproj.filters";
 		tfile file(filters, GENERIC_WRITE, OPEN_EXISTING);
 
-		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str());
+		// SDL_CopyFiles(filters.c_str(), vcxproj_tmp.c_str(), SDL_FALSE);
 		// tfile file(vcxproj_tmp, GENERIC_WRITE, OPEN_EXISTING);
 
 		int fsize = file.read_2_data();
@@ -984,7 +984,7 @@ bool new_dialog_aplt(const std::string& lua_bundleid, const std::vector<std::str
 		posix_fseek(file.fp, 0);
 		posix_fwrite(file.fp, file.data, fsize);
 	}
-	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str());
+	SDL_CopyFiles(vcxproj_tmp.c_str(), vcxproj.c_str(), SDL_FALSE);
 	SDL_DeleteFiles(vcxproj_tmp.c_str());
 
 	return true;

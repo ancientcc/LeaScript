@@ -1,5 +1,6 @@
 // IAPManager.swift
 import StoreKit
+@preconcurrency import StoreKit
 
 @MainActor
 @objc public class IAPManager: NSObject {
@@ -8,12 +9,28 @@ import StoreKit
     // Purchase callback, passed in from C++ via a function pointer.
     private var purchaseCallback: ((Int32, String?, Int32, String?) -> Void)?
     
-    @objc public func setPurchaseCallback(_ callback: @escaping (Int32, String?, Int32) -> Void) {
+    @objc public func setPurchaseCallback(_ callback: @escaping (Int32, String?, Int32, String?) -> Void) {
         self.purchaseCallback = callback
         // Listen for transaction updates (handle unfinished transactions)
         startTransactionListener()
     }
-    
+/*
+    case .verified(let transaction):
+    await transaction.finish()
+    // 临时方案：手动构建关键信息的 JSON 字符串
+    let receiptDict: [String: Any] = [
+        "productID": transaction.productID,
+        "transactionID": transaction.id,
+        "originalID": transaction.originalID,
+        "purchaseDate": transaction.purchaseDate.timeIntervalSince1970
+    ]
+    if let data = try? JSONSerialization.data(withJSONObject: receiptDict),
+       let jsonString = String(data: data, encoding: .utf8) {
+        self.purchaseCallback?(0, transaction.productID, transactionId, jsonString)
+    } else {
+        self.purchaseCallback?(0, transaction.productID, transactionId, nil)
+    }
+*/
     @objc(purchaseWithProductID:transactionId:) public func purchase(productID: String, transactionId: Int32) {
         Task {
             do {
@@ -30,7 +47,22 @@ import StoreKit
                     case .verified(let transaction):
                         await transaction.finish()
                         // Verification successful, complete the transaction.
-                        self.purchaseCallback?(0, transaction.productID, transactionId, transaction.jwsRepresentation)
+                        // self.purchaseCallback?(0, transaction.productID, transactionId, transaction.jwsRepresentation)
+                        
+                        // Temporary solution: manually build the JSON string for the key information.
+                        let receiptDict: [String: Any] = [
+                            "productID": transaction.productID,
+                            "transactionID": transaction.id,
+                            "originalID": transaction.originalID,
+                            "purchaseDate": transaction.purchaseDate.timeIntervalSince1970
+                        ]
+                        if let data = try? JSONSerialization.data(withJSONObject: receiptDict),
+                           let jsonString = String(data: data, encoding: .utf8) {
+                            self.purchaseCallback?(0, transaction.productID, transactionId, jsonString)
+                        } else {
+                            self.purchaseCallback?(0, transaction.productID, transactionId, nil)
+                        }
+                        
                     case .unverified(_, let error):
                         self.purchaseCallback?(-2, error.localizedDescription, transactionId, nil)
                     }

@@ -223,7 +223,7 @@ void ttools::refresh_according_to_style(tgrid& image_layer)
 	} else if (style_ == style_stuff) {
 		strstr << "green-stuff-";
 	} else if (style_ == style_nine) {
-		strstr << "thermometer2";
+		strstr << "bg_12_0d3e2b";
 	}
 	user_widget->set_label(strstr.str());
 
@@ -251,7 +251,7 @@ void ttools::refresh_according_to_style(tgrid& image_layer)
 	} else if (style_ == style_stuff) {
 		user_widget->set_visible(twidget::INVISIBLE);
 	} else if (style_ == style_nine) {
-		strstr << "16,16,64,64";
+		strstr << "12,12,24,24"; // 16,16,64,64
 		user_widget->set_label(strstr.str());
 		user_widget->set_visible(twidget::VISIBLE);
 	}
@@ -272,9 +272,9 @@ std::string ttools::text_box_str(twindow& window, const std::string& id, const s
 		gui2::show_message("", err.str());
 		return str;
 	} else if ((int)str.size() < min || (int)str.size() > max) {
-		symbols["min"] = ht::generate_format(min, color_to_uint32(font::YELLOW_COLOR));
-		symbols["max"] = ht::generate_format(max, color_to_uint32(font::YELLOW_COLOR));
-		symbols["key"] = ht::generate_format(name, color_to_uint32(font::BAD_COLOR));
+		symbols["min"] = ht::generate_format(str_cast(min), color_to_uint32(font::YELLOW_COLOR));
+		symbols["max"] = ht::generate_format(str_cast(max), color_to_uint32(font::YELLOW_COLOR));
+		symbols["key"] = ht::generate_format(str_cast(name), color_to_uint32(font::BAD_COLOR));
 		
 		if (min != max) {
 			err << vgettext2("'$key' value must combine $min to $max characters", symbols);

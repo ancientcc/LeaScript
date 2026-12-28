@@ -16,11 +16,11 @@
 #include "gui/dialogs/speech2.hpp"
 #include "gui/dialogs/task2.hpp"
 #include "gui/dialogs/courseware2.hpp"
+#include "gui/dialogs/usermgrl.hpp"
+#include "gui/dialogs/mkcourse.hpp"
 #include "gui/dialogs/center.hpp"
 #include "gui/dialogs/rdnn.hpp"
-// #include "gui/dialogs/pose_state2.hpp"
 #include "gui/dialogs/var_editor.hpp"
-#include "gui/dialogs/mkcourse.hpp"
 #include "gui/widgets/window.hpp"
 #include "map_controller.hpp"
 #include "mkscript_controller.hpp"
@@ -61,8 +61,6 @@
 
 // using namespace std::placeholders;
 extern uint32_t ReceivingInterfaceAddr;
-
-extern bool is_valid_wkoscript_or_wkocoruse_path(bool wkoscript, const std::string& path);
 
 std::string label_state_nposm;
 
@@ -120,7 +118,8 @@ public:
 
 	const std::string& saves_courseware_dir() const { return saves_courseware_dir_; }
 	const std::string& saves_map_dir() const { return saves_map_dir_; }
-	const std::string& launcher_user_dir() const { return launcher_user_dir_; }
+	const std::string& working_aplt_bundleid() const { return working_aplt_bundleid_; }
+	std::string& mutable_working_aplt_bundleid() { return working_aplt_bundleid_; }
 	const std::string& wkoscript_dir() const { return wkoscript_dir_; }
 	int sdl_field_small_font_size() { return sdl_field_small_font_size_; }
 	const SDL_OsInfo& os_info() const { return os_info_; }
@@ -167,6 +166,8 @@ public:
 	// std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls() { return wkocourse_enrolls_; }
 	std::map<std::string, aplt::twkocourse>& wkocourses() { return wkocourses_; }
 
+	pb2::tcurr_user& curr_user_pb() { return curr_user_pb_; }
+
 private:
 	void app_load_settings_config(const config& cfg) override;
 	void app_pre_setmode(tpre_setmode_settings& settings) override;
@@ -189,6 +190,20 @@ private:
 	void app_didenterforeground() override;
 	void did_driver_refreshed(const std::map<int, aplt::tapplet*>& type_applets, bool quiet, bool& require_start_base_node);
 	void app_uninitialize() override;
+/*
+	void write_day_wkocoaches_pb() override
+	{
+		day_wkocoaches_pb_.set_last_write_time(time(nullptr));
+		protobuf::write_sha1pb(DAY_WKOCOACHES_PB, backup_on_fixed_delay);
+	}
+*/
+	void write_curr_user_pb()
+	{
+		curr_user_pb_.set_last_write_time(time(nullptr));
+		protobuf::write_sha1pb(CURR_USER_PB, backup_on_fixed_delay);
+	}
+	void load_curr_user_pb();
+	void adjust_curr_user_pb();
 
 	void handle_tray_event(uint32_t type) override;
 	int sdl_GetTtyUSB(SDL_ttyUSB** ppttyUSB) override;
@@ -199,9 +214,9 @@ private:
 	int get_serial_path(int driver_type, std::string& path, std::string& model) override;
 	void pinyin_did_speak_stopped(uint32_t id, const std::string& text, int unplayed_start) override;
 
-	void purchase_wkocourse(const std::string& aplt, const std::string& id, int price) override
+	bool purchase_wkocourse_1th(const std::string& rlwindow_id, const std::string& aplt, const std::string& id, int total_days, int grace_period_days, int price, bool& finished) override
 	{
-		wkocourse_helper_.purchase_wkocourse(aplt, id, price);
+		return wkocourse_helper_.purchase_wkocourse_1th(rlwindow_id, aplt, id, total_days, grace_period_days, price, finished);
 	}
 
 	std::string app_wkorevise_import(const aplt::twkorevise& revise) override
@@ -307,7 +322,7 @@ private:
 private:
 	const std::string saves_courseware_dir_;
 	const std::string saves_map_dir_;
-	const std::string launcher_user_dir_;
+	std::string working_aplt_bundleid_;
 	std::string wkoscript_dir_;
 	int sdl_field_small_font_size_;
 	net::trdpd_manager rdpd_mgr_;
@@ -421,11 +436,15 @@ private:
 	tcountdown_klink_aplt_task countdown_klink_aplt_task_;
 
 	aplt::thealth health_;
+	aplt::thealth_pb health_pb_;
 
 	// std::map<std::string, aplt::twkocourse_enroll> wkocourse_enrolls_;
 	std::map<std::string, aplt::twkocourse> wkocourses_;
 
 	twkocourse_helper wkocourse_helper_;
+
+	pb2::tday_wkocoaches day_wkocoaches_pb_;
+	pb2::tcurr_user curr_user_pb_;
 };
 
 static void did_net_receive_broadcast(int argc, const char** argv, void* user)
@@ -438,7 +457,7 @@ game_instance::game_instance(rtc::PhysicalSocketServer& ss, int argc, char** arg
 	: base_instance(ss, argc, argv)
 	, saves_courseware_dir_(game_config::preferences_dir + "/saves/courseware")
 	, saves_map_dir_(game_config::preferences_dir + "/saves/map")
-	, launcher_user_dir_(game_config::preferences_dir + "/" + "aplt_leagor_khome__documents")
+	, working_aplt_bundleid_(preferences::working_aplt_bundleid())
 	, wkoscript_dir_(preferences::wkoscript_dir())
 	// so far font::SIZE_SMALLER or font::SIZE_SMALLEST isn't ready.
 	, sdl_field_small_font_size_(nposm)
@@ -463,8 +482,9 @@ game_instance::game_instance(rtc::PhysicalSocketServer& ss, int argc, char** arg
 	, tray_(video())
 #endif
 	, countdown_klink_aplt_task_(*this)
-	, health_(launcher_user_dir_)
-	, wkocourse_helper_(applets_, health_, wkocourse_enrolls_, wkocourses_)
+	, health_()
+	, health_pb_(day_wkocoaches_pb_)
+	, wkocourse_helper_(current_user, applets_, health_, wkocourse_enrolls_, wkocourses_)
 {
 	// To avoid accidents, always enable them every time.
 	preferences::set_sound(true);
@@ -523,6 +543,71 @@ void game_instance::app_uninitialize()
 
 	// has 'lib' use lua_, release 'lib' before 'delete lua_ ' in ~base_instance().
 	drivers_.libs.clear();
+}
+
+void write_curr_user_pb(pb2::tcurr_user& pb, bool user_last_write_time)
+{
+	int64_t t = time(nullptr);
+	pb.set_last_write_time(t);
+	if (user_last_write_time) {
+		// Why add wkocoach_last_write_time?
+		// Changes to wkocoach can originate from two scenarios:
+		// 1. Modifications to fields within wkocoach. (should true)
+		// 2. Operations from CopyFrom (assuming "CopeFrom" is a typo for CopyFrom). (should false)
+		// For the second scenario, if we still update wkocoach's last_write_time here, 
+		// it will cause synchronization issues (or a sync loop). 
+		// Because the last_write_time becomes different, it will trigger another write to the curr.pb file.
+		pb.mutable_user()->set_last_write_time(t);
+	}
+
+	protobuf::write_sha1pb(CURR_USER_PB, backup_on_fixed_delay);
+}
+
+void game_instance::load_curr_user_pb()
+{
+/*
+	int type = DAY_WKOCOACHES_PB;
+	protobuf::load_sha1pb(type, true);
+	const int wkocoaches_pb_version = 1;
+	if (day_wkocoaches_pb_.version() != wkocoaches_pb_version) {
+		day_wkocoaches_pb_.set_version(wkocoaches_pb_version);
+		// pb_klink_.set_timing_ts(0);
+		if (day_wkocoaches_pb_.wkocoaches_size() > 0) {
+			day_wkocoaches_pb_.mutable_wkocoaches()->DeleteSubrange(0, day_wkocoaches_pb_.wkocoaches_size());
+		}
+	}
+*/
+
+	int type = CURR_USER_PB;
+	protobuf::load_sha1pb(type, true);
+
+	const int curr_user_pb_version = 1;
+	if (curr_user_pb_.version() != curr_user_pb_version) {
+		curr_user_pb_.set_version(curr_user_pb_version);
+		curr_user_pb_.set_last_write_time(time(nullptr));
+
+		curr_user_pb_.mutable_user()->set_create_time(nposm);
+	}
+
+	adjust_curr_user_pb();
+
+	sync_users_and_curr_pb(users_pb_, curr_user_pb_);
+}
+
+void game_instance::adjust_curr_user_pb()
+{
+	if (!aplt::is_curr_user_pb_valid(curr_user_pb_)) {
+		aplt::set_curr_user_pb_corrupted(curr_user_pb_);
+/*
+		if (game_config::app_code == aplt::app_kdesktop && days_size == 0) {
+			// If no valid wkocoach exists in either day.pb or curr.pb, create a new one.
+			// This ensures that curr.pb is valid when starting to make the plan(kCoach), 
+			// preventing cgfield_pre from writing to an invalid curr.pb when modifying tags like sleep_quality.
+			// There is no need to assign this wkocoach to curr.pb here; the subsequent sync_day_and_curr_pb() will handle it.
+			new_draft_wkocoach_to_day_wkocoaches_pb(day_wkocoaches_pb_);
+		}
+*/
+	}
 }
 
 void game_instance::handle_tray_event(uint32_t type)
@@ -729,9 +814,11 @@ void game_instance::app_load_pb()
 {
 	load_action_tpl2s_cfg();
 	sdl_field_small_font_size_ = game_config::os == os_windows? font::SIZE_SMALLER: font::SIZE_SMALLEST;
-	wkocourse_enrolls_from_pref(wkocourse_enrolls_, &wkocourses_);
+	wkocourse_enrolls_from_pref(wkocourse_enrolls_, wkocourses_);
 
 	load_logs_pb(LOGS_PB, LOGS_PB_MAX_DAYS, LOGS_PB_MAX_LOGS);
+	load_users_pb(USERS_PB);
+	load_curr_user_pb();
 	bg_task_.app_load_pb(KLINK_PB);
 	cfg_cpp_api_.load();
 
@@ -873,6 +960,14 @@ std::pair<std::string, ::google::protobuf::MessageLite*> game_instance::app_pbli
 		lite = &logs_pb_;
 		file_name = "logs";
 
+	} else if (type == USERS_PB) {
+		lite = &users_pb_;
+		file_name = "users";
+
+	} else if (type == CURR_USER_PB) {
+		lite = &curr_user_pb_;
+		file_name = "curr_user";
+
 	} else if (type == KLINK_PB) {
 		lite = &bg_task_.pb_klink();
 		file_name = "klink"; // 
@@ -880,7 +975,7 @@ std::pair<std::string, ::google::protobuf::MessageLite*> game_instance::app_pbli
 	} else {
 		VALIDATE(false, null_str);
 	}
-	return std::make_pair(game_config::preferences_dir + "/" + file_name + ".pb", lite);
+	return std::make_pair(game_config::preferences_dir + "/saves/" + file_name + ".pb", lite);
 
 }
 
@@ -1615,15 +1710,11 @@ bool game_instance::show_gui_center(const tstart_aiagent* start_aiagent)
 
 void game_instance::start_mkscript_controller()
 {
-	if (!is_valid_wkoscript_or_wkocoruse_path(true, wkoscript_dir_)) {
-		const aplt::tapplet* aplt = aplt::aplt_from_bundleid(applets_, aplt::get_bundleid(aplt::bundleid_leagor_khome));
-		VALIDATE(aplt != nullptr, null_str);
-		wkoscript_dir_ = aplt->preferences_dir + "/wkoscript";
-		preferences::set_wkoscript_dir(wkoscript_dir_);
-	}
+	const aplt::tapplet* working_aplt = aplt::aplt_from_bundleid(applets_, working_aplt_bundleid_);
+	VALIDATE(working_aplt != nullptr, null_str);
 
 	hotkey::scope_changer changer(core_cfg(), "hotkey_mkscript");
-	mkscript_controller mkscript(rdpd_mgr(), pble(), privacy(), core_cfg(), video_, sdl_field_small_font_size_, saves_courseware_dir_, wkoscript_dir_);
+	mkscript_controller mkscript(rdpd_mgr(), pble(), privacy(), core_cfg(), video_, sdl_field_small_font_size_, saves_courseware_dir_, *working_aplt);
 	mkscript.initialize(64);
 	mkscript.main_loop();
 }
@@ -1650,8 +1741,8 @@ void game_instance::start_health_controller()
 	thealth_scene_slot scene_slot(rdpd_mgr(), pble(), privacy());
 
 	hotkey::scope_changer changer(core_cfg(), "hotkey_health");
-	health_controller chart(scene_slot, core_cfg(), video_, health_, wkocourse_enrolls_, 
-		wkocourses_, current_user, launcher_user_dir_, sdl_field_small_font_size_);
+	health_controller chart(scene_slot, core_cfg(), video_, health_, health_pb_, wkocourse_enrolls_, 
+		wkocourses_, current_user, sdl_field_small_font_size_);
 	chart.initialize(chart_unit::initial_zoom);
 	chart.main_loop();
 }
@@ -2297,7 +2388,8 @@ void user_not_valid_try_again()
 			const std::string username = preferences::login_username();
 			const std::string cookie = preferences::login_pwcookie();
 
-			net::cswamp_login2(current_user, net::cswamp_login_usernametype_username, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true);
+			net::cswamp_login2(current_user, net::cswamp_login_usernametype_username, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true,
+				nullptr, nullptr);
 		}
 	}
 }
@@ -2969,7 +3061,7 @@ static void correct_so_zero_if_need(const std::string& app_dir, const std::strin
 			// file
 			const std::string from = from_libdir + "/" + dirent->name;
 			const std::string to = target_libdir + "/" + dirent->name;
-            bool ret = SDL_CopyFiles(from.c_str(), to.c_str());
+            bool ret = SDL_CopyFiles(from.c_str(), to.c_str(), SDL_FALSE);
             SDL_Log("copy %s to %s, %s", from.c_str(), to.c_str(), ret? "true": "false");
 		}
 	}
@@ -3552,7 +3644,7 @@ static int do_gameloop(int argc, char** argv)
 	}
 
 	try {
-		net::cswamp_login3(current_user);
+		net::cswamp_login3(current_user, game.wkocourse_enrolls(), game.wkocourses());
 /*
 		if (!preferences::login_username().empty() && !preferences::login_pwcookie().empty()) {
 			const std::string username = preferences::login_username();
@@ -3583,7 +3675,7 @@ static int do_gameloop(int argc, char** argv)
 			int res;
 			{
 				gui2::thome dlg(game.store_slot(), game.rdpd_mgr(), game.pble(), game.privacy(), game.applets(), game.drivers(), game.base_driver(), game.speech_driver(), game.iot_driver(), game.os_info(), 
-					game.health(), current_user);
+					game.health(), current_user, game.mutable_working_aplt_bundleid());
 				dlg.show();
 				res = static_cast<gui2::thome::tresult>(dlg.get_retval());
 			}
@@ -3770,7 +3862,8 @@ static int do_gameloop(int argc, char** argv)
 				// tros_instance::tmoveit_model_lock lock(game.drivers(), game.ros_instance());
 				gui2::tsettings dlg(game.rdpd_mgr(), game.pble(), game.privacy(), game.ros_instance(), game.curmap(), 
 					game.applets(), game, game.cfg_cpp_api(), game.base_driver(), game.moveit_driver(), game.laser_driver(), 
-					game.dcamera_driver(), game.iot_driver(), game.speech_driver(), game.ai_driver(), game.robot_imu(), game.saves_map_dir());
+					game.dcamera_driver(), game.iot_driver(), game.speech_driver(), game.ai_driver(), game.robot_imu(), game.saves_map_dir(),
+					game.wkocourse_enrolls(), game.wkocourses());
 				dlg.show();
 				game.drivers().refresh();
 
@@ -3802,13 +3895,21 @@ static int do_gameloop(int argc, char** argv)
 				dlg.show();
 
 			} else if (at == aplt::builtinid_mkscript || at == aplt::builtinid_mkcourse) {
-				const aplt::tapplet* desire_aplt = aplt::aplt_from_bundleid(game.applets(), aplt::get_bundleid(aplt::bundleid_leagor_khome));
-				if (desire_aplt == nullptr) {
+				bool can_run = !game.working_aplt_bundleid().empty();
+				const aplt::tapplet* working_aplt = nullptr;
+				if (can_run) {
+					working_aplt = aplt::aplt_from_bundleid(game.applets(), game.working_aplt_bundleid());
+					if (working_aplt != nullptr) {
+						aplt::setup_aplt_user_data_dir(get_aplt_user_data_dir(bundleid_2_lua_bundleid(working_aplt->bundleid)));
+
+					} else {
+						can_run = false;
+					}
+				}
+				if (!can_run) {
 					utils::string_map symbols;
 					symbols["target"] = aplt::all_fake_applets.find(aplt::builtinid_mkscript)->second.name;
-					symbols["aplt"] = _("kHome");
-					symbols["store"] = aplt::all_fake_applets.find(aplt::builtinid_store)->second.name;
-					gui2::show_message(null_str, vgettext2("Before using the '$target', please install the '$aplt' first. You can download and install it from the $store.", symbols));
+					gui2::show_message(null_str, vgettext2("Before using the '$target', please first select a working applet at the bottom", symbols));
 					continue;
 				}
 
@@ -3816,9 +3917,14 @@ static int do_gameloop(int argc, char** argv)
 					game.start_mkscript_controller();
 
 				} else {
-					gui2::tmkcourse dlg(game.rdpd_mgr(), game.pble(), game.privacy(), game.applets());
+					gui2::tmkcourse dlg(game.rdpd_mgr(), game.pble(), game.privacy(), game.applets(), *working_aplt);
 					dlg.show();
 				}
+
+			} else if (at == aplt::builtinid_usermgr) {
+				const aplt::tapplet* working_aplt = aplt::aplt_from_bundleid(game.applets(), game.working_aplt_bundleid());
+				gui2::tusermgrl dlg(game.rdpd_mgr(), game.pble(), game.privacy(), game.applets(), game.users_pb(), game.curr_user_pb(), current_user);
+				dlg.show();
 
 			} else if (at == aplt::builtinid_health) {
 				game.start_health_controller();

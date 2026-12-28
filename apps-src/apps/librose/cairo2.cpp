@@ -55,10 +55,11 @@ void draw_rounded_rectangle(cairo_t* cr, double x, double y, double width, doubl
 }
 
 void draw_rounded_rectangle2(const SDL_DColor* fill_color, const SDL_DColor* line_color, double line_width,  cairo_t* cr, double x, double y, double width, double height, double radius,
-    bool ltop, bool rtop, bool lbottom, bool rbottom)
+    bool ltop, bool rtop, bool lbottom, bool rbottom, int cr_radius, bool at_rtop)
 {
     VALIDATE(fill_color != nullptr || line_color != nullptr, null_str);
     draw_rounded_rectangle(cr, x, y, width, height, radius, ltop, rtop, lbottom, rbottom);
+    // if (fill_color != nullptr && !KDL_Equal(fill_color->a, 0.0)) {
     if (fill_color != nullptr) {
         cairo_set_source_rgba(cr, fill_color->r, fill_color->g, fill_color->b, fill_color->a);
         if (line_color != nullptr) {
@@ -67,11 +68,48 @@ void draw_rounded_rectangle2(const SDL_DColor* fill_color, const SDL_DColor* lin
             cairo_fill(cr);
         }
     }
+    // if (line_color != nullptr && !KDL_Equal(line_color->a, 0.0)) {
     if (line_color != nullptr) {
+        // why not use "!KDL_Equal(fill_color->a, 0.0)"
+        // --You can test it by doing pushup(8) and watching the left-top's 'name' icon.
         cairo_set_source_rgba(cr, line_color->r, line_color->g, line_color->b, line_color->a);
         cairo_set_line_width(cr, line_width);
         cairo_stroke(cr);
-    }    
+    }
+
+    if (cr_radius != nposm) {
+        VALIDATE(cr_radius > 0, null_str);
+        double cx, cy;
+        if (at_rtop) {
+            // 圆心对准矩形右上角顶点，红圆一半在矩形外
+            int extra_s = calc_del_cr_extra_height(cr_radius);
+
+            cx = x + width - (cr_radius - extra_s);
+            cy = y + (cr_radius - extra_s);
+        } else {
+            // 圆心向矩形内收一个 cr_radius，
+            // 圆的最高点贴着顶边、最右点贴着右边，整个图形不超出矩形
+            cx = x + width - cr_radius;
+            cy = y + cr_radius;
+        }
+
+        // 1. 填充红色圆
+        cairo_arc(cr, cx, cy, cr_radius, 0, 2 * M_PI);
+        cairo_set_source_rgba(cr, 0.93, 0.25, 0.25, 1.0);
+        cairo_fill(cr);
+
+        // 2. 画白色的 X
+        double half_arm = cr_radius * 0.32; // 0.5, 0.4
+        double stroke_w = cr_radius * 0.15; // 0.28, 0.20
+        cairo_move_to(cr, cx - half_arm, cy - half_arm);
+        cairo_line_to(cr, cx + half_arm, cy + half_arm);
+        cairo_move_to(cr, cx - half_arm, cy + half_arm);
+        cairo_line_to(cr, cx + half_arm, cy - half_arm);
+        cairo_set_source_rgba(cr, 1.0, 1.0, 1.0, 1.0);
+        cairo_set_line_width(cr, stroke_w);
+        cairo_set_line_cap(cr, CAIRO_LINE_CAP_ROUND);
+        cairo_stroke(cr);
+    }
 }
 
 void ticon::set_cairo_shape(int _shape_type, const SDL_DColor& _color, const SDL_DSize& _size, double _border_width, double _padding)
@@ -116,10 +154,10 @@ void ticon::draw(cairo_t *cr) const
 }
 
 void draw_rounded_rectangle3(const ticon* icon, const SDL_DColor* fill_color, const SDL_DColor* line_color, double line_width,  cairo_t* cr, double x, double y, double width, double height, double radius,
-    bool ltop, bool rtop, bool lbottom, bool rbottom)
+    bool ltop, bool rtop, bool lbottom, bool rbottom, int cr_radius, bool at_rtop)
 {
     draw_rounded_rectangle2(fill_color, line_color, line_width, cr, x, y, width, height, radius,
-        ltop, rtop, lbottom, rbottom);
+        ltop, rtop, lbottom, rbottom, cr_radius, at_rtop);
 
     if (icon != nullptr && icon->shape_type != shapetype_surf) {
         icon->draw(cr);
@@ -965,20 +1003,53 @@ surface draw_line_width_arrow_for_shape(const SDL_Point& start, const SDL_Point&
         std::bind(&cairo::draw_line_with_arrow, _1, start2, end2, color, arrow_size, line_width, arrow_width_ratio));
 }
 
-surface draw_rounded_rectangle_for_text_surf(const surface& text_surf, const SDL_Size& margin, ticon* icon, const SDL_DColor& fill_color, const SDL_DColor& line_color, double line_width, double radius,
-    bool ltop, bool rtop, bool lbottom, bool rbottom)
+int calc_del_cr_extra_height(int cr_radius)
+{
+	return cr_radius * 2 / 3; // 1/3(diameter)
+}
+
+SDL_Size get_rounded_rectangle_bg_size_for_text_surf(const surface& text_surf, const SDL_Size& margin, ticon* icon, 
+    int cr_radius, bool at_rtop)
 {
     const SDL_DColor canvas_color{1.0, 1.0, 1.0, 0.0};
     SDL_Size bg_size {margin.w * 2 + text_surf->w, margin.h * 2 + text_surf->h};
-    double x = 0;
-    double y = 0;
+    // double x = 0;
+    // double y = 0;
     if (icon != nullptr) {
         bg_size.w += icon->size.w + icon->padding;
+        // icon->set_xy(x + margin.w, y + (bg_size.h - icon->size.h) / 2);
+    }
+    if (cr_radius != nposm && at_rtop) {
+        bg_size.w += calc_del_cr_extra_height(cr_radius);
+        bg_size.h += calc_del_cr_extra_height(cr_radius);
+    }
+    return bg_size;
+}
+
+surface draw_rounded_rectangle_for_text_surf(const surface& text_surf, const SDL_Size& margin, ticon* icon, const SDL_DColor& fill_color, const SDL_DColor& line_color, double line_width, double radius,
+    bool ltop, bool rtop, bool lbottom, bool rbottom, int cr_radius, bool at_rtop)
+{
+    const SDL_DColor canvas_color{1.0, 1.0, 1.0, 0.0};
+ 
+    const SDL_Size bg_size = get_rounded_rectangle_bg_size_for_text_surf(text_surf, margin, icon, cr_radius, at_rtop);
+    double x = 0;
+    double y = 0;
+    SDL_Size rect_size = bg_size;
+    if (cr_radius != nposm && at_rtop) {
+        y += calc_del_cr_extra_height(cr_radius);
+
+        rect_size.w -= calc_del_cr_extra_height(cr_radius);
+        rect_size.h -= calc_del_cr_extra_height(cr_radius);
+    }
+    if (icon != nullptr) {
+        // bg_size.w += icon->size.w + icon->padding;
         icon->set_xy(x + margin.w, y + (bg_size.h - icon->size.h) / 2);
     }
+
     surface bg_surf = cairo::draw_obj(bg_size.w, bg_size.h, canvas_color, 
         std::bind(&cairo::draw_rounded_rectangle3, icon, &fill_color, &line_color, line_width, _1, 
-            x, y, bg_size.w, bg_size.h, radius, ltop, rtop, lbottom, rbottom));
+            x, y, rect_size.w, rect_size.h, radius, ltop, rtop, lbottom, rbottom, cr_radius, at_rtop));
+    VALIDATE(bg_surf->w == bg_size.w && bg_surf->h == bg_size.h, null_str);
 
     SDL_Rect dst_rect;
     if (icon != nullptr && icon->shape_type == shapetype_surf) {
@@ -987,11 +1058,13 @@ surface draw_rounded_rectangle_for_text_surf(const surface& text_surf, const SDL
     }
 
     dst_rect = SDL_Rect{margin.w, margin.h, text_surf->w, text_surf->h};
+    if (cr_radius != nposm && at_rtop) {
+        dst_rect.y += calc_del_cr_extra_height(cr_radius);
+    }
     if (icon != nullptr) {
         dst_rect.x += icon->size.w + icon->padding;
     }
     sdl_blit(text_surf, nullptr, bg_surf, &dst_rect);
-
 
     return bg_surf;
 }
@@ -1011,22 +1084,25 @@ double normalize2(double value, double max_value, double chart_height)
 }
 
 void tsdl_field::set(const std::string& _icon, const std::string& _name, int _name_font_size, 
-    const std::string& _val, int _val_font_size, const SDL_Point& _margin, const SDL_Point& _gap)
+    const std::string& _val, int _val_font_size, const SDL_Point& _margin, const SDL_Point& _gap,
+    int _maximum_width)
 {
 	VALIDATE(!_name.empty(), null_str);
 	VALIDATE(_name_font_size != 0, null_str);
+    VALIDATE(_maximum_width == nposm || _maximum_width > 0, null_str);
+    maximum_width = _maximum_width != nposm? _maximum_width: INT32_MAX;
 
     icon = _icon;
 
 	name = _name;
 	name_font_size = _name_font_size;
-	name_text_size = font::get_rendered_text_size(name, INT32_MAX, name_font_size);
+	name_text_size = font::get_rendered_text_size(name, maximum_width, name_font_size);
 
 	val = _val;
 	if (!val.empty()) {
 		VALIDATE(_val_font_size != 0, null_str);
 		val_font_size = _val_font_size;
-		val_text_size = font::get_rendered_text_size(val, INT32_MAX, val_font_size);
+		val_text_size = font::get_rendered_text_size(val, maximum_width, val_font_size);
 
 	} else {
 		VALIDATE(_val_font_size == 0, null_str);
@@ -1118,6 +1194,11 @@ cv::Mat draw_header_mat(bool to_image, int width, int height, double radius, con
     cairo_destroy(cr);
     cairo_surface_destroy(surface);
     return result;
+}
+
+int get_today_gap_x()
+{
+    return 16 * gui2::twidget::hdpi_scale; // 16
 }
 
 // Draw a line chart
@@ -1412,7 +1493,7 @@ cv::Mat draw_sit_dual_axis_stacked_bar_chart(bool to_image, int width, int heigh
 
     // Today
     tsdl_field* sdl_field = &fields.today;
-    int today_gap_x = 24;
+    int today_gap_x = get_today_gap_x();
     SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
     today_rect.x = width - margin.x - today_rect.w;
     draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
@@ -1861,7 +1942,7 @@ cv::Mat draw_days_posture_dual_axis_stacked_bar_chart(bool to_image, int width, 
 
     // Today
     sdl_field = &fields.this_days;
-    int today_gap_x = 24;
+    int today_gap_x = get_today_gap_x();
     SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
     today_rect.x = width - margin.x - today_rect.w;
     draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
@@ -1986,7 +2067,7 @@ static void fill_tip_points(double x, double y, double w, double h, int& point_c
     points[point_count ++] = SDL_Point{(int)(x + w - 1), (int)(y + h - 1)};
 }
 
-cv::Mat draw_workout_bar_chart(int mat_type, int width, int height, double radius, const SDL_Point& margin,
+cv::Mat draw_workout_mat(int mat_type, int width, int height, double radius, const SDL_Point& margin,
     tworkout_fields& fields)
 {
     VALIDATE(mat_type >= 0 && mat_type < wkomattype_count, null_str);
@@ -2599,7 +2680,7 @@ cv::Mat draw_workout_bar_chart(int mat_type, int width, int height, double radiu
 
     // Today
     sdl_field = &fields.this_days;
-    int today_gap_x = 24;
+    int today_gap_x = get_today_gap_x();
     SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
     today_rect.x = width - margin.x - today_rect.w;
     draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
@@ -2614,10 +2695,15 @@ cv::Mat draw_workout_bar_chart(int mat_type, int width, int height, double radiu
     // unsatisfied_msg
     sdl_field = &fields.unsatisfied_msg;
     sdl_field->offset = SDL_Point{margin.x,
-        height - margin.y - fields.comment.name_text_size.y - fields.chart_remark.name_text_size.y - fields.unsatisfied_msg_to_chart_remark_gap_y - sdl_field->name_text_size.y};
+        height - margin.y - fields.question.name_text_size.y - fields.comment.name_text_size.y - fields.chart_remark.name_text_size.y - fields.unsatisfied_msg_to_chart_remark_gap_y - sdl_field->name_text_size.y};
 
     // chart_remark
     sdl_field = &fields.chart_remark;
+    sdl_field->offset = SDL_Point{margin.x, 
+        height - margin.y - fields.question.name_text_size.y - fields.comment.name_text_size.y - sdl_field->name_text_size.y};
+
+    // question
+    sdl_field = &fields.question;
     sdl_field->offset = SDL_Point{margin.x, 
         height - margin.y - fields.comment.name_text_size.y - sdl_field->name_text_size.y};
 
@@ -2768,7 +2854,7 @@ cv::Mat draw_workout_bar_chart(int mat_type, int width, int height, double radiu
 */
     }
 
-    if (fields.draw_comment_btn) {
+    if (fields.draw_comment_btn != bool_set_none) {
         SDL_Size btn_size{(int)(36 * gui2::twidget::hdpi_scale), (int)(36 * gui2::twidget::hdpi_scale)};
         sdl_field = fields.arrays[fields.fid_do_comment];
 
@@ -3930,7 +4016,7 @@ cv::Mat draw_days_workout_dual_axis_stacked_bar_chart(bool to_image, int width, 
 
     // Today
     sdl_field = &fields.this_days;
-    int today_gap_x = 24;
+    int today_gap_x = get_today_gap_x();
     SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
     today_rect.x = width - margin.x - today_rect.w;
     draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
@@ -4019,6 +4105,458 @@ cv::Mat draw_days_workout_dual_axis_stacked_bar_chart(bool to_image, int width, 
             // cairo_fill_preserve(cr);
     
             cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+            cairo_arc(cr, x + legend_size.x / 2, y + mid_offset, 5, 0, 2 * M_PI);
+            cairo_stroke(cr);
+        }
+
+        sdl_field->offset.x = tmp_legend_x + legend_size.x + legend_icon_text_gap_x;
+        sdl_field->offset.y = tmp_legend_y; // (sdl_field->name_text_size.y / 2);
+
+        tmp_legend_x = sdl_field->offset.x + sdl_field->name_text_size.x + legend_2legend_gap.x;
+        max_1th_line_height = SDL_max(max_1th_line_height, sdl_field->name_text_size.y);
+    }
+
+    // 2th line
+   
+    // ===== 13. Add statistical information =====
+    // SDL_Log("{dbg-days}13. Add statistical information");
+    sdl_field = &fields.left_y_axis;
+    sdl_field->offset.x = chart_margin_left - sdl_field->name_font_size * 3;
+    sdl_field->offset.y = chart_margin_top - fields.y_axis_title_gap_y - sdl_field->name_text_size.y;
+
+    sdl_field = &fields.right_y_axis;
+    sdl_field->offset.x = chart_margin_left + chart_width - sdl_field->name_text_size.x + sdl_field->name_font_size * 3;
+    sdl_field->offset.y = chart_margin_top - fields.y_axis_title_gap_y - sdl_field->name_text_size.y;
+    
+    // ==== 14. draw play icon ====
+    if (fields.share != bool_set_none) {
+        draw_check_icon2(cr, fields.share == bool_set_true, fields.pl_btn_rects[pl_btn_share]);
+    }
+
+    // ===== 15. Save image and clean up resources =====
+    result = argb_mat_from_CAIRO_FORMAT_ARGB32(surface, buffer.data(), width, height);
+
+    // cairo_surface_write_to_png(surface, (game_config::preferences_dir + "/line_chart.png").c_str());
+    // SDL_Log("Line chart saved to line_chart.png");
+    
+    cairo_destroy(cr);
+    cairo_surface_destroy(surface);
+    
+    return result;
+}
+
+cv::Mat draw_days_coach_summary_mat(bool to_image, int width, int height, double radius, const SDL_Point& margin,
+    int days, tdays_coach_summary_fields& fields)
+{
+    VALIDATE_POSTURE_DAYS(days);
+
+    VALIDATE(fields.pl_btn_rects != nullptr, null_str);
+    memset(fields.pl_btn_rects, 0, sizeof(SDL_Rect) * pl_btn_count);
+
+    VALIDATE(fields.tip_rects != nullptr, null_str);
+    memset(fields.tip_rects, 0, sizeof(SDL_Rect) * days);
+
+    cv::Mat result;
+    // ===== 1. Prepare data =====
+    const int TOTAL_COLUMNS = days;
+    VALIDATE((int)fields.bar_4labels.size() == days, null_str);
+    char buf[32];
+
+    const int cairo_font_size = 16;
+
+    int stride = cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, width);
+    std::vector<unsigned char> buffer(height * stride);
+    
+    // ===== 2. Create a Cairo surface and context =====
+    cairo_surface_t* surface = cairo_image_surface_create_for_data(
+        buffer.data(),
+        CAIRO_FORMAT_ARGB32,
+        width,
+        height,
+        stride
+    );
+    
+    if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+        SDL_Log("Failed to create surface");
+        return result;
+    }
+    
+    cairo_t* cr = cairo_create(surface);
+    
+    // ===== 3. Set canvas parameters =====
+    cairo_text_extents_t extents;
+    cairo_set_font_size(cr, cairo_font_size);
+    cairo_text_extents(cr, "55.5", &extents);
+    // int chart_margin_left = 80;
+    // int chart_margin_left = margin.x + extents.width + Y_axis_label_chart_gap;
+    int chart_margin_left = margin.x + fields.Y_axis_label_width + fields.Y_axis_label_chart_gap;
+    // int chart_margin_right = 80;
+    int chart_margin_right = chart_margin_left;
+    int chart_margin_top = margin.y + fields.title_height + fields.legend_height;
+    int chart_margin_bottom = fields.day_labels_height + margin.y;
+    // int chart_margin_bottom = 60;
+    
+    int chart_width = width - chart_margin_left - chart_margin_right;
+    int chart_height = height - chart_margin_top - chart_margin_bottom;
+
+    // ===== 4. Set white background =====
+    draw_canvas(cr, width, height, radius, SDL_DColor{1.0, 1.0, 1.0, 1.0}, NULL, !to_image, !to_image, !to_image, !to_image);
+    
+    // ===== 5. Draw grid and axes =====
+    cairo_set_source_rgb(cr, 0.8, 0.8, 0.8);
+    cairo_set_line_width(cr, 0.5);
+    
+    // Find the maximum max_duration of all data for normalization
+    double max_sc_duration = 0;
+    for (int i = 0; i < TOTAL_COLUMNS; i++) {
+        // max_sc_duration = SDL_max(max_sc_duration, fields.sit_durations[i] / 60.0);
+        max_sc_duration = SDL_max(max_sc_duration, fields.session_durations[i]);
+
+        // Ensure the main session duration is displayed as long as possible.
+        int coach_duration = fields.session_durations[i] * 3 / 2;
+        if (fields.coach_durations[i] < coach_duration) {
+            coach_duration = fields.coach_durations[i];
+        }
+        max_sc_duration = SDL_max(max_sc_duration, coach_duration);
+    }
+    // max_sit_duration = posix_align_ceil2((int)max_sit_duration + 9, 10);
+
+    double max_type_improper_duration = 0;
+    for (int i = 0; i < TOTAL_COLUMNS; i++) {
+        // both type_improper_duration and improper_alert use same y-axis range.
+        max_type_improper_duration = SDL_max(max_type_improper_duration, fields.daily_sessions[i]);
+    }
+
+    const SDL_DColor& session_duration_color = fields.legend_session_duration.cairo_color;
+    const SDL_DColor& coach_duration_color = fields.legend_coach_duration.cairo_color;
+    const SDL_DColor& daily_session_color = fields.legend_daily_session.cairo_color;
+    const SDL_DColor& share_alert_color = fields.legend_share_alert.cairo_color;
+
+    // Draw horizontal grid lines
+    const double min_sc_duration = 0;
+    const double min_type_improper_duration = 0;
+    int grid_lines = 6;
+    for (int i = 0; i <= grid_lines; i++) {
+        double y = chart_margin_top + (chart_height * i) / grid_lines;
+        cairo_move_to(cr, chart_margin_left, y);
+        cairo_line_to(cr, width - chart_margin_right, y);
+        cairo_stroke(cr);
+
+        // Add Y-axis labels
+        double sit_value = max_sc_duration - (max_sc_duration - min_sc_duration) * i / grid_lines;
+        std::stringstream ss;
+        
+        ss.str("");
+        // ss << std::fixed << std::setprecision(1) << sit_value;
+        ss << utils::format_elapse_hm_or_ms(sit_value, false, utils::timesep_unit);
+
+        // left. labels are right-align.
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_font_size(cr, cairo_font_size);
+        cairo_text_extents(cr, ss.str().c_str(), &extents);
+        cairo_move_to(cr, chart_margin_left - fields.Y_axis_label_chart_gap - extents.width / 2, y + 5); // y - 5
+        cairo_show_text(cr, ss.str().c_str());
+
+        // right. labels are left-align.
+        double type_improper_value = max_type_improper_duration - (max_type_improper_duration - min_type_improper_duration) * i / grid_lines;
+        ss.str("");
+        ss << std::fixed << std::setprecision(1) << type_improper_value;
+        // ss << (int)type_improper_value;
+        // cairo_set_source_rgb(cr, 250.0 / 255, 198.0 / 255, 52.0 / 255);
+        cairo_set_source_rgb(cr, daily_session_color.r, daily_session_color.g, daily_session_color.b);
+        cairo_move_to(cr, chart_margin_left + chart_width + 5, y + 5);
+        // cairo_move_to(cr, chart_margin_left + chart_width + Y_axis_label_chart_gap, y + 5);
+        cairo_show_text(cr, ss.str().c_str());
+
+        cairo_set_source_rgb(cr, 0.8, 0.8, 0.8);  // Restore grid color
+    }
+    
+    // Draw vertical grid lines
+    double column_width = (double)chart_width / TOTAL_COLUMNS;
+    double gap = column_width * 0.2;
+    double bar_width = column_width - gap;
+    // double bar_width_by_2 = bar_width / 2;
+    double bar_width_by_3 = bar_width / 3;
+
+    int tip_rect_count = 0;
+    SDL_Point tip_points[6];
+    int tip_point_count;
+
+    SDL_Rect* tip_rect = nullptr;
+    for (int i = 0; i < TOTAL_COLUMNS; i++) {
+        // double x = chart_margin_left + i * column_width + gap / 2;
+        double x = chart_margin_left + i * column_width + gap / 2 + bar_width_by_3 / 2;
+
+        double current_y = height - chart_margin_bottom;  // Stack from the bottom
+        // workout duration
+        double segment_height = normalize2(fields.session_durations[i], max_sc_duration, chart_height);
+        double y = current_y - segment_height;
+        draw_rounded_rectangle2(&session_duration_color, nullptr, float_nposm, cr, x, y, bar_width_by_3, segment_height, 
+                0, true, true, false, false);
+        tsdl_field* field = &fields.bar_4labels[i].session;
+        field->offset.x = x + bar_width_by_3 / 2 - field->name_text_size.x / 2;
+        // field->offset.x -= SDL_min(gap / 2, 15);
+        field->offset.y = y - field->name_text_size.y;
+
+        tip_point_count = 0;
+        fill_tip_points(x, y, bar_width_by_3, segment_height, tip_point_count, tip_points);
+/*
+        SDL_Rect& tip_rect = fields.tip_rects[tip_rect_count ++];
+        double bonus_w_by_2 = 0;
+        if (bar_width_by_2 < 16 * gui2::twidget::hdpi_scale) {
+            bonus_w_by_2 = bar_width / 6;
+        }
+
+        tip_rect = SDL_Rect{round_double(x - bonus_w_by_2), (int)y, 
+            round_double(bar_width_by_2 + bonus_w_by_2 * 2), (int)segment_height};
+*/
+
+        x += bar_width_by_3;
+
+        // coach duration
+        segment_height = normalize2(fields.coach_durations[i], max_sc_duration, chart_height);
+        if (segment_height > chart_height) {
+            // At this point, the time scale uses a 1.5 * maximum main-session duration. 
+            segment_height = chart_height;
+        }
+        y = current_y - segment_height;
+        draw_rounded_rectangle2(&coach_duration_color, nullptr, float_nposm, cr, x, y, bar_width_by_3, segment_height, 
+                0, true, true, false, false);
+        field = &fields.bar_4labels[i].coach;
+        field->offset.x = x + bar_width_by_3 / 2 - field->name_text_size.x / 2;
+        // field->offset.x += SDL_min(gap / 2, 15);
+        field->offset.y = y - field->name_text_size.y;
+
+        fill_tip_points(x, y, bar_width_by_3, segment_height, tip_point_count, tip_points);
+        // x += bar_width_by_3;
+
+        tip_rect = &fields.tip_rects[tip_rect_count ++];
+        SDL_EnclosePoints(tip_points, tip_point_count, nullptr, tip_rect);
+    }
+    VALIDATE(tip_rect_count == TOTAL_COLUMNS, null_str);
+    
+    // ===== 6. Draw axes (bold black) =====
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    cairo_set_line_width(cr, 2.0);
+ /*   
+    // y-axis
+    cairo_move_to(cr, chart_margin_left, chart_margin_top);
+    cairo_line_to(cr, chart_margin_left, height - chart_margin_bottom);
+    cairo_stroke(cr);
+*/    
+    // x-axis
+    cairo_move_to(cr, chart_margin_left, height - chart_margin_bottom);
+    cairo_line_to(cr, width - chart_margin_right, height - chart_margin_bottom);
+    cairo_stroke(cr);
+    
+    // ===== 7. Calculate point coordinates =====
+    std::vector<SDL_DPoint> points(TOTAL_COLUMNS);
+    double x_step = (double)chart_width / (TOTAL_COLUMNS - 1);
+    
+    tsdl_field* sdl_field = nullptr;
+    for (int alert_at = 0; alert_at < 2; alert_at ++) {
+        if (!fields.is_sharing && alert_at > 0) {
+            break;
+        }
+        const int* alerts = alert_at == 0? fields.daily_sessions: fields.share_alerts;
+        const SDL_DColor& alert_color = alert_at == 0? daily_session_color: share_alert_color;
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            double x = chart_margin_left + i * column_width + column_width / 2;
+            double y = height - chart_margin_bottom - normalize(alerts[i], 
+                min_type_improper_duration, max_type_improper_duration, chart_height);
+            points[i] = {x, y};
+        }
+    
+        // ===== 8. Draw polyline =====
+        // SDL_Log("{dbg-days}8. Draw polyline");
+        double line_width = 2.5;
+        if (fields.is_sharing) {
+            line_width = alert_at == 0? 3.0: 1.0;
+        }
+        draw_smooth_curve_optimized(cr, alert_color, line_width, points);
+    
+        // ===== 9. Draw data point markers =====
+        // SDL_Log("{dbg-days}9. Draw data point markers");
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            double x = points[i].x;
+            double y = points[i].y;
+        
+            double point_radius = 5;
+
+            // Draw white filled circles
+            cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+            cairo_arc(cr, x, y, point_radius, 0, 2 * M_PI);
+            cairo_fill(cr);
+        
+            // Draw blue border
+            cairo_set_source_rgb(cr, alert_color.r, alert_color.g, alert_color.b);
+            cairo_set_line_width(cr, 2.0);
+            cairo_arc(cr, x, y, point_radius, 0, 2 * M_PI);
+            cairo_stroke(cr);
+
+            // Add value labels above the points
+            sdl_field = alert_at == 0? &fields.bar_4labels[i].daily_session: &fields.bar_4labels[i].share_alert;
+            sdl_field->offset.x = x - sdl_field->name_text_size.x / 2;
+            sdl_field->offset.y = y - sdl_field->name_text_size.y;
+        }
+    }
+    
+    // ===== 10. Add X-axis labels =====
+    // SDL_Log("{dbg-days}10. Add X-axis labels");
+    bool use_sdl_labels = true;
+    if (use_sdl_labels) {
+        double y = height - chart_margin_bottom;
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            tsdl_field* field = &fields.bar_4labels[i].day;
+            double x = chart_margin_left + i * column_width + column_width / 2;
+            field->offset = SDL_Point{(int)x, (int)y};
+        }
+
+    } else {
+        VALIDATE(false, null_str);
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_font_size(cr, cairo_font_size);
+
+        std::vector<std::string> time_labels;
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            // Generate labels
+            SDL_snprintf(buf, sizeof(buf), "%02i:00", i);
+            time_labels.push_back(buf);
+        }
+
+        cairo_text_extents(cr, time_labels[TOTAL_COLUMNS / 2].c_str(), &extents);
+        bool use_rotate = column_width < extents.width + 15;
+        // SDL_Log("{dbg}column_width: %.5f, extents.width: %.5f", column_width, extents.width);
+
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            double x = chart_margin_left + i * column_width + column_width / 2;
+        
+            if (!use_rotate) {
+                // Get text dimensions for centering
+                cairo_text_extents(cr, time_labels[i].c_str(), &extents);
+                // Center the text at (0,0)
+                cairo_move_to(cr, x - extents.width/2, height - chart_margin_bottom + 12 + extents.height/2);
+
+                // cairo_move_to(cr, 0, 0);
+
+                cairo_show_text(cr, time_labels[i].c_str());
+
+            } else {
+                cairo_save(cr);
+                cairo_translate(cr, x, height - chart_margin_bottom + 15);
+                cairo_rotate(cr, -M_PI / 4);
+
+                // Get text dimensions for centering
+                cairo_text_extents(cr, time_labels[i].c_str(), &extents);
+                // Center the text at (0,0)
+                cairo_move_to(cr, -extents.width/2, extents.height/2);
+
+                // cairo_move_to(cr, 0, 0);
+
+                cairo_show_text(cr, time_labels[i].c_str());
+                cairo_restore(cr);
+            }
+        }
+    }
+    
+    // ===== 11. Add title and axis labels =====
+    // SDL_Log("{dbg-days}11. Add title and axis labels");
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    
+    // Main title
+    fields.title.offset = SDL_Point{margin.x, margin.y};
+
+    // Today
+    sdl_field = &fields.this_days;
+    int today_gap_x = get_today_gap_x();
+    SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
+    today_rect.x = width - margin.x - today_rect.w;
+    draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
+        today_rect.w, today_rect.h, radius);
+    sdl_field->offset = SDL_Point{today_rect.x + today_gap_x, 
+        margin.y + (fields.title.name_text_size.y - sdl_field->name_text_size.y) / 2};
+    
+    sdl_field = &fields.chart_remark;
+    if (!sdl_field->name.empty()) {
+        sdl_field->offset = SDL_Point{margin.x, height - margin.y - sdl_field->name_text_size.y};
+    }
+
+    // X-axis title
+/*
+    cairo_set_font_size(cr, 14);
+    cairo_move_to(cr, width/2 - 30, height - 10);
+    cairo_show_text(cr, "Data Points");
+*/   
+    // Y-axis title (rotated)
+/*
+    cairo_save(cr);
+    cairo_translate(cr, 20, height/2);
+    cairo_rotate(cr, -M_PI/2);
+    cairo_set_font_size(cr, 14);
+    cairo_move_to(cr, 0, 0);
+    cairo_show_text(cr, "Values");
+    cairo_restore(cr);
+*/    
+    // ===== 12. Add legend =====
+    // SDL_Log("{dbg-days}12. Add legend");
+    int legend_icon_text_gap_x = 3;
+    SDL_Point legend_2legend_gap{15, fields.legend_2legend_gap_y};
+    SDL_Point legend_size{30, posix_align_ceil2(fields.legend_daily_session.name_text_size.y - 4, 2)};
+
+    // The legend is split into two lines, both left-aligned. 
+    // The first line contains three fixed items, and the second line contains various reasons for improper posture.
+    int fixed_legends[10] = {fields.fid_legend_session_duration, fields.fid_legend_coach_duration,
+        fields.fid_legend_daily_session};
+    int fixed_legend_count = 3;
+    if (fields.is_sharing) {
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_share_alert;
+    }
+    int best_fixed_legends_width = 0;
+    int max_1th_line_height = 0;
+    for (int at = 0; at < fixed_legend_count; at ++) {
+        int fid = fixed_legends[at];
+        sdl_field = fields.arrays[fid];
+        // SDL_Log("{dbg-days}12.2, [%i/%i], fid: %i, sdl_field: %p", at, fixed_legend_count, fid, sdl_field);
+        VALIDATE(sdl_field != nullptr, null_str);
+
+        if (at != 0) {
+            best_fixed_legends_width += legend_2legend_gap.x;
+        }
+        best_fixed_legends_width += legend_size.x + legend_icon_text_gap_x + sdl_field->name_text_size.x;
+        max_1th_line_height = SDL_max(max_1th_line_height, sdl_field->name_text_size.y);
+    }
+
+    const int legend_x = (width - best_fixed_legends_width) / 2;
+    const int legend_y = margin.y + fields.title_height;
+
+    int tmp_legend_x = legend_x;
+    int tmp_legend_y = legend_y;
+    for (int at = 0; at < fixed_legend_count; at ++) {
+        int fid = fixed_legends[at];
+        sdl_field = fields.arrays[fid];
+        VALIDATE(sdl_field != nullptr, null_str);
+
+        int x = tmp_legend_x;
+        int y = tmp_legend_y;
+        if (fid != fields.fid_legend_daily_session) {
+            draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, x, 
+                y + (sdl_field->name_text_size.y - legend_size.y) / 2, legend_size.x, legend_size.y, 4);
+        } else {
+            int mid_offset = fields.legend_daily_session.name_text_size.y / 2;
+            // Draw legend line
+            cairo_set_source_rgb(cr, daily_session_color.r, daily_session_color.g, daily_session_color.b);
+            cairo_set_line_width(cr, 2.5);
+            cairo_move_to(cr, x, y + mid_offset);
+            cairo_line_to(cr, x + legend_size.x, y + mid_offset);
+            cairo_stroke(cr);
+    
+            // Draw legend point
+            cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+            cairo_arc(cr, x + legend_size.x / 2, y + mid_offset, 5, 0, 2 * M_PI);
+            cairo_fill(cr);
+            // cairo_fill_preserve(cr);
+    
+            cairo_set_source_rgb(cr, daily_session_color.r, daily_session_color.g, daily_session_color.b);
             cairo_arc(cr, x + legend_size.x / 2, y + mid_offset, 5, 0, 2 * M_PI);
             cairo_stroke(cr);
         }
@@ -4571,7 +5109,7 @@ cv::Mat draw_days_course_summary_mat(bool to_image, int width, int height, doubl
 
     // Today
     sdl_field = &fields.this_days;
-    int today_gap_x = 24;
+    int today_gap_x = get_today_gap_x();
     SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
     today_rect.x = width - margin.x - today_rect.w;
     draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
@@ -5075,6 +5613,785 @@ cv::Mat draw_multcol_mat(double radius, const SDL_DColor& fill_color, const SDL_
     
     cairo_destroy(cr);
     cairo_surface_destroy(surface);
+    return result;
+}
+
+twkocoach_fields::twkocoach_fields(const pb2::twkocoach& wkocoach, const SDL_Range& range_ms)
+	: wkocoach(wkocoach)
+	, Y_axis_label_width(33)
+	, Y_axis_label_chart_gap(20)
+	, user_u_b_gap_y(2 * gui2::twidget::hdpi_scale)
+	, legend_2legend_gap_y(5)
+	, y_axis_title_gap_y(Y_AXIS_TITLE_GAP_Y)
+	, unsatisfied_msg_to_chart_remark_gap_y(5)
+	, share(bool_set_none)
+	, range_ms(range_ms)
+	, draw_start_btn(false)
+	, draw_copy_to_plans_btn(false)
+	, cols(nullptr)
+	, col_count(0)
+	, has_seg(false)
+	, has_rep(false)
+	, has_pose_state(false)
+	, flow_ex_count(0)
+	, pl_btn_rects(nullptr)
+	, tip_rects(nullptr)
+{
+	memset(arrays, 0, sizeof(arrays));
+
+	arrays[fid_title] = &title;
+	arrays[fid_this_days] = &this_days;
+	arrays[fid_status] = &status;
+	arrays[fid_left_y_axis] = &left_y_axis;
+	arrays[fid_right_y_axis] = &right_y_axis;
+	arrays[fid_user] = &user;
+	arrays[fid_course] = &course;
+	arrays[fid_last_modified] = &last_modified;
+	arrays[fid_legend_prep_phase] = &legend_prep_phase;
+	arrays[fid_legend_workout_phase] = &legend_workout_phase;
+	arrays[fid_legend_summary_phase] = &legend_summary_phase;
+	arrays[fid_legend_improper_alert] = &legend_improper_alert;
+	arrays[fid_legend_workout_ex_set] = &legend_workout_ex_set;
+	arrays[fid_legend_cooldown_period] = &legend_cooldown_period;
+	arrays[fid_unsatisfied_msg] = &unsatisfied_msg;
+	arrays[fid_chart_remark] = &chart_remark;
+	arrays[fid_summary_note] = &summary_note;
+	arrays[fid_copy_to_plans] = &copy_to_plans;
+
+	for (int at = 0; at < fid_count; at ++) {
+		VALIDATE(arrays[at] != nullptr, null_str);
+	}
+}
+
+cv::Mat draw_wkocoach_mat(int mat_type, int width, int height, double radius, const SDL_Point& margin,
+    twkocoach_fields& fields)
+{
+    VALIDATE(mat_type >= 0 && mat_type < wkomattype_count, null_str);
+    VALIDATE(fields.pl_btn_rects != nullptr, null_str);
+    memset(fields.pl_btn_rects, 0, sizeof(SDL_Rect) * pl_btn_count);
+
+    VALIDATE(fields.tip_rects != nullptr, null_str);
+    memset(fields.tip_rects, 0, sizeof(SDL_Rect) * fields.col_count);
+
+    cv::Mat result;
+    // ===== 1. Prepare data =====
+    const int TOTAL_COLUMNS = fields.col_count;
+    bool has_seg = false;
+    bool has_rep = false;
+    int col_at = 0;
+    for (int at = 0; at < fields.flow_ex_count; at ++) {
+        const tflow_ex_C& ex = fields.flow_exs[at];
+        col_at ++;
+/*
+        if (ex.seg_count != 0) {
+            has_seg = true;
+            col_at += ex.seg_count;
+        }
+*/
+        if (ex.rep_count != 0) {
+            has_rep = true;
+            col_at += calc_flow_ex_rep_cols(ex);
+        }
+    }
+    VALIDATE(fields.col_count == col_at, null_str);
+
+    VALIDATE((int)fields.bar_4labels.size() == fields.col_count, null_str);
+    VALIDATE(has_seg == fields.has_seg, null_str);
+    VALIDATE(has_rep == fields.has_rep, null_str);
+    if (has_seg || has_rep) {
+        VALIDATE(fields.has_pose_state, null_str);
+    }
+    bool is_3duration_exceeds_max_height = fields.has_seg || fields.has_rep;
+    {
+        is_3duration_exceeds_max_height = false;
+    }
+
+    char buf[32];
+
+    const int cairo_font_size = 16;
+
+    int stride = cairo_format_stride_for_width(CAIRO_FORMAT_ARGB32, width);
+    std::vector<unsigned char> buffer(height * stride);
+    
+    // ===== 2. Create a Cairo surface and context =====
+    cairo_surface_t* surface = cairo_image_surface_create_for_data(
+        buffer.data(),
+        CAIRO_FORMAT_ARGB32,
+        width,
+        height,
+        stride
+    );
+    
+    if (cairo_surface_status(surface) != CAIRO_STATUS_SUCCESS) {
+        SDL_Log("Failed to create surface");
+        return result;
+    }
+    
+    cairo_t* cr = cairo_create(surface);
+    
+    // ===== 3. Set canvas parameters =====
+    cairo_text_extents_t extents;
+    cairo_set_font_size(cr, cairo_font_size);
+    cairo_text_extents(cr, "55.5", &extents);
+    // int chart_margin_left = 80;
+    // int chart_margin_left = margin.x + extents.width + Y_axis_label_chart_gap;
+    int chart_margin_left = margin.x + fields.Y_axis_label_width + fields.Y_axis_label_chart_gap;
+    // int chart_margin_right = 80;
+    int chart_margin_right = chart_margin_left;
+    int chart_margin_top = margin.y + fields.title_height + fields.legend_height;
+    int chart_margin_bottom = fields.day_labels_height + margin.y;
+    // int chart_margin_bottom = 60;
+    
+    int chart_width = width - chart_margin_left - chart_margin_right;
+    int chart_height = height - chart_margin_top - chart_margin_bottom;
+
+    // ===== 4. Set white background =====
+    bool round_corner = mat_type == wkomattype_health || mat_type == wkomattype_vlog;
+    draw_canvas(cr, width, height, radius, SDL_DColor{1.0, 1.0, 1.0, 1.0}, NULL, 
+        round_corner, round_corner, round_corner, round_corner);
+    
+    // ===== 5. Draw grid and axes =====
+    cairo_set_source_rgb(cr, 0.8, 0.8, 0.8);
+    cairo_set_line_width(cr, 0.5);
+    
+    // Find the maximum max_duration of all data for normalization
+    double max_sit_duration = 0;
+    double max_type_improper_duration = 0;
+    col_at = 0;
+    for (int at = 0; at < fields.flow_ex_count; at ++) {
+        const tflow_ex_C& ex = fields.flow_exs[at];
+
+        const twkocoach_fields::tcol2_C& col2 = fields.cols[col_at];
+        if (!is_3duration_exceeds_max_height) {
+            max_sit_duration = SDL_max(max_sit_duration, fields.calc_total_set_duration_s(fields.cols[col_at]));
+        }
+        int alerts = fields.cols[col_at].improper_alert.x;
+        if (fields.cols[col_at].improper_alert.y != nposm) {
+            alerts += fields.cols[col_at].improper_alert.y;
+        }
+        max_type_improper_duration = SDL_max(max_type_improper_duration, alerts);
+        col_at ++;
+
+        if (ex.rep_count != 0) {
+            for (int rep_at = 0; rep_at < ex.rep_count; rep_at += ex.rep_step) {
+                max_sit_duration = SDL_max(max_sit_duration, fields.calc_total_set_duration_s(fields.cols[col_at]));
+
+                int alerts = fields.cols[col_at].improper_alert.x;
+                if (fields.cols[col_at].improper_alert.y != nposm) {
+                    alerts += fields.cols[col_at].improper_alert.y;
+                }
+                max_type_improper_duration = SDL_max(max_type_improper_duration, alerts);
+
+                col_at ++;
+            }
+        } // end if (state.rep_count != 0)
+/*
+        if (state.seg_count != 0) {
+            for (int seg_at = 0; seg_at < state.seg_count; seg_at ++) {
+                const aplt::tsegment_C& seg = state.segs[seg_at];
+                if (seg.start_ms >= fields.range_ms.min) {
+                    max_sit_duration = SDL_max(max_sit_duration, fields.cols[col_at].state_duration_ms / 1000.0);
+                }
+                max_sit_duration = SDL_max(max_sit_duration, fields.cols[col_at].satisfied_duration_ms / 1000.0);
+                max_sit_duration = SDL_max(max_sit_duration, fields.cols[col_at].unsatisfied_duration_ms / 1000.0);
+
+                int alerts = fields.cols[col_at].improper_alert.x;
+                if (fields.cols[col_at].improper_alert.y != nposm) {
+                    alerts += fields.cols[col_at].improper_alert.y;
+                }
+                max_type_improper_duration = SDL_max(max_type_improper_duration, alerts);
+
+                col_at ++;
+            }
+        } // end if (state.rep_count != 0)
+*/
+    }
+    VALIDATE(col_at == TOTAL_COLUMNS, null_str);
+    if (max_type_improper_duration == 0) {
+        max_type_improper_duration = 1;
+    }
+
+    const SDL_DColor& prep_phase_color = fields.legend_prep_phase.cairo_color;
+    const SDL_DColor& workout_phase_color = fields.legend_workout_phase.cairo_color;
+    const SDL_DColor& summary_phase_color = fields.legend_summary_phase.cairo_color;
+    const SDL_DColor& workout_ex_set_color = fields.legend_workout_ex_set.cairo_color;
+    const SDL_DColor& improper_alert_color = fields.legend_improper_alert.cairo_color;
+    const SDL_DColor& cooldown_period_color = fields.legend_cooldown_period.cairo_color;
+    const SDL_DColor estimated_line_color = fields.legend_workout_phase.cairo_color;
+
+    const double estimated_line_width = 1.5;
+
+
+    // Draw horizontal grid lines
+    const double min_sit_duration = 0;
+    const double min_type_improper_duration = 0;
+    int grid_lines = 6;
+    for (int i = 0; i <= grid_lines; i++) {
+        double y = chart_margin_top + (chart_height * i) / grid_lines;
+        cairo_move_to(cr, chart_margin_left, y);
+        cairo_line_to(cr, width - chart_margin_right, y);
+        cairo_stroke(cr);
+
+        // Add Y-axis labels
+        double sit_value = max_sit_duration - (max_sit_duration - min_sit_duration) * i / grid_lines;
+        std::stringstream ss;
+        
+        ss.str("");
+        ss << utils::format_mselapse_hm_or_ms_or_dotms(sit_value * 1000, true, utils::timesep_unit, false);
+
+        // left. labels are right-align.
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_font_size(cr, cairo_font_size);
+        cairo_text_extents(cr, ss.str().c_str(), &extents);
+        cairo_move_to(cr, chart_margin_left - fields.Y_axis_label_chart_gap - extents.width / 2, y + 5); // y - 5
+        cairo_show_text(cr, ss.str().c_str());
+
+        // right. labels are left-align.
+        double type_improper_value = max_type_improper_duration - (max_type_improper_duration - min_type_improper_duration) * i / grid_lines;
+        ss.str("");
+        ss << std::fixed << std::setprecision(1) << type_improper_value;
+        // ss << (int)type_improper_value;
+        // cairo_set_source_rgb(cr, 250.0 / 255, 198.0 / 255, 52.0 / 255);
+        cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+        cairo_move_to(cr, chart_margin_left + chart_width + 5, y + 5);
+        // cairo_move_to(cr, chart_margin_left + chart_width + Y_axis_label_chart_gap, y + 5);
+        cairo_show_text(cr, ss.str().c_str());
+
+        cairo_set_source_rgb(cr, 0.8, 0.8, 0.8);  // Restore grid color
+    }   
+
+    // Draw vertical grid lines
+    double column_width = (double)chart_width / TOTAL_COLUMNS;
+    double gap = column_width * 0.2;
+    double bar_width = column_width - gap;
+    // double bar_width_by_3 = bar_width / 3;
+    double bar_width_by_2 = bar_width / 2;
+
+    int tip_rect_count = 0;
+    SDL_Point tip_points[6];
+    int tip_point_count;
+
+    col_at = 0;
+    for (int at = 0; at < fields.flow_ex_count; at ++) {
+        const tflow_ex_C& ex = fields.flow_exs[at];
+
+        tsdl_field* field = nullptr;
+        SDL_Rect* tip_rect = nullptr;
+        {
+            const bool is_workout_ex = fields.cols[col_at].type == wkocoach_coltype_workout_ex;
+
+            double x = chart_margin_left + col_at * column_width + gap / 2;
+            const double current_y = height - chart_margin_bottom;  // Stack from the bottom
+            // state duration
+            double segment_height = 0;
+            double y = current_y - segment_height;
+            // if (!is_pose_state || state.seg_count > 0 || state.rep_count > 0) {
+                // x += bar_width_by_3;
+                x += bar_width_by_2 / 2;
+            // }
+
+            tip_point_count = 0;
+            const twkocoach_fields::tcol2_C& col2 = fields.cols[col_at];
+            if (col2.type == wkocoach_coltype_prep_ex || col2.type == wkocoach_coltype_summary_ex) {
+                const SDL_DColor& fill_color = col2.type == wkocoach_coltype_prep_ex? prep_phase_color: summary_phase_color;
+                double current_y2 = current_y;
+                for (int set_at = 0; set_at < col2.set_duration_count; set_at ++) {
+                    segment_height = normalize2(col2.set_duration_s[set_at].val, max_sit_duration, chart_height);
+                    y = current_y2 - segment_height;
+
+                    const SDL_DColor* line_color = nullptr;
+                    double line_width = float_nposm;
+                    if (col2.set_duration_s[set_at].estimated) {
+                        line_color = &estimated_line_color;
+                        line_width = estimated_line_width;
+                    }
+
+                    draw_rounded_rectangle2(&fill_color, line_color, line_width, cr, x, y, bar_width_by_2, segment_height, 
+                        5, true, true, false, false);
+
+                    current_y2 = y;
+                }
+
+                y = current_y2;
+                segment_height = current_y - current_y2;
+
+            } else {
+                VALIDATE(col2.type == wkocoach_coltype_workout_ex, null_str);
+                const SDL_DColor& fill_color = workout_phase_color;
+                segment_height = normalize2(fields.calc_total_set_duration_s(col2), max_sit_duration, chart_height);
+                y = current_y - segment_height;
+
+                draw_rounded_rectangle2(&fill_color, nullptr, float_nposm, cr, x, y, bar_width_by_2, segment_height, 
+                    5, true, true, false, false);
+            }
+            fill_tip_points(x, y, bar_width_by_2, segment_height, tip_point_count, tip_points);
+
+            if (is_workout_ex) {
+                field = &fields.bar_4labels[col_at].ex_note;
+
+                field->offset.x = x + bar_width_by_2 / 2 - field->name_text_size.x / 2;
+                field->offset.y = y - field->name_text_size.y;
+
+            } else {
+                field = &fields.bar_4labels[col_at].metrics;
+
+                field->offset.x = x + bar_width_by_2 / 2 - field->name_text_size.x / 2;
+                field->offset.y = y - field->name_text_size.y;
+            }
+
+            col_at ++;
+
+            tip_rect = &fields.tip_rects[tip_rect_count ++];
+            SDL_EnclosePoints(tip_points, tip_point_count, nullptr, tip_rect);
+        }
+
+        if (ex.rep_count != 0) {
+            for (int rep_at = 0; rep_at < ex.rep_count; ) {
+                double x = chart_margin_left + col_at * column_width + gap / 2;
+                const double current_y = height - chart_margin_bottom;  // Stack from the bottom
+
+                // x += bar_width_by_3;
+                x += bar_width_by_2 / 2;
+
+                // double segment_height = normalize2(fields.cols[col_at].rep_duration_ms / 1000.0, max_sit_duration, chart_height);
+                double segment_height = 0;
+                double y = current_y - segment_height;
+/*
+                draw_rounded_rectangle2(&rep_duration_color, nullptr, float_nposm, cr, x, y, bar_width_by_3, segment_height, 
+                    0, true, true, false, false);
+
+                tip_point_count = 0;
+                fill_tip_points(x, y, bar_width_by_3, segment_height, tip_point_count, tip_points);
+
+                field = &fields.bar_4labels[col_at].rep_duration;
+                field->offset.x = x + bar_width_by_3 / 2 - field->name_text_size.x / 2;
+                field->offset.x -= SDL_min(gap / 2, 15);
+                field->offset.y = y - field->name_text_size.y;
+*/
+                // x += bar_width_by_3;
+
+                const twkocoach_fields::tcol2_C& col2 = fields.cols[col_at];
+                tip_point_count = 0;
+
+                double current_y2 = current_y;
+                for (int set_at = 0; set_at < col2.set_duration_count; set_at ++, rep_at ++) {
+                    segment_height = normalize2(col2.set_duration_s[set_at].val, max_sit_duration, chart_height);
+                    y = current_y2 - segment_height;
+
+                    const SDL_DColor* line_color = nullptr;
+                    double line_width = float_nposm;
+                    if (col2.set_duration_s[set_at].estimated) {
+                        line_color = &estimated_line_color;
+                        line_width = estimated_line_width;
+                    }
+
+                    draw_rounded_rectangle2(&workout_ex_set_color, line_color, line_width, cr, x, y, bar_width_by_2, segment_height, 
+                        5, true, true, false, false);
+
+                    field = &fields.bar_4labels[col_at].metrics;
+                    field->offset.x = x + bar_width_by_2 / 2 - field->name_text_size.x / 2;
+                    field->offset.y = y - field->name_text_size.y;
+
+                    current_y2 = y;
+                }
+                fill_tip_points(x, current_y2, bar_width_by_2, current_y - current_y2, tip_point_count, tip_points);
+					
+                col_at ++;
+
+                // fill_tip_points(x, y, bar_width_by_3, current_y - y, tip_point_count, tip_points);
+
+                tip_rect = &fields.tip_rects[tip_rect_count ++];
+                SDL_EnclosePoints(tip_points, tip_point_count, nullptr, tip_rect);
+
+            } // for (..., rep_at < state.rep_count, ...)
+
+        }
+    }
+    VALIDATE(col_at == TOTAL_COLUMNS, null_str);
+    VALIDATE(tip_rect_count == TOTAL_COLUMNS, null_str);
+
+    // ===== 6. Draw axes (bold black) =====
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    cairo_set_line_width(cr, 2.0);
+ /*   
+    // y-axis
+    cairo_move_to(cr, chart_margin_left, chart_margin_top);
+    cairo_line_to(cr, chart_margin_left, height - chart_margin_bottom);
+    cairo_stroke(cr);
+*/    
+    // x-axis
+    cairo_move_to(cr, chart_margin_left, height - chart_margin_bottom);
+    cairo_line_to(cr, width - chart_margin_right, height - chart_margin_bottom);
+    cairo_stroke(cr);
+    
+    // ===== 7. Calculate point coordinates =====
+    const bool draw_alerts = false;
+    std::vector<SDL_DPoint> points(TOTAL_COLUMNS);
+    double x_step = (double)chart_width / (TOTAL_COLUMNS - 1);
+    
+    // col_at = 0;
+    for (int i = 0; i < TOTAL_COLUMNS && draw_alerts; i ++) {
+        double x = chart_margin_left + i * column_width + column_width / 2;
+        int alerts = fields.cols[i].improper_alert.x;
+        if (fields.cols[i].improper_alert.y != nposm) {
+            alerts += fields.cols[i].improper_alert.y;
+        }
+        double y = height - chart_margin_bottom - normalize(alerts, 
+            min_type_improper_duration, max_type_improper_duration, chart_height);
+        points[i] = {x, y};
+
+        col_at ++;
+    }
+    // VALIDATE(col_at == TOTAL_WKO_COLUMNS, null_str);
+    
+    // ===== 8. Draw polyline =====
+    // SDL_Log("{dbg-days}8. Draw polyline");
+    bool use_catmull_rom = true;
+    if (use_catmull_rom) {
+        if (draw_alerts) {
+            draw_smooth_curve_optimized(cr, improper_alert_color, 2.5, points);
+        }
+
+    } else {
+        cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);  // blue color
+        cairo_set_line_width(cr, 2.5);
+    
+        // Move to the first point
+        cairo_move_to(cr, points[0].x, points[0].y);
+    
+        // Connect to all subsequent points
+        for (int i = 1; i < TOTAL_COLUMNS; i++) {
+            const SDL_DPoint& from = points[i - 1];
+            const SDL_DPoint& to = points[i];
+            if (from.y == to.y) {
+                cairo_line_to(cr, to.x, to.y);
+            } else {
+                draw_curved_line(cr, from.x, from.y, to.x, to.y);
+            }
+        }
+    
+        // Stroke the polyline
+        cairo_stroke(cr);
+    }
+
+    // ===== 9. Draw data point markers =====
+    // SDL_Log("{dbg-days}9. Draw data point markers");
+    tsdl_field* sdl_field = nullptr;
+    for (int i = 0; i < TOTAL_COLUMNS && draw_alerts; i++) {
+        double x = points[i].x;
+        double y = points[i].y;
+        
+        double point_radius = 5;
+
+        // Draw white filled circles
+        cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+        cairo_arc(cr, x, y, point_radius, 0, 2 * M_PI);
+        cairo_fill(cr);
+        
+        // Draw blue border
+        cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+        cairo_set_line_width(cr, 2.0);
+        cairo_arc(cr, x, y, point_radius, 0, 2 * M_PI);
+        cairo_stroke(cr);
+
+        // Add value labels above the points
+        sdl_field = &fields.bar_4labels[i].improper_alert;
+        sdl_field->offset.x = x - sdl_field->name_text_size.x / 2;
+        sdl_field->offset.y = y - sdl_field->name_text_size.y;
+/*
+        if (fields.improper_alerts[i] != 0) {
+            const std::string label = str_cast(fields.improper_alerts[i]);
+        
+            cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+            cairo_set_font_size(cr, cairo_font_size);
+            cairo_move_to(cr, x - 15, y - 15);
+            cairo_show_text(cr, label.c_str());
+        }
+*/
+    }
+
+    // ===== 10. Add X-axis labels =====
+    // SDL_Log("{dbg-days}10. Add X-axis labels");
+    bool use_sdl_labels = true;
+    if (use_sdl_labels) {
+        double y = height - chart_margin_bottom;
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            tsdl_field* field = &fields.bar_4labels[i].day;
+            double x = chart_margin_left + i * column_width + column_width / 2;
+            field->offset = SDL_Point{(int)x, (int)y};
+        }
+
+    } else {
+        VALIDATE(false, null_str);
+        cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+        cairo_set_font_size(cr, cairo_font_size);
+
+        std::vector<std::string> time_labels;
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            // Generate labels
+            SDL_snprintf(buf, sizeof(buf), "%02i:00", i);
+            time_labels.push_back(buf);
+        }
+
+        cairo_text_extents(cr, time_labels[TOTAL_COLUMNS / 2].c_str(), &extents);
+        bool use_rotate = column_width < extents.width + 15;
+        // SDL_Log("{dbg}column_width: %.5f, extents.width: %.5f", column_width, extents.width);
+
+        for (int i = 0; i < TOTAL_COLUMNS; i++) {
+            double x = chart_margin_left + i * column_width + column_width / 2;
+        
+            if (!use_rotate) {
+                // Get text dimensions for centering
+                cairo_text_extents(cr, time_labels[i].c_str(), &extents);
+                // Center the text at (0,0)
+                cairo_move_to(cr, x - extents.width/2, height - chart_margin_bottom + 12 + extents.height/2);
+
+                // cairo_move_to(cr, 0, 0);
+
+                cairo_show_text(cr, time_labels[i].c_str());
+
+            } else {
+                cairo_save(cr);
+                cairo_translate(cr, x, height - chart_margin_bottom + 15);
+                cairo_rotate(cr, -M_PI / 4);
+
+                // Get text dimensions for centering
+                cairo_text_extents(cr, time_labels[i].c_str(), &extents);
+                // Center the text at (0,0)
+                cairo_move_to(cr, -extents.width/2, extents.height/2);
+
+                // cairo_move_to(cr, 0, 0);
+
+                cairo_show_text(cr, time_labels[i].c_str());
+                cairo_restore(cr);
+            }
+        }
+    }
+    
+    // ===== 11. Add title and axis labels =====
+    // SDL_Log("{dbg-days}11. Add title and axis labels");
+    cairo_set_source_rgb(cr, 0.0, 0.0, 0.0);
+    
+    // Main title
+    fields.title.offset = SDL_Point{margin.x, margin.y};
+
+    // Today
+    sdl_field = &fields.this_days;
+    int today_gap_x = get_today_gap_x();
+    SDL_Rect today_rect{0, margin.y, 2 * today_gap_x + sdl_field->name_text_size.x, fields.title.name_text_size.y};
+    today_rect.x = width - margin.x - today_rect.w;
+    draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, today_rect.x, today_rect.y,
+        today_rect.w, today_rect.h, radius);
+    sdl_field->offset = SDL_Point{today_rect.x + today_gap_x, 
+        margin.y + (fields.title.name_text_size.y - sdl_field->name_text_size.y) / 2};
+
+    // user
+    sdl_field = &fields.user;
+    sdl_field->offset = SDL_Point{margin.x, 
+        margin.y + fields.title.name_text_size.y + fields.user_u_b_gap_y};
+
+    // course
+    int course_gap_h = 24 + gui2::twidget::hdpi_scale;
+    sdl_field = &fields.course;
+    sdl_field->offset = SDL_Point{margin.x + fields.user.name_text_size.x + course_gap_h,
+        fields.user.offset.y};
+
+    // last_modified
+    sdl_field = &fields.last_modified;
+    SDL_Size last_modified_gap = {(int)(8 * gui2::twidget::hdpi_scale), (int)(0 * gui2::twidget::hdpi_scale)};
+    SDL_Rect last_modified_rect{0, fields.user.offset.y - last_modified_gap.h, 
+        2 * last_modified_gap.w + sdl_field->name_text_size.x, 
+        2 * last_modified_gap.h + sdl_field->name_text_size.y};
+    last_modified_rect.x = width - margin.x - last_modified_rect.w;
+    draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, last_modified_rect.x, last_modified_rect.y,
+        last_modified_rect.w, last_modified_rect.h, radius);
+    sdl_field->offset = SDL_Point{last_modified_rect.x + last_modified_gap.w, 
+        fields.user.offset.y};
+
+    // status
+    sdl_field = &fields.status;
+    sdl_field->offset = SDL_Point{margin.x, 
+        fields.user.offset.y + fields.user.name_text_size.y + fields.user_u_b_gap_y};
+    
+    // unsatisfied_msg
+    sdl_field = &fields.unsatisfied_msg;
+    sdl_field->offset = SDL_Point{margin.x,
+        height - margin.y - fields.summary_note.name_text_size.y - fields.chart_remark.name_text_size.y - fields.unsatisfied_msg_to_chart_remark_gap_y - sdl_field->name_text_size.y};
+
+    // chart_remark
+    sdl_field = &fields.chart_remark;
+    sdl_field->offset = SDL_Point{margin.x, 
+        height - margin.y - fields.summary_note.name_text_size.y - sdl_field->name_text_size.y};
+
+    // summary_note
+    sdl_field = &fields.summary_note;
+    sdl_field->offset = SDL_Point{margin.x, 
+        height - margin.y - sdl_field->name_text_size.y};
+
+    if (fields.draw_copy_to_plans_btn) {
+        // copy_to_plans
+        sdl_field = fields.arrays[fields.fid_copy_to_plans];
+        int y = height - margin.y - sdl_field->name_text_size.y;
+        int summary_note_icon_s = 16 * gui2::twidget::hdpi_scale;
+        if (margin.x * 2 + summary_note_icon_s + fields.summary_note.name_text_size.x + sdl_field->name_text_size.x > width) {
+            y -= fields.summary_note.name_text_size.y;
+        }
+
+        sdl_field->offset.x = width - margin.x - sdl_field->name_text_size.x;
+        sdl_field->offset.y = y;
+        fields.pl_btn_rects[misc_btn_copy_to_plans] = 
+            SDL_Rect{sdl_field->offset.x, sdl_field->offset.y, sdl_field->name_text_size.x, sdl_field->name_text_size.y};
+    }
+
+/*
+    cairo_set_font_size(cr, 14);
+    cairo_move_to(cr, width/2 - 30, height - 10);
+    cairo_show_text(cr, "Data Points");
+*/   
+    // Y-axis title (rotated)
+/*
+    cairo_save(cr);
+    cairo_translate(cr, 20, height/2);
+    cairo_rotate(cr, -M_PI/2);
+    cairo_set_font_size(cr, 14);
+    cairo_move_to(cr, 0, 0);
+    cairo_show_text(cr, "Values");
+    cairo_restore(cr);
+*/  
+
+    // ===== 12. Add legend =====
+    // SDL_Log("{dbg-days}12. Add legend");
+    int legend_icon_text_gap_x = 3;
+    SDL_Point legend_2legend_gap{15, fields.legend_2legend_gap_y};
+    SDL_Point legend_size{30, posix_align_ceil2(fields.legend_improper_alert.name_text_size.y - 4, 2)};
+
+    // The legend is split into two lines, both left-aligned. 
+    // The first line contains three fixed items, and the second line contains various reasons for improper posture.
+    int fixed_legends[10] = {fields.fid_legend_prep_phase, fields.fid_legend_workout_phase, fields.fid_legend_summary_phase,
+        fields.fid_legend_workout_ex_set};
+    int fixed_legend_count = 4;
+/*
+    if (fields.has_seg) {
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_seg_duration;
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_satisfied_duration;
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_unsatisfied_duration;
+    }
+    if (fields.has_rep) {
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_cooldown_period;
+    }
+    if (fields.has_pose_state) {
+        fixed_legends[fixed_legend_count ++] = fields.fid_legend_improper_alert;
+    }
+*/
+    int best_fixed_legends_width = 0;
+    int max_1th_line_height = 0;
+    for (int at = 0; at < fixed_legend_count; at ++) {
+        int fid = fixed_legends[at];
+        sdl_field = fields.arrays[fid];
+        // SDL_Log("{dbg-days}12.2, [%i/%i], fid: %i, sdl_field: %p", at, fixed_legend_count, fid, sdl_field);
+        VALIDATE(sdl_field != nullptr, null_str);
+
+        if (at != 0) {
+            best_fixed_legends_width += legend_2legend_gap.x;
+        }
+        best_fixed_legends_width += legend_size.x + legend_icon_text_gap_x + sdl_field->name_text_size.x;
+        max_1th_line_height = SDL_max(max_1th_line_height, sdl_field->name_text_size.y);
+    }
+
+    const int legend_x = (width - best_fixed_legends_width) / 2;
+    const int legend_y = margin.y + fields.title_height;
+
+    int tmp_legend_x = legend_x;
+    int tmp_legend_y = legend_y;
+    for (int at = 0; at < fixed_legend_count; at ++) {
+        int fid = fixed_legends[at];
+        sdl_field = fields.arrays[fid];
+        VALIDATE(sdl_field != nullptr, null_str);
+
+        int x = tmp_legend_x;
+        int y = tmp_legend_y;
+        if (fid != fields.fid_legend_improper_alert) {
+            draw_rounded_rectangle2(&sdl_field->cairo_color, nullptr, float_nposm, cr, x, 
+                y + (sdl_field->name_text_size.y - legend_size.y) / 2, legend_size.x, legend_size.y, 4);
+        } else {
+            int mid_offset = fields.legend_improper_alert.name_text_size.y / 2;
+            // Draw legend line
+            cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+            cairo_set_line_width(cr, 2.5);
+            cairo_move_to(cr, x, y + mid_offset);
+            cairo_line_to(cr, x + legend_size.x, y + mid_offset);
+            cairo_stroke(cr);
+    
+            // Draw legend point
+            cairo_set_source_rgb(cr, 1.0, 1.0, 1.0);
+            cairo_arc(cr, x + legend_size.x / 2, y + mid_offset, 5, 0, 2 * M_PI);
+            cairo_fill(cr);
+            // cairo_fill_preserve(cr);
+    
+            cairo_set_source_rgb(cr, improper_alert_color.r, improper_alert_color.g, improper_alert_color.b);
+            cairo_arc(cr, x + legend_size.x / 2, y + mid_offset, 5, 0, 2 * M_PI);
+            cairo_stroke(cr);
+        }
+
+        sdl_field->offset.x = tmp_legend_x + legend_size.x + legend_icon_text_gap_x;
+        sdl_field->offset.y = tmp_legend_y; // (sdl_field->name_text_size.y / 2);
+
+        tmp_legend_x = sdl_field->offset.x + sdl_field->name_text_size.x + legend_2legend_gap.x;
+        max_1th_line_height = SDL_max(max_1th_line_height, sdl_field->name_text_size.y);
+    }
+
+    // 2th line
+   
+    // ===== 13. Add statistical information =====
+    // SDL_Log("{dbg-days}13. Add statistical information");
+    sdl_field = &fields.left_y_axis;
+    sdl_field->offset.x = chart_margin_left - sdl_field->name_font_size * 3;
+    sdl_field->offset.y = chart_margin_top - fields.y_axis_title_gap_y - sdl_field->name_text_size.y;
+
+    sdl_field = &fields.right_y_axis;
+    sdl_field->offset.x = chart_margin_left + chart_width - sdl_field->name_text_size.x + sdl_field->name_font_size * 3;
+    sdl_field->offset.y = chart_margin_top - fields.y_axis_title_gap_y - sdl_field->name_text_size.y;
+    
+    // ==== 14. draw play icon ====
+    if (fields.share != bool_set_none) {
+        draw_check_icon2(cr, fields.share == bool_set_true, fields.pl_btn_rects[pl_btn_share]);
+    }
+    
+    double icon_size = 57.6 * gui2::twidget::hdpi_scale;  // 72(57.6*1.25)
+    if (fields.draw_start_btn) {
+        fields.pl_btn_rects[pl_btn_play] = create_rect(margin.x, height - margin.y - icon_size, icon_size, icon_size);
+
+        const SDL_Rect& icon = fields.pl_btn_rects[pl_btn_play];
+        Button play2Btn(icon.x, icon.y, icon.w, icon.h);
+        play2Btn.hover = true;
+        // SDL_Color bg_color{0.1, 0.15, 0.25, 0.8};
+        // SDL_DColor bg_color{135 / 255.0, 206 / 255.0, 235 / 255.0, 0.8};
+        SDL_DColor bg_color{211 / 255.0, 211 / 255.0, 211 / 255.0, 0.8};
+        double inner_size = 28.8 * gui2::twidget::hdpi_scale; // 36(28.8*1.25)
+        drawButton(cr, play2Btn, pl_btn_play, inner_size, &bg_color);
+
+        fields.pl_btn_rects[misc_btn_open_url] = create_rect(
+            fields.title.offset.x + fields.title.name_text_size.y, // 'fields.title.name_text_size.y' is iocn width.
+            fields.title.offset.y,
+            fields.title.name_text_size.x, fields.title.name_text_size.y);
+/*
+        double cx = icon.x + icon_size / 2;
+        double cy = icon.y + icon_size / 2;
+        // cairo_set_source_rgb(cr, 1, 1, 1);
+        cairo_set_source_rgb(cr, 1, 0, 0);
+        drawStopIcon(cr, cx, cy, icon_size);
+*/
+    }
+
+    // ===== 15. Save image and clean up resources =====
+    result = argb_mat_from_CAIRO_FORMAT_ARGB32(surface, buffer.data(), width, height);
+
+    // cairo_surface_write_to_png(surface, (game_config::preferences_dir + "/line_chart.png").c_str());
+    // SDL_Log("Line chart saved to line_chart.png");
+    
+    cairo_destroy(cr);
+    cairo_surface_destroy(surface);
+    
     return result;
 }
 

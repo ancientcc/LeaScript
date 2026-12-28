@@ -270,7 +270,7 @@ bool ttask::tsubtask_copy::do_copy(const std::string& src_alias, const std::stri
 				}
 			}
 			if (r.type == res_file || r.type == res_dir) {
-				fok = SDL_CopyFiles(src.c_str(), dst.c_str());
+				fok = SDL_CopyFiles(src.c_str(), dst.c_str(), SDL_FALSE);
 				if (fok && r.type == res_dir) {
 					fok = compare_directory(src, dst);
 				}

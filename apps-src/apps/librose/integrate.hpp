@@ -279,11 +279,12 @@ private:
 };
 
 extern tintegrate* share_canvas_integrate;
-
+	
 namespace ht {
 std::string generate_img(const std::string& src, tintegrate::ALIGNMENT align = tintegrate::HERE, bool floating = false, const std::map<std::string, std::string>& extra = std::map<std::string, std::string>());
-std::string generate_format(const std::string& text, uint32_t color = 0, int font_size = 0, bool bold = false, bool italic = false, const std::map<std::string, std::string>& extra = std::map<std::string, std::string>());
-std::string generate_format(int val, uint32_t color = 0, int font_size = 0, bool bold = false, bool italic = false, const std::map<std::string, std::string>& extra = std::map<std::string, std::string>());
+
+std::string generate_format(const std::string& text, uint32_t color, int font_size = 0, bool bold = false, bool italic = false, const std::map<std::string, std::string>& extra = std::map<std::string, std::string>());
+std::string generate_format(const std::string& text, const SDL_Color& color, int font_size = 0, bool bold = false, bool italic = false, const std::map<std::string, std::string>& extra = std::map<std::string, std::string>());
 }
 
 #endif

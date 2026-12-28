@@ -98,6 +98,8 @@ _("Save");
 
 _("Save map");
 
+_("Save profile");
+
 _("Show nagtive");
 
 _("Speech driver");
@@ -125,6 +127,8 @@ _("Upgrade app");
 _("View");
 
 _("Voice");
+
+_("Working applet");
 
 _("camera^Snapshot");
 

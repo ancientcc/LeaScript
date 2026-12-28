@@ -38,6 +38,8 @@
 #include "scripts/vsurface.hpp"
 #include "scripts/vble.hpp"
 
+#include "gui/dialogs/message.hpp"
+
 // #include "formula/string_utils.hpp"
 #include "serialization/string_utils.hpp"
 #include "serialization/parser.hpp"
@@ -61,6 +63,7 @@
 
 #include "wkocourse.hpp"
 #include "wkoscript.hpp"
+
 
 using namespace std::placeholders;
 
@@ -631,34 +634,63 @@ extern void wkocourse_enrolls_to_pref(const std::map<std::string, aplt::twkocour
 
 static int intf_wkocourse_purchase(lua_State* L)
 {
-	const std::string aplt = luaL_checkstring(L, 1);
-	const std::string id = luaL_checkstring(L, 2);
-	const int price = luaL_checkinteger(L, 3);
+	const std::string rlwindow_id = luaL_checkstring(L, 1);
+	const std::string aplt = luaL_checkstring(L, 2);
+	const std::string id = luaL_checkstring(L, 3);
+	const int total_days = luaL_checkinteger(L, 4);
+	const int grace_period_days = luaL_checkinteger(L, 5);
+	const int price = luaL_checkinteger(L, 6);
 
+	if (rlwindow_id.empty()) {
+		return luaL_argerror(L, 1, "can be empty");
+	}
 	if (!is_bundleid(aplt)) {
-		return luaL_argerror(L, 1, "must be bundleid format");
+		return luaL_argerror(L, 2, "must be bundleid format");
 	}
 	if (id.empty()) {
-		return luaL_argerror(L, 2, "can be empty");
+		return luaL_argerror(L, 3, "can be empty");
 	}
-	if (price < 0) {
-		return luaL_argerror(L, 3, "price must be >0 0");
+	if (!is_valid_total_days(total_days)) {
+		return luaL_argerror(L, 4, "invalid total_days");
+	}
+	if (!is_valid_grace_period_days(grace_period_days)) {
+		return luaL_argerror(L, 5, "invalid grace_period_days");
+	}
+	if (!is_valid_wkocourse_price(price)) {
+		return luaL_argerror(L, 6, "invalid price");
 	}
 
+	bool retbool = false;
+	bool finished = false;
 	std::string err_msg;
-	if (price == 0) {
-		instance->purchase_wkocourse(aplt, id, price);
+	if (price == 0 || game_config::os != os_ios) {
+		retbool = instance->purchase_wkocourse_1th(rlwindow_id, aplt, id, total_days, grace_period_days, price, finished);
+		if (!retbool) {
+			VALIDATE(!finished, null_str);
+			// err_msg = _("Failed to start the in-app purchase.");
+		}
 
 	} else {
 		err_msg = _("The current version does not yet support purchasing paid courses.");
 	}
+	if (!err_msg.empty()) {
+		gui2::show_message(null_str, err_msg);
+	}
 
+	lua_pushboolean(L, retbool);
+	lua_pushboolean(L, finished);
 	lua_pushstring(L, err_msg.c_str());
 
-	// bool retbool = true;
-	// lua_pushboolean(L, retbool);
+	return 3;
+}
 
-	return 1;
+void did_lua_purchase_wkocourse_finished(lua_kernel_base& lua, const std::string& rlwindow_id)
+{
+	lua_State* L = lua.get_state();
+
+	tstack_size_lock lock(L, 0);
+	luaW_getglobal(L, rlwindow_id.c_str(), "did_purchase_wkocourse_finished");
+	lua.protected_call(0, 0);
 }
 
 enum {enrollcalctype_force_active, enrollcalctype_expire, enrollcalctype_count};

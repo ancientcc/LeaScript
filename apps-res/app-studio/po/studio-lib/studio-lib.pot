@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: studio-lib\n"
-"POT-Creation-Date: 2026-03-22 14:52+0800\n"
+"POT-Creation-Date: 2026-12-06 14:42+0800\n"
 "PO-Revision-Date: 2016-01-03 20:34+0800\n"
 "Last-Translator: ancientcc <ancientcc@leagor.com>\n"
 "Language-Team: \n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-KeywordsList: _;vgettext2\n"
 "X-Poedit-Basepath: ../../../..\n"
 "X-Poedit-SearchPath-0: apps-src/apps/studio\n"
@@ -50,12 +50,12 @@ msgid "Belonging to app"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:15
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1132
 msgid "Best height"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:17
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1132
 msgid "Best width"
 msgstr ""
 
@@ -159,8 +159,7 @@ msgid "File name"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:65
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:830
-msgid "Fixed clos"
+msgid "Fixed cols"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:67
@@ -184,7 +183,7 @@ msgid "Font size"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:77
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:859
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:863
 msgid "Gap"
 msgstr ""
 
@@ -286,7 +285,7 @@ msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:125
 #: apps-src/apps/studio/gui/dialogs/anim.cpp:2063
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2093
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2095
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:1125
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:1205
 msgid "OK"
@@ -333,8 +332,8 @@ msgid "Report's id"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:147
-#: apps-src/apps/studio/mkwin_controller.cpp:1310
-#: apps-src/apps/studio/mkwin_controller.cpp:1575
+#: apps-src/apps/studio/mkwin_controller.cpp:1349
+#: apps-src/apps/studio/mkwin_controller.cpp:1614
 msgid "Save"
 msgstr ""
 
@@ -365,10 +364,10 @@ msgid "Text to code"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:161
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2001
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2003
 #: apps-src/apps/studio/gui/dialogs/mkwin_scene.cpp:119
-#: apps-src/apps/studio/mkwin_controller.cpp:1641
-#: apps-src/apps/studio/mkwin_controller.cpp:2671
+#: apps-src/apps/studio/mkwin_controller.cpp:1680
+#: apps-src/apps/studio/mkwin_controller.cpp:2709
 msgid "Theme"
 msgstr ""
 
@@ -395,7 +394,7 @@ msgid "Unit width"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:173
-#: apps-src/apps/studio/mkwin_controller.cpp:1064
+#: apps-src/apps/studio/mkwin_controller.cpp:1065
 msgid "Use max layer's best size"
 msgstr ""
 
@@ -504,8 +503,8 @@ msgid "grow_factor"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:227
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1127
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1538
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1147
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1558
 msgid "height"
 msgstr ""
 
@@ -539,8 +538,8 @@ msgid "widget^definition"
 msgstr ""
 
 #: apps-res/app-studio/po/cfg-cpp/studio-lib/gui.cpp:243
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1127
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1538
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1147
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1558
 msgid "width"
 msgstr ""
 
@@ -552,7 +551,7 @@ msgstr ""
 msgid "y"
 msgstr ""
 
-#: apps-src/apps/studio/editor.cpp:1726
+#: apps-src/apps/studio/editor.cpp:1728
 msgid "import^nonutf8 remark"
 msgstr ""
 
@@ -846,192 +845,196 @@ msgstr ""
 msgid "Edit app capabilities"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:57
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:58
 msgid "Invalid '$id' value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:65
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:66
 msgid "Must not empty."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:77
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:78
 msgid "Error $id expression!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:97
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:108
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:98
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:109
 msgid "Double edge align. Maybe stretch"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:99
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:100
 msgid "Align left"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:101
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:112
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:102
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:113
 msgid "Align center"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:103
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:104
 msgid "Align right"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:111
 msgid "Align top"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:114
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:115
 msgid "Align bottom"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:119
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:126
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:120
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:127
 msgid "Always invisible"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:121
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:128
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:122
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:129
 msgid "Auto visible"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:135
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:136
 msgid "Auto"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:136
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:137
 #: apps-src/apps/studio/gui/dialogs/new_tpl_widget.cpp:39
-#: apps-src/apps/studio/mkwin_controller.cpp:1721
+#: apps-src/apps/studio/mkwin_controller.cpp:1760
 msgid "Landscape"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:137
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:138
 #: apps-src/apps/studio/gui/dialogs/new_tpl_widget.cpp:41
-#: apps-src/apps/studio/mkwin_controller.cpp:1723
+#: apps-src/apps/studio/mkwin_controller.cpp:1762
 msgid "Portrait"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:182
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:183
 #: apps-src/apps/studio/gui/dialogs/window_setting.cpp:89
 msgid "Base"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:183
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:184
 msgid "Best size"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:184
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:185
 msgid "Advanced"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:470
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1471
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:474
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1491
 msgid "Toggle button"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:470
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1471
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:474
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1491
 msgid "Button"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:486
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:491
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:490
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:495
 msgid "Usable variable: screen_width, screen_height"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:699
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:703
 msgid "id error"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:770
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:774
 msgid "must be integer."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:776
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:780
 msgid "must be >= 0."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:794
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:798
 msgid "Can not empty!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:805
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:809
 msgid "Maximum value must large than minimum value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:811
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:815
 msgid "Step size must > 0!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:815
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:819
 msgid "Step size must < maximum_value - minimum_value!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:830
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:859
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:834
+msgid "Fixed clos"
+msgstr ""
+
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:834
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:863
 msgid "must not be less than 0!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1130
 msgid "Max width"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1110
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1130
 msgid "Max height"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1131
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1151
 msgid "The $field calculated according to the content at that time is the best $field."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1136
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1156
 msgid "The $field calculated according to the content at that time is the best $field, but maximum should not exceed cfg_2_os_size($size)."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1138
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1158
 msgid "The $field calculated according to the content at that time is the best $field, but maximum should not exceed ($size) * hdpi_scale."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1142
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1162
 msgid "Best $field is fixed to cfg_2_os_size($size)."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1144
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1164
 msgid "Best $field is fixed to ($size) * hdpi_scale."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1162
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1182
 msgid "min_text_width"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1166
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1186
 msgid "$field is fixed to cfg_2_os_size(max(cfg->min_width, $size))."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1168
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1188
 msgid "$field is fixed to max(cfg_2_os_size(cfg->min_width), ($size) * hdpi_scale)."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1415
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1435
 msgid "Multi line"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1415
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1435
 msgid "Tabbar"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1548
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1568
 msgid "The report control's current $field is divided by $fixed_cols as the unit $field."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1551
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1571
 msgid "The best $field calculated by the item at that time is the unit $field."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1555
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1575
 msgid "Unit $field is fixed to cfg_2_os_size($size)."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1557
+#: apps-src/apps/studio/gui/dialogs/control_setting.cpp:1577
 msgid "Unit $field is fixed to ($size) * hdpi_scale."
 msgstr ""
 
@@ -1081,11 +1084,11 @@ msgstr ""
 #: apps-src/apps/studio/gui/dialogs/home.cpp:431
 #: apps-src/apps/studio/gui/dialogs/home.cpp:481
 #: apps-src/apps/studio/gui/dialogs/home.cpp:706
-#: apps-src/apps/studio/gui/dialogs/home.cpp:840
-#: apps-src/apps/studio/gui/dialogs/home.cpp:863
-#: apps-src/apps/studio/gui/dialogs/home.cpp:942
-#: apps-src/apps/studio/gui/dialogs/home.cpp:961
-#: apps-src/apps/studio/gui/dialogs/home.cpp:977
+#: apps-src/apps/studio/gui/dialogs/home.cpp:842
+#: apps-src/apps/studio/gui/dialogs/home.cpp:865
+#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:979
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:195
 msgid "Fail"
 msgstr ""
@@ -1137,157 +1140,157 @@ msgstr ""
 msgid "Exported from Rose Studio"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:830
+#: apps-src/apps/studio/gui/dialogs/home.cpp:832
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:162
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:172
 msgid "$file isn't existed, generate fail"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:840
-#: apps-src/apps/studio/gui/dialogs/home.cpp:863
-#: apps-src/apps/studio/gui/dialogs/home.cpp:900
-#: apps-src/apps/studio/gui/dialogs/home.cpp:942
-#: apps-src/apps/studio/gui/dialogs/home.cpp:961
-#: apps-src/apps/studio/gui/dialogs/home.cpp:977
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2561
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2589
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2610
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2622
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2633
+#: apps-src/apps/studio/gui/dialogs/home.cpp:842
+#: apps-src/apps/studio/gui/dialogs/home.cpp:865
+#: apps-src/apps/studio/gui/dialogs/home.cpp:902
+#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:979
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2563
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2591
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2612
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2624
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2635
 #: apps-src/apps/studio/gui/dialogs/latex2.cpp:195
 msgid "Success"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:841
+#: apps-src/apps/studio/gui/dialogs/home.cpp:843
 msgid "Export rsp. [1/2]Zip $aplt from \"$src\" to \"$dst\", $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:864
-#: apps-src/apps/studio/gui/dialogs/home.cpp:901
+#: apps-src/apps/studio/gui/dialogs/home.cpp:866
+#: apps-src/apps/studio/gui/dialogs/home.cpp:903
 msgid "Export $aplt|'rsp from \"$src\" to \"$dst\", $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:883
+#: apps-src/apps/studio/gui/dialogs/home.cpp:885
 msgid "$file is not a valid apk file"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:944
+#: apps-src/apps/studio/gui/dialogs/home.cpp:946
 msgid "Export $app|'s .ksa from \"$src\" to \"$dst\", $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:963
+#: apps-src/apps/studio/gui/dialogs/home.cpp:965
 msgid "Copy $app|'s resource from \"$src\" to \"$dst\", $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:979
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2635
+#: apps-src/apps/studio/gui/dialogs/home.cpp:981
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2637
 msgid "Create iOS kit on \"$dst\", $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1092
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1236
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1094
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1238
 msgid "Import $app from $res fail!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1095
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1239
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1097
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1241
 msgid "There is no importable app in $res!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1463
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1465
 msgid "Choose resource directory of Work Kit or App Package"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1477
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1479
 msgid "Do you want to import app from $src?"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1498
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1500
 msgid "Unknown Rose version in $res. Can not import."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1501
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1503
 msgid "Work Kit's Rose version is less than in $res. Can not import."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1973
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1984
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1975
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1986
 msgid "App"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1974
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1985
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1976
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1987
 msgid "Applet"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1976
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1978
 msgid "New"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1987
+#: apps-src/apps/studio/gui/dialogs/home.cpp:1989
 msgid "Import"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:1999
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2024
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2001
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2026
 msgid "New dialog"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2000
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2002
 msgid "New scene"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2003
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2025
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2005
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2027
 msgid "Export private package"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2004
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2006
 msgid "Edit capabilities"
-msgstr ""
-
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2005
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2026
-msgid "Export rsp package(*.rsp)"
 msgstr ""
 
 #: apps-src/apps/studio/gui/dialogs/home.cpp:2007
 #: apps-src/apps/studio/gui/dialogs/home.cpp:2028
+msgid "Export rsp package(*.rsp)"
+msgstr ""
+
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2009
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2030
 msgid "Remove"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2092
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2094
 msgid "New applet"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2220
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2293
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2222
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2295
 msgid "Do you want to remove $app from work kit?"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2563
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2565
 msgid "Export App Package from \"$src\" to \"$dst successfully!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2578
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2580
 msgid "Import $apps from \"$src\" successfully."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2591
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2593
 msgid "New $app, $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2592
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2613
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2625
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2594
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2615
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2627
 msgid "If you are runing Visual Studio and opening apps.sln, please execute \"Close Solution\", then open again."
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2612
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2614
 msgid "Remove $app, $result!"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/home.cpp:2624
+#: apps-src/apps/studio/gui/dialogs/home.cpp:2626
 msgid "New dialog(id = $id) to $app successfully."
 msgstr ""
 
@@ -1399,8 +1402,8 @@ msgid "Pack"
 msgstr ""
 
 #: apps-src/apps/studio/gui/dialogs/mkwin_scene.cpp:121
-#: apps-src/apps/studio/mkwin_controller.cpp:1641
-#: apps-src/apps/studio/mkwin_controller.cpp:2673
+#: apps-src/apps/studio/mkwin_controller.cpp:1680
+#: apps-src/apps/studio/mkwin_controller.cpp:2711
 msgid "Dialog"
 msgstr ""
 
@@ -1477,23 +1480,23 @@ msgstr ""
 msgid "$time Contains $pinyins pinyin. $total errors were found while generate. Only $show are shown below"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:419
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:428
 msgid "Err file name"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:420
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:429
 msgid "Repeat file name"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:421
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:430
 msgid "Err file size"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:422
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:431
 msgid "Open fail"
 msgstr ""
 
-#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:423
+#: apps-src/apps/studio/gui/dialogs/pinyin2.cpp:432
 msgid "Err file format"
 msgstr ""
 
@@ -1635,161 +1638,173 @@ msgstr ""
 msgid "widget($widget) is stack, there is all spacer layer."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1065
+#: apps-src/apps/studio/mkwin_controller.cpp:1066
 msgid "widget($widget) is stack, must enable '$opt' in scene."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1075
+#: apps-src/apps/studio/mkwin_controller.cpp:1077
 msgid "widget($widget) is scroll_panel and best height is 0, there is tow or more rows in one column, it's row's grow_factor must be set >= 1."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1082
+#: apps-src/apps/studio/mkwin_controller.cpp:1084
 msgid "widget($widget) is scroll_panel, and has multiline widget, it's width must be empty."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1095
+#: apps-src/apps/studio/mkwin_controller.cpp:1097
 msgid "widget($widget) is listbox. Body is up to two rows, and only one column."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1098
+#: apps-src/apps/studio/mkwin_controller.cpp:1100
 msgid "widget($widget) is listbox. In body, first must be toggle_panel, and second must be grid"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1105
+#: apps-src/apps/studio/mkwin_controller.cpp:1107
 msgid "widget($widget) is listbox and has left drag_grid, must not in scroll panel. Maybe implete by LongPress."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1119
+#: apps-src/apps/studio/mkwin_controller.cpp:1122
+msgid "widget($widget) is track, it's parent can have at most one scroll_container widget."
+msgstr ""
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1136
 msgid "widget($widget) is tree view, only one row in 1th grid."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1121
+#: apps-src/apps/studio/mkwin_controller.cpp:1138
 msgid "widget($widget) is foldable tree view, first widget must be tree_node's style toggle_button."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1123
+#: apps-src/apps/studio/mkwin_controller.cpp:1140
 msgid "widget($widget) is foldable tree view, first widget's grow_factor must be 0."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1127
+#: apps-src/apps/studio/mkwin_controller.cpp:1144
 msgid "widget($widget) is unable fold tree view, first widget must not be tree_node's style toggle_button."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1133
+#: apps-src/apps/studio/mkwin_controller.cpp:1150
 msgid "widget($widget) is template widget, it's id must not empty."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1140
+#: apps-src/apps/studio/mkwin_controller.cpp:1159
 msgid "widget($widget) set multiline, it's label_is_text must be yes."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1143
+#: apps-src/apps/studio/mkwin_controller.cpp:1162
 msgid "widget($widget) set multiline, must not set linked_group."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1151
+#: apps-src/apps/studio/mkwin_controller.cpp:1170
 msgid "widget($widget) set multiline, must not in tree's node."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1164
+#: apps-src/apps/studio/mkwin_controller.cpp:1183
 msgid "widget($widget) set multiline, there is tow or more cols in one row, it's col's grow_factor must be set >= 1."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1171
+#: apps-src/apps/studio/mkwin_controller.cpp:1190
 msgid "widget($widget) set multiline, it's horizontal align must not set edge."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1177
+#: apps-src/apps/studio/mkwin_controller.cpp:1196
 msgid "widget($widget) set multiline, it's vertical align must not set edge."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1184
+#: apps-src/apps/studio/mkwin_controller.cpp:1203
 msgid "widget($widget) set multiline, both best_width and best_height must be empty."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1194
+#: apps-src/apps/studio/mkwin_controller.cpp:1219
+msgid "widget($widget)'s parnet has mult-unit, and column.grow_factor == 0, it's horizontal align must not set edge."
+msgstr ""
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1225
+msgid "widget($widget)'s parnet has mult-unit, and row.grow_factor == 0, it's vertical align must not set edge."
+msgstr ""
+
+#: apps-src/apps/studio/mkwin_controller.cpp:1233
 msgid "widget($widget) is scorllable widget, best width is 0, must set horizontal align to edge."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1199
+#: apps-src/apps/studio/mkwin_controller.cpp:1238
 msgid "widget($widget) is scorllable widget, best height is 0, must set vertical align to edge."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1210
+#: apps-src/apps/studio/mkwin_controller.cpp:1249
 msgid "widget($widget) is in listbox, and has linked_group, but it cannot find in listbox's linked_groups."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1267
+#: apps-src/apps/studio/mkwin_controller.cpp:1306
 msgid "Window isn't ready!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1312
+#: apps-src/apps/studio/mkwin_controller.cpp:1351
 msgid "Load"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1318
+#: apps-src/apps/studio/mkwin_controller.cpp:1357
 msgid "Save As"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1321
+#: apps-src/apps/studio/mkwin_controller.cpp:1360
 msgid "Preferences"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1324
-#: apps-src/apps/studio/mkwin_controller.cpp:1645
+#: apps-src/apps/studio/mkwin_controller.cpp:1363
+#: apps-src/apps/studio/mkwin_controller.cpp:1684
 msgid "Quit"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1438
+#: apps-src/apps/studio/mkwin_controller.cpp:1477
 msgid "Choose a Window to Open"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1440
+#: apps-src/apps/studio/mkwin_controller.cpp:1479
 msgid "gui/scene"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1442
-#: apps-src/apps/studio/mkwin_controller.cpp:1579
+#: apps-src/apps/studio/mkwin_controller.cpp:1481
+#: apps-src/apps/studio/mkwin_controller.cpp:1618
 msgid "gui/window"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1458
+#: apps-src/apps/studio/mkwin_controller.cpp:1497
 msgid "Filename extension must be *.cfg!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1478
+#: apps-src/apps/studio/mkwin_controller.cpp:1517
 msgid "Invalid dialog cfg file!"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1575
+#: apps-src/apps/studio/mkwin_controller.cpp:1614
 msgid "Choose a Window to Save"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1577
+#: apps-src/apps/studio/mkwin_controller.cpp:1616
 msgid "data/themes"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1638
+#: apps-src/apps/studio/mkwin_controller.cpp:1677
 msgid "Do you really want to quit?"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1642
+#: apps-src/apps/studio/mkwin_controller.cpp:1681
 msgid "Changes in the $window since the last save will be lost."
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1703
+#: apps-src/apps/studio/mkwin_controller.cpp:1742
 msgid "Once unpake, can not be back to template. Do you want to unpake $id?"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1726
+#: apps-src/apps/studio/mkwin_controller.cpp:1765
 msgid "Select desire unpack orientation"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1829
+#: apps-src/apps/studio/mkwin_controller.cpp:1868
 msgid "Do you want to generate template widget($id) at $file?"
 msgstr ""
 
-#: apps-src/apps/studio/mkwin_controller.cpp:1831
+#: apps-src/apps/studio/mkwin_controller.cpp:1870
 msgid "It will modify relative *.cfg. After build, exit Studio, then run again."
 msgstr ""
 

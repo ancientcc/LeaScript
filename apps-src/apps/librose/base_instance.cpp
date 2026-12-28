@@ -39,6 +39,7 @@
 #include "theme.hpp"
 #include "chinese.hpp"
 #include "protobuf.hpp"
+#include "ruser.hpp"
 
 #ifdef WEBRTC_ANDROID
 #include "modules/utility/include/jvm_android.h"
@@ -619,6 +620,8 @@ base_instance::base_instance(rtc::PhysicalSocketServer& ss, int argc, char** arg
 	, logs_pb_backup_type_(backup_on_fixed_delay)
 	, logs_pb_max_days_(2)
 	, logs_pb_max_logs_(INT32_MAX)
+	, users_pb_type_(nposm)
+	, users_pb_backup_type_(backup_on_fixed_delay)
 	, current_ble_(nullptr)
 	, app_ble_(nullptr)
 {
@@ -869,7 +872,6 @@ static std::string extract_postfix(const std::string& id)
 void base_instance::load_action_tpl2s_cfg()
 {
 	aplt::twkoscript::init_wkoscript();
-	std::map<std::string, aplt::taction_tpl2>& action_tpl2s = aplt::action_tpl2s;
 
 	std::string stream;
 	std::string filename = game_config::path + "/data/core/cert/action_tpl2s.cfg";
@@ -887,7 +889,78 @@ void base_instance::load_action_tpl2s_cfg()
 	config top_cfg;
 	aplt::read_config_ex(stream, true, top_cfg);
 
+	// <body_part>
+	std::map<std::string, aplt::tbody_part>& body_parts = aplt::body_parts;
+	const config& body_part_cfg = top_cfg.child("body_part");
+	VALIDATE(body_part_cfg, null_str);
+
+	std::set<std::string> existed_ids;
 	std::set<std::string> existed_names;
+	std::set<std::string> existed_notes;
+	BOOST_FOREACH (const config &part_cfg, body_part_cfg.child_range("part")) {
+		const std::string id = part_cfg["id"].str();
+		const std::string name = part_cfg["name"].str();
+		const std::string note = part_cfg["note"].str();
+
+		if (id.empty() || existed_ids.count(id) != 0) {
+			continue;
+		}
+		existed_ids.insert(id);
+
+		if (name.empty() || existed_names.count(name) != 0) {
+			continue;
+		}
+		existed_names.insert(name);
+
+		if (note.empty() || existed_notes.count(note) != 0) {
+			continue;
+		}
+		existed_notes.insert(note);
+
+		body_parts.insert(std::make_pair(id, aplt::tbody_part(id, name, note)));
+		aplt::body_parts_vec.push_back(id);
+	}
+	VALIDATE(body_parts.size() == aplt::body_parts_vec.size(), null_str);
+
+	// <target_muscle>
+	std::map<std::string, aplt::ttarget_muscle>& target_muscles = aplt::target_muscles;
+	const config& target_muscle_cfg = top_cfg.child("target_muscle");
+	VALIDATE(target_muscle_cfg, null_str);
+
+	existed_ids.clear();
+	existed_names.clear();
+	existed_notes.clear();
+	BOOST_FOREACH (const config &muscle_cfg, target_muscle_cfg.child_range("muscle")) {
+		const std::string id = muscle_cfg["id"].str();
+		const std::string name = muscle_cfg["name"].str();
+		const std::string anatomical = muscle_cfg["anatomical"].str();
+
+		if (id.empty() || existed_ids.count(id) != 0) {
+			continue;
+		}
+		existed_ids.insert(id);
+
+		if (name.empty() || existed_names.count(name) != 0) {
+			continue;
+		}
+		existed_names.insert(name);
+
+		if (anatomical.empty() || existed_notes.count(anatomical) != 0) {
+			continue;
+		}
+		existed_notes.insert(anatomical);
+
+		target_muscles.insert(std::make_pair(id, aplt::ttarget_muscle(id, name, anatomical)));
+		aplt::target_muscles_vec.push_back(id);
+	}
+	VALIDATE(target_muscles.size() == aplt::target_muscles_vec.size(), null_str);
+
+	// <action_tpl2>
+	existed_ids.clear();
+	existed_names.clear();
+	existed_notes.clear();
+
+	std::map<std::string, aplt::taction_tpl2>& action_tpl2s = aplt::action_tpl2s;
 	std::string postfix;
 	std::set<std::string> not800_white_list = {"pushup_rep"};
 
@@ -950,6 +1023,132 @@ void base_instance::load_action_tpl2s_cfg()
 
 		VALIDATE(action_tpl2s.count(action_tpl2.id) == 0, null_str);
 		action_tpl2s.insert(std::make_pair(action_tpl2.id, action_tpl2));
+	}
+
+	// kcoach_tpls.cfg
+	filename = game_config::path + "/data/core/cert/kcoach_tpls.cfg";
+	aplt::tread_kcoach_tpls_lock kcoach_tpls_lock(filename, false);
+	top_cfg = kcoach_tpls_lock.top_cfg;
+
+	//
+	// <exercises>
+	//
+	std::map<std::string, aplt::texercise_tpl>& exercise_tpls = aplt::exercise_tpls;
+	const config& exercises_cfg = top_cfg.child("exercises");
+	VALIDATE(exercises_cfg, null_str);
+
+	existed_ids.clear();
+	existed_names.clear();
+
+	aplt::texercise_tpl tmp_ex_tpl;
+	BOOST_FOREACH (const config &ex_cfg, exercises_cfg.child_range("exercise")) {
+		bool retbool = tmp_ex_tpl.from_cfg(ex_cfg);
+		if (!retbool) {
+			continue;
+		}
+
+		if (tmp_ex_tpl.id.empty() || existed_ids.count(tmp_ex_tpl.id) != 0) {
+			continue;
+		}
+		existed_ids.insert(tmp_ex_tpl.id);
+
+		if (tmp_ex_tpl.name.empty() || existed_names.count(tmp_ex_tpl.name) != 0) {
+			continue;
+		}
+		existed_names.insert(tmp_ex_tpl.name);
+
+		exercise_tpls.insert(std::make_pair(tmp_ex_tpl.id, tmp_ex_tpl));
+	}
+	VALIDATE(exercise_tpls.size() == 47, null_str);
+
+	//
+	// freq _chip
+	//
+	std::map<int, aplt::tchip_tpl>& freq_chip_tpls = aplt::freq_chip_tpls;
+
+	const config& chips_cfg = top_cfg.child("freq_chips");
+	VALIDATE(chips_cfg, null_str);
+
+	existed_ids.clear();
+	existed_names.clear();
+
+	aplt::tchip_tpl tmp_chip_tpl;
+	BOOST_FOREACH (const config &chip_cfg, chips_cfg.child_range("field")) {
+		bool retbool = tmp_chip_tpl.from_cfg(chip_cfg);
+		if (!retbool) {
+			continue;
+		}
+
+		if (existed_ids.count(tmp_chip_tpl.id) != 0) {
+			continue;
+		}
+		existed_ids.insert(tmp_chip_tpl.id);
+
+		if (tmp_chip_tpl.name.empty() || existed_names.count(tmp_chip_tpl.name) != 0) {
+			continue;
+		}
+		existed_names.insert(tmp_chip_tpl.name);
+
+		freq_chip_tpls.insert(std::make_pair(tmp_chip_tpl.type, tmp_chip_tpl));
+	}
+
+	//
+	// train_goal
+	//
+	std::map<std::string, aplt::twkotrain_goal>& train_goals = aplt::wkotrain_goals;
+
+	const config& goals_cfg = top_cfg.child("train_goals");
+	VALIDATE(goals_cfg, null_str);
+
+	existed_ids.clear();
+	existed_names.clear();
+
+	aplt::twkotrain_goal tmp_train;
+	BOOST_FOREACH (const config &train_cfg, goals_cfg.child_range("train")) {
+		bool retbool = tmp_train.from_cfg(train_cfg);
+		if (!retbool) {
+			continue;
+		}
+
+		if (existed_ids.count(tmp_train.id) != 0) {
+			continue;
+		}
+		existed_ids.insert(tmp_train.id);
+
+		if (tmp_train.name.empty() || existed_names.count(tmp_train.name) != 0) {
+			continue;
+		}
+		existed_names.insert(tmp_train.name);
+
+		train_goals.insert(std::make_pair(tmp_train.id, tmp_train));
+		aplt::wkotrain_goals_vec.push_back(tmp_train.id);
+	}
+	VALIDATE(train_goals.size() == aplt::wkotrain_goals_vec.size(), null_str);
+
+	//
+	// note_example
+	//
+	std::map<std::string, aplt::twkonote_example>& note_examples = aplt::wkonote_examples;
+
+	const config& examples_cfg = top_cfg.child("note_examples");
+	VALIDATE(examples_cfg, null_str);
+
+	existed_ids.clear();
+	existed_names.clear();
+
+	aplt::twkonote_example tmp_example;
+	BOOST_FOREACH (const config &example_cfg, examples_cfg.child_range("example")) {
+		bool retbool = tmp_example.from_cfg(example_cfg);
+		if (!retbool) {
+			continue;
+		}
+
+		if (tmp_example.goal.empty() || existed_names.count(tmp_example.goal) != 0) {
+			continue;
+		}
+		existed_names.insert(tmp_example.goal);
+
+		note_examples.insert(std::make_pair(tmp_example.goal, tmp_example));
 	}
 }
 
@@ -1946,7 +2145,7 @@ void base_instance::backup_did_file_write(const std::string& file, int backup_ty
 void base_instance::backup_pump()
 {
 	// roc-rk3588s-pc: make sure 18 second is too small. 30 second fail occasionally.
-	const int delay_ms = 40000;
+	const int delay_ms = 30000;
 	const uint32_t now = SDL_GetTicks();
 
 	for (std::map<std::string, uint32_t>::iterator it = backup_files_.begin(); it != backup_files_.end(); ) {
@@ -2458,7 +2657,7 @@ void base_instance::adjust_logs_pb()
 	}
 
 	// delete image files
-	const std::string logs_path = get_saves_logs_path();
+	const std::string logs_path = get_saves_logs_dir();
 	int had_deletes = 0;
 	walk_dir(logs_path, true, std::bind(&did_walk_adjust_log_images, _1, _2, std::ref(had_deletes), at_least_time));
 }
@@ -2609,35 +2808,7 @@ static void logs_pb_log_2_msg2(const std::map<std::string, const aplt::tapplet*>
 	result.assign(buf);
 	free(buf);
 }
-/*
-std::string to_readable_msg(const std::string& msg, std::string& action_name)
-{
-	action_name.clear();
 
-	if (!aplt::twkorevise::is_may_valid_string(msg)) {
-		return msg;
-	}
-
-	aplt::twkorevise revise;
-	revise.from_string(msg);
-	if (!revise.valid()) {
-		return msg;
-	}
-
-	utils::string_map symbols;
-	int64_t start_of_day = utils::calculate_0h0m0s_ts(revise.ts);
-	std::string start = utils::format_time_ymd4(start_of_day, true, true, true);
-	start.append(" " + utils::format_elapse_hms2(revise.range_ms.min / 1000));
-	symbols["wko_title"] = revise.title;
-	symbols["wko_start"] = start;
-	symbols["comment"] = revise.msg;
-
-	std::string result = vgettext2("wko^wkorevise readable log, $wko_title, $wko_start, $comment", symbols);
-
-	action_name = _("Integrate into chart");
-	return result;
-}
-*/
 static void insert_log_row(gui2::tlistbox& list, int log_type, int64_t log_ts, const std::string& msg2, int result, int start_at, int end_at, std::map<std::string, std::string>& data)
 {
 	VALIDATE(end_at >= start_at, null_str);
@@ -3018,6 +3189,114 @@ void base_instance::handle_log_action(int log_at, gui2::tbutton& widget, const a
 	} else {
 		gui2::show_message(null_str, revise.log_error_msg(err_msg));
 	}
+}
+
+void base_instance::load_users_pb(int type)
+{
+	VALIDATE(users_pb_type_ == nposm, null_str);
+
+	users_pb_type_ = type;
+
+	protobuf::load_sha1pb(type, true);
+	const int users_pb_version = 1;
+	if (users_pb_.version() != users_pb_version) {
+		users_pb_.set_version(users_pb_version);
+		// pb_klink_.set_timing_ts(0);
+		if (users_pb_.users_size() > 0) {
+			users_pb_.mutable_users()->DeleteSubrange(0, users_pb_.users_size());
+		}
+	}
+
+	adjust_users_pb();
+}
+
+void base_instance::adjust_users_pb()
+{
+	std::set<int64_t> existed_uids;
+	int size = users_pb_.users_size();
+	for (int at = 0; at < size; ) {
+		const pb2::tuser& user = users_pb_.users(at);
+		bool valid = is_valid_pb_user(user);
+
+		if (valid) {
+			int64_t uid = user.uid();
+			if (existed_uids.count(uid) == 0) {
+				existed_uids.insert(uid);
+
+			} else {
+				valid = false;
+			}
+		}
+
+		if (valid) {
+			at ++;
+
+		} else {
+			users_pb_.mutable_users()->DeleteSubrange(at, 1);
+			size = users_pb_.users_size();
+		}
+	}
+}
+
+void base_instance::ruser_to_pb_user(const truser& user, pb2::tuser& pb_user, bool write_pb)
+{
+	VALIDATE(IN_MAIN_THREAD(), null_str);
+	// VALIDATE(user.valid(), null_str);
+
+	pb_user.set_create_time(user.create_time);
+	pb_user.set_last_write_time(user.last_write_time);
+	pb_user.set_uid(user.uid);
+	pb_user.set_cwa_uid(user.cwa_uid);
+	pb_user.set_nickname(user.nickname);
+	pb_user.set_real_name(user.real_name);
+	pb_user.set_role_flags(user.role_flags);
+	pb_user.set_gender(user.gender);
+	pb_user.set_age(user.age);
+	pb_user.set_height_cm(user.height_cm);
+	pb_user.set_weight_kg(user.weight_kg);
+	pb_user.set_phone(user.phone);
+
+	pb2::twkostudent_profile& pb_student = *pb_user.mutable_student();
+
+	pb_student.clear_training_goals();
+	int size = user.student.training_goals.size();
+	for (int at = 0; at < size; ++ at) {
+		pb_student.add_training_goals(user.student.training_goals[at]);
+	}
+
+	if (write_pb) {
+		write_users_pb(nposm);
+	}
+}
+
+void base_instance::add_pb_user_from_ruser(const truser& user, bool write_pb)
+{
+	VALIDATE(IN_MAIN_THREAD(), null_str);
+	VALIDATE(user.valid(), null_str);
+
+	pb2::tuser* new_pb_user = users_pb_.add_users();
+	ruser_to_pb_user(user, *new_pb_user, write_pb);
+}
+
+void base_instance::write_users_pb(int user_at)
+{
+	pb2::tusers& pb = users_pb_;
+
+	int64_t t = time(nullptr);
+	pb.set_last_write_time(t);
+	if (user_at != nposm) {
+		// Why add wkocoach_last_write_time?
+		// Changes to wkocoach can originate from two scenarios:
+		// 1. Modifications to fields within wkocoach. (should true)
+		// 2. Operations from CopyFrom (assuming "CopeFrom" is a typo for CopyFrom). (should false)
+		// For the second scenario, if we still update wkocoach's last_write_time here, 
+		// it will cause synchronization issues (or a sync loop). 
+		// Because the last_write_time becomes different, it will trigger another write to the curr.pb file.
+		VALIDATE(user_at >= 0 && user_at < pb.users_size(), null_str);
+		pb.mutable_users(user_at)->set_last_write_time(t);
+	}
+
+	protobuf::write_sha1pb(users_pb_type_, users_pb_backup_type_);
 }
 
 #include "net/log/net_log.h"

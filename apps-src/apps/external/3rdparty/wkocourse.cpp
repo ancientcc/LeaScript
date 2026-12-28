@@ -199,12 +199,11 @@ bool twkocourse::from_cfg(const config& cfg)
 		return false;
 	}
 
-	std::string currency_rmb = "CNY";
 	currency = cfg["currency"].str();
 	if (currency.empty()) {
-		currency = currency_rmb;
+		currency = wko_dflt_currency;
 	}
-	if (currency != currency_rmb) {
+	if (currency != wko_dflt_currency) {
 		return false;
 	}
 
@@ -476,8 +475,7 @@ uint64_t twkocourse::is_valid2(std::string& err_msg, const tday** err_day) const
 	if (!is_valid_wkocourse_price(price)) {
 		return tcookie3f(0, typeid_course, fid_price).u64;
 	}
-	std::string currency_rmb = "CNY";
-	if (currency != currency_rmb) {
+	if (currency != wko_dflt_currency) {
 		return tcookie3f(0, typeid_course, fid_currency).u64;
 	}
 
@@ -573,6 +571,18 @@ std::string twkocourse::get_placeholder_msg(int type, int field)
 		} else if (field == fid_description) {
 			placeholder = i18n::freq_msgstr(i18n::msgid_notempty_and_utf8str);
 
+		} else if (field == fid_total_days) {
+			const std::string val = get_field_str(typeid_course, field);
+			placeholder = i18n::freq_msgstr_1str_2int(i18n::msgid_value_range, val, WKO_MIN_TOTAL_DAYS, WKO_MAX_TOTAL_DAYS);
+
+		} else if (field == fid_grace_period_days) {
+			const std::string val = get_field_str(typeid_course, field);
+			placeholder = i18n::freq_msgstr_1str_2int(i18n::msgid_value_range, val, WKO_MIN_GRACE_PERIOD_DAYS, WKO_MAX_GRACE_PERIOD_DAYS);
+
+		} else if (field == fid_price) {
+			const std::string val = get_field_str(typeid_course, field);
+			placeholder = i18n::freq_msgstr_1str_2int(i18n::msgid_value_range, val, WKOCOURSE_MIN_PRICE, WKOCOURSE_MAX_PRICE);
+
 		} else if (field == fid_days) {
 
 		} else {
@@ -660,6 +670,22 @@ std::string twkocourse::fomrat_is_valid2_result(uint64_t res, const std::string&
 */
 	return err.str();
 }
+
+const std::string wko_dflt_currency = "CNY";
+
+const int wkocourse_csv_fids[7] = {
+	aplt::twkocourse::fid_description,  
+	aplt::twkocourse::fid_reference,
+	aplt::twkocourse::fid_author,
+	aplt::twkocourse::fid_total_days, 
+	aplt::twkocourse::fid_grace_period_days,
+	aplt::twkocourse::fid_price, 
+	// aplt::twkocourse::fid_currency,
+	aplt::twkocourse::fid_prerequisite
+};
+
+// 'static_assert' is assert when compile.
+static_assert(sizeof(wkocourse_csv_fids) / sizeof(wkocourse_csv_fids[0]) == 7, "The number of elements does not match the declaration [7].");
 
 // @day_at: 
 //  course_total_days - 1: today
@@ -767,6 +793,54 @@ void list_wkocourse_files_by_type(const std::string& wkocourse_dir2, int type, s
 		ext_names.insert("jpg");
 	}
 	walk_dir(wkocourse_dir2, false, std::bind(&did_walk_wkocourse, _1, _2, type, std::ref(ext_names), std::ref(result_set), std::ref(wkocourse_dir2)));
+}
+
+void wkocourse_enrolls_to_courses(const std::map<aplt::taplt_key, aplt::tapplet>& applets, const std::map<std::string, aplt::twkocourse_enroll>& enrolls,
+	std::map<std::string, aplt::twkocourse>& wkocourses)
+{
+	wkocourses.clear();
+
+	// std::map<aplt::taplt_key, aplt::tapplet>& applets = instance->applets();
+	VALIDATE(wkocourses.empty(), null_str);
+	for (std::map<std::string, aplt::twkocourse_enroll>::const_iterator it = enrolls.begin(); it != enrolls.end(); ++ it) {
+		const aplt::twkocourse_enroll& enroll = it->second;
+		const aplt::tapplet* aplt = aplt::aplt_from_bundleid(applets, enroll.aplt);
+		if (aplt == nullptr) {
+			continue;
+		}
+
+		std::pair<std::map<std::string, aplt::twkocourse>::iterator, bool> ins =
+			wkocourses.insert(std::make_pair(enroll.id2, aplt::twkocourse()));
+
+		aplt::twkocourse& wkocourse = ins.first->second;
+		std::string err_msg = wkocourse.from_aplt_file(*aplt, enroll.id_to_filename());
+
+		bool correct = false;
+
+		if (!wkocourse.valid()) {
+			wkocourses.erase(ins.first);
+			if (enroll.active_day_at != WKO_DFLT_ACTIVE_DAY_AT) {
+				correct = true;
+			}
+		} else {
+			if (enroll.active_day_at != WKO_DFLT_ACTIVE_DAY_AT) {
+				VALIDATE(enroll.active == nposm, null_str);
+
+				// Correct possible contamination of 'active_day_at'.
+				if (wkocourse.prerequisite.empty()) {
+					correct = true;
+				}
+				if (!correct && (enroll.active_day_at < 0 || enroll.active_day_at >= wkocourse.total_days)) {
+					correct = true;
+				}
+			}
+		}
+
+		if (correct) {
+			aplt::twkocourse_enroll& mutable_enroll = *const_cast<aplt::twkocourse_enroll*>(&enroll);
+			mutable_enroll.active_day_at = WKO_DFLT_ACTIVE_DAY_AT;
+		}
+	}
 }
 
 }

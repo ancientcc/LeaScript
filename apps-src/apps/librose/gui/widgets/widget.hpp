@@ -49,7 +49,7 @@ extern int SCROLLBAR_BEST_SIZE;
 extern int SCROLLBAR2_BEST_SIZE;
 
 enum {flt_horizontal_scrollbar, flt_vertical_scrollbar, flt_tooltip, flt_drag,
-	flt_magnifier, flt_track, flt_mini_track, flt_button,
+	flt_magnifier, flt_progress_track, flt_mini_track, flt_toast_track, flt_button,
 	flt_edit_select_all, flt_edit_select, flt_edit_copy, flt_edit_paste, flt_count};
 
 extern std::map<std::string, int> common_float_widget_ids;

@@ -16,8 +16,10 @@
 
 namespace gui2 {
 
-tkeepalive::tkeepalive(const tbase_driver_core& base_driver)
+tkeepalive::tkeepalive(const tbase_driver_core& base_driver, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
 	: base_driver_(base_driver)
+	, enrolls_(enrolls)
+	, wkocourses_(wkocourses)
 	, status_widget_(nullptr)
 	, relogin_interval_(10)
 	, next_keepalive_ticks_(0)
@@ -155,7 +157,18 @@ void tkeepalive::time_timer_handler(const SDL_Rect& rect)
 					ret = gui2::run_with_progress(slot, null_str, _("Get event"), 1);
 					if (ret) {
 						if (!events.empty()) {
-							app_did_new_events(events);
+							std::set<aplt::twkoevent> filtered_events = events;
+							for (std::set<aplt::twkoevent>::const_iterator it = filtered_events.begin(); it != filtered_events.end(); ) {
+								const aplt::twkoevent& evt = *it;
+								if (evt.revise.deviceid == current_user.deviceid) {
+									filtered_events.erase(it ++);
+								} else {
+									++ it;
+								}
+							}
+							if (!filtered_events.empty()) {
+								app_did_new_events(filtered_events);
+							}
 							int64_t largest_event_time = events.begin()->ts;
 							VALIDATE(largest_event_time > local_event_time, null_str);
 							if (largest_event_time > local_event_time) {
@@ -190,7 +203,7 @@ void tkeepalive::time_timer_handler(const SDL_Rect& rect)
 				preferences::login_mobile(): preferences::login_username();
 			std::string cookie = preferences::login_pwcookie();
 			if (username_type != nposm && !username.empty() && !cookie.empty()) {
-				net::cswamp_login2(current_user, username_type, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true);
+				net::cswamp_login2(current_user, username_type, net::cswamp_login_passwordtype_cookie, username, cookie, nposm, true, nullptr, nullptr);
 			}
 
 			if (current_user.valid()) {

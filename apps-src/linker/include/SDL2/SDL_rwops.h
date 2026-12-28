@@ -83,6 +83,8 @@ typedef struct SDL_RWops
     size_t (SDLCALL * write) (struct SDL_RWops * context, const void *ptr,
                               size_t size, size_t num);
 
+    SDL_bool (SDLCALL * flush) (struct SDL_RWops * context);
+
     /**
      *  Close and free an allocated SDL_RWops structure.
      *
@@ -211,6 +213,8 @@ extern DECLSPEC size_t SDLCALL SDL_RWread(SDL_RWops *context,
  */
 extern DECLSPEC size_t SDLCALL SDL_RWwrite(SDL_RWops *context,
                                            const void *ptr, size_t size, size_t num);
+
+extern DECLSPEC SDL_bool SDLCALL SDL_RWflush(SDL_RWops *context);
 
 /**
  *  Close and free an allocated SDL_RWops structure.

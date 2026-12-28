@@ -44,6 +44,10 @@ extern LIB3RDPARTY_DECL const std::string str_nposm;
 extern LIB3RDPARTY_DECL const SDL_Rect empty_rect;
 extern LIB3RDPARTY_DECL const SDL_Rect null_rect;
 
+namespace font {
+extern LIB3RDPARTY_DECL const SDL_Color TRANSPARENT_COLOR;
+};
+
 #define is_empty_rect(rect)		(!(rect).w || !(rect).h)
 #define is_null_rect(rect)		((rect).w < 0 || (rect).h < 0)
 
@@ -62,6 +66,17 @@ extern LIB3RDPARTY_DECL const std::string LOG_IMG_PREFIX;
 extern LIB3RDPARTY_DECL const std::string widget_id_main_map;
 extern LIB3RDPARTY_DECL const std::string widget_id_mini_map;
 
+
+#define CN_PUNCT_COMMA				UINT16_C(0xff0c)	// FW(,), FW: Full Width
+#define CN_PUNCT_DUNHAO				UINT16_C(0x3001)	// dun hao
+#define CN_PUNCT_SEMICOLON			UINT16_C(0xff1b)	// FW(;)
+#define CN_PUNCT_STOP				UINT16_C(0x3002)	// ju hao
+#define CN_PUNCT_EXCLAMATION_MARK	UINT16_C(0xff01)	// FW(!)
+#define CN_PUNCT_QUESTION_MARK		UINT16_C(0xff1f)	// FW(?)
+#define CN_PUNCT_DASH				UINT16_C(0x2014)	// chinese (--)
+#define CN_PUNCT_ELLIPSIS			UINT16_C(0x2026)	// chinese (.......)
+
+#define TIME_20230101UTC0_S		INT64_C(1672531200)
 
 #ifndef GENERIC_READ
 #define GENERIC_READ        (0x80000000L)
@@ -99,6 +114,9 @@ typedef SDL_RWops*		posix_file_t;
 
 #define posix_fread(file, ptr, size)	\
 	SDL_RWread(file, ptr, 1, size)
+
+#define posix_fflush(file)			\
+	SDL_RWflush(file)
 
 #define posix_fclose(file)			\
 	SDL_RWclose(file)
@@ -388,6 +406,11 @@ void test()
 */
 }
 
+inline SDL_Point calc_rect_center(const SDL_Rect& rect)
+{
+	return SDL_Point{rect.x + rect.w / 2, rect.y + rect.h / 2};
+}
+
 namespace sound {
 
 enum channel_group
@@ -401,6 +424,10 @@ enum channel_group
 };
 
 }
+
+// kcoach_cgid(Chip Group ID)
+enum {kcoach_cgid_sleep_quality, kcoach_cgid_pain, kcoach_cgid_body_parts, kcoach_cgid_target_muscles,
+	kcoach_cgid_ex_note, kcoach_cgid_summary_note, kcoach_cgid_status, kcoach_cgid_performance, kcoach_cgid_homework, kcoach_cgid_count};
 
 #define PIXELS_PER_METER20  20
 #define Y16_NO_DEPTH		INT16_MAX
@@ -488,6 +515,7 @@ struct tcode3
 
 enum bool_set_t {bool_set_none, bool_set_false, bool_set_true, bool_set_count};
 extern LIB3RDPARTY_DECL std::map<bool_set_t, tcode3> bool_set_types;
+extern LIB3RDPARTY_DECL std::map<int, tcode3> genders_msgstr;
 
 enum {
 	ampmode_1x,		// 1m (1.0x)
@@ -496,6 +524,12 @@ enum {
 	ampmode_2x,		// Outdoor / noisy environment. (2.0x)
 	ampmode_count,
 };
+
+typedef struct SDL_I64Range
+{
+    int64_t min; // int64_t require SDL file, so dont defined in rose_global.hpp.
+    int64_t max;
+} SDL_I64Range;
 
 // Holds a 2D point.
 struct tpoint

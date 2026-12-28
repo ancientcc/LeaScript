@@ -141,6 +141,7 @@ class treport;
 class ttrack;
 class tlistbox;
 class tscroll_container;
+class tchip_group;
 
 struct tcontext_menu {
 	enum {F_HIDE = 0x1, F_PARAM = 0x2};
@@ -225,8 +226,12 @@ public:
 
 	twindow* get_window() const { return window_; }
 
-	enum {POST_MSG_DRAG_MOUSE_LEAVE, POST_MSG_PULLREFRESH, POST_MSG_POPUP_EDITBOX, POST_MSG_LOGS_SCROLL_TO_BOTTOM,
-		POST_MSG_SWITCH_CAMERA, POST_MSG_CANCEL_CAMERA, POST_MSG_SNAPSHOT_CAMERA,
+	enum {POST_MSG_DRAG_MOUSE_LEAVE, POST_MSG_PULLREFRESH, POST_MSG_POPUP_EDITBOX, 
+		POST_MSG_LOGS_SCROLL_TO_BOTTOM, 
+		POST_MSG_CHIP_GROUP_IMMEDIATE_DRAW, POST_MSG_CHIP_GROUP_CHIP_CLICKED, POST_MSG_CHIP_GROUP_CHIP_SEL_CHANGED, 
+		POST_MSG_CHIP_GROUP_REPORT_ITEM_CHANGED, POST_MSG_CHIP_GROUP_CHIP_WILL_ERASE,
+		POST_MSG_SWITCH_CAMERA, POST_MSG_CANCEL_CAMERA, POST_MSG_SNAPSHOT_CAMERA, 
+		POST_MSG_FAKE_IAP,
 		POST_MSG_MIN_APP = 100};
 	struct tmsg_data_drag_mouse_leave: public rtc::MessageData {
 		explicit tmsg_data_drag_mouse_leave(const std::function<void (const int, const int, bool)>& did,
@@ -270,6 +275,72 @@ public:
 
 		twindow& window;
 		tlistbox& listbox;
+	};
+
+	struct tmsg_data_chip_group_immediate_draw: public rtc::MessageData {
+		tmsg_data_chip_group_immediate_draw(twindow& _window, tchip_group& _group)
+			: window(_window)
+			, group(_group)
+		{
+		}
+
+		twindow& window;
+		tchip_group& group;
+	};
+
+	struct tmsg_data_chip_group_chip_clicked: public rtc::MessageData {
+		tmsg_data_chip_group_chip_clicked(tchip_group& _group, int _chip_at)
+			: group(_group)
+			, chip_at(_chip_at)
+		{
+		}
+
+		tchip_group& group;
+		int chip_at;
+	};
+
+	struct tmsg_data_chip_group_chip_sel_changed: public rtc::MessageData {
+		tmsg_data_chip_group_chip_sel_changed(tchip_group& _group, int _chip_at)
+			: group(_group)
+			, chip_at(_chip_at)
+		{
+		}
+
+		tchip_group& group;
+		int chip_at;
+	};
+
+	struct tmsg_data_chip_group_report_item_changed: public rtc::MessageData {
+		tmsg_data_chip_group_report_item_changed(tchip_group& _group, int _chip_at)
+			: group(_group)
+			, chip_at(_chip_at)
+		{
+		}
+
+		tchip_group& group;
+		int chip_at;
+	};
+
+	struct tmsg_data_chip_group_chip_will_erase: public rtc::MessageData {
+		tmsg_data_chip_group_chip_will_erase(tchip_group& _group, int _chip_at)
+			: group(_group)
+			, chip_at(_chip_at)
+		{
+		}
+
+		tchip_group& group;
+		int chip_at;
+	};
+
+	struct tmsg_data_chip_group_chip_erased: public rtc::MessageData {
+		tmsg_data_chip_group_chip_erased(tchip_group& _group, const std::string& _label)
+			: group(_group)
+			, label(_label)
+		{
+		}
+
+		tchip_group& group;
+		const std::string label;
 	};
 
 	void OnMessage(rtc::Message* msg) override;

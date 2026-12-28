@@ -43,7 +43,7 @@ namespace gui2 {
 
 REGISTER_DIALOG(rose, register)
 
-tregister::tregister(net::truser& current_user, int type, const std::string& caller_mobile)
+tregister::tregister(net::tcwuser& current_user, int type, const std::string& caller_mobile)
 	: current_user_(current_user)
 	, type_(type)
 	, caller_mobile_(caller_mobile)

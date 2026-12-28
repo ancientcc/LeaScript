@@ -134,7 +134,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 		}
 
 		text_box = find_widget<ttext_box>(&window, prefix + "normal_color", false, true);
-		text_box->set_label(encode_color(fields.text_color_tpls[tpl].normal));
+		text_box->set_label(encode_uint32_color(fields.text_color_tpls[tpl].normal));
 		if (initial) {
 			text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, tpl, theme::normal));
 			text_box->set_placeholder("alpha, red, green, blue");
@@ -142,7 +142,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 		text_box->set_active(desire_at != 0);
 
 		text_box = find_widget<ttext_box>(&window, prefix + "disable_color", false, true);
-		text_box->set_label(encode_color(fields.text_color_tpls[tpl].disable));
+		text_box->set_label(encode_uint32_color(fields.text_color_tpls[tpl].disable));
 		if (initial) {
 			text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, tpl, theme::disable));
 			text_box->set_placeholder("alpha, red, green, blue");
@@ -150,7 +150,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 		text_box->set_active(desire_at != 0);
 
 		text_box = find_widget<ttext_box>(&window, prefix + "focus_color", false, true);
-		text_box->set_label(encode_color(fields.text_color_tpls[tpl].focus));
+		text_box->set_label(encode_uint32_color(fields.text_color_tpls[tpl].focus));
 		if (initial) {
 			text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, tpl, theme::focus));
 			text_box->set_placeholder("alpha, red, green, blue");
@@ -158,7 +158,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 		text_box->set_active(desire_at != 0);
 
 		text_box = find_widget<ttext_box>(&window, prefix + "placeholder_color", false, true);
-		text_box->set_label(encode_color(fields.text_color_tpls[tpl].placeholder));
+		text_box->set_label(encode_uint32_color(fields.text_color_tpls[tpl].placeholder));
 		if (initial) {
 			text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, tpl, theme::placeholder));
 			text_box->set_placeholder("alpha, red, green, blue");
@@ -168,7 +168,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 
 	// other color
 	text_box = find_widget<ttext_box>(&window, "item_focus_color", false, true);
-	text_box->set_label(encode_color(fields.item_focus_color));
+	text_box->set_label(encode_uint32_color(fields.item_focus_color));
 	if (initial) {
 		text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, theme::default_tpl, theme::item_focus));
 		text_box->set_placeholder("alpha, red, green, blue");
@@ -176,7 +176,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 	text_box->set_active(desire_at != 0);
 
 	text_box = find_widget<ttext_box>(&window, "item_highlight_color", false, true);
-	text_box->set_label(encode_color(fields.item_highlight_color));
+	text_box->set_label(encode_uint32_color(fields.item_highlight_color));
 	if (initial) {
 		text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, theme::default_tpl, theme::item_highlight));
 		text_box->set_placeholder("alpha, red, green, blue");
@@ -184,7 +184,7 @@ void tnew_theme::reload_theme(twindow& window, const int desire_at, const bool i
 	text_box->set_active(desire_at != 0);
 
 	text_box = find_widget<ttext_box>(&window, "menu_focus_color", false, true);
-	text_box->set_label(encode_color(fields.menu_focus_color));
+	text_box->set_label(encode_uint32_color(fields.menu_focus_color));
 	if (initial) {
 		text_box->set_did_text_changed(std::bind(&tnew_theme::did_color_changed, this, std::ref(window), _1, theme::default_tpl, theme::menu_focus));
 		text_box->set_placeholder("alpha, red, green, blue");

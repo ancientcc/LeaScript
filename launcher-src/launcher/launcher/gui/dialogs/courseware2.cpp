@@ -631,7 +631,7 @@ tcourseware2::~tcourseware2()
 
 bool net_get_user_info(int64_t uid, aplt::tcswamp_user& cswamp_user)
 {	
-	gui2::tprogress_default_slot slot(std::bind(&net::cswamp_getuserinfo, _1, uid,
+	gui2::tprogress_default_slot slot(std::bind(&net::cswamp_getuserinfo, _1, uid, 0,
 		false, std::ref(cswamp_user)));
 	return gui2::run_with_progress(slot, null_str, _("Get user info"), 1000);
 }
@@ -1625,7 +1625,7 @@ bool tcourseware2::generate_courseware_rsp(const std::string& desc, const std::s
 	const std::string courseware_rsp = exercise_upload_path_plus1 + courseware_name + ".rsp";
 
 	const std::string bundleid = "matl.leagor.courseware";
-	tsha1writer sha1file(courseware_rsp, nposm, std::bind(&gui2::did_write_rsp_material, _1, bundleid, std::ref(game_config::rose_version), 
+	tsha1writer sha1file(courseware_rsp, nposm, false, std::bind(&gui2::did_write_rsp_material, _1, bundleid, std::ref(game_config::rose_version), 
 		rspmaterialtype_courseware, desc, uuid, temp_zip, std::ref(rsp_ts)));
 	sha1file.write();
 
@@ -2001,7 +2001,7 @@ void tcourseware2::handle_list_state_users_bh(const net::tcswamp_finduser_result
 	aplt::tcswamp_user& cswamp_user = curr_cswamp_user_;
 	{
 		gui2::tprogress_default_slot slot(std::bind(&net::cswamp_getuserinfo, _1, user.uid,
-			false, std::ref(cswamp_user)));
+			net::userinfo_material, false, std::ref(cswamp_user)));
 		bool ret = gui2::run_with_progress(slot, null_str, _("Get user info"), 1000);
 		if (!ret) {
 			return;
@@ -2637,7 +2637,7 @@ void tcourseware2::OnWorkDone(const std::string tex_file, const std::string titl
 		// std::string to = join_pdf_filename(utils::extract_directory(tex_file), title, pdfver);
 		std::string to = join_pdf_filename(pdf_output_dir_, title, pdfver);
 
-		SDL_CopyFiles(from.c_str(), to.c_str());
+		SDL_CopyFiles(from.c_str(), to.c_str(), SDL_FALSE);
 		symbols["type"] = "Pdf";
 		symbols["file"] = to;
 		msg = vgettext2("$type file has been generated.\nPath: $file", symbols);

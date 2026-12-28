@@ -609,6 +609,8 @@ const twidget* tstack::tgrid2::find(const std::string& id, const bool must_be_ac
 void tstack::tgrid2::set_visible_area(const SDL_Rect& area)
 {
 	twidget::set_visible_area(area);
+	visible_area_ = area;
+
 	/*
 	 * Set the visible area for every item.
 	 *
@@ -619,7 +621,9 @@ void tstack::tgrid2::set_visible_area(const SDL_Rect& area)
 
 	for (int i = 0; i < childs; ++ i) {
 		tgrid* grid = dynamic_cast<tgrid*>(children_[i].widget_);
-		grid->set_visible_area(area);
+		if (grid->get_visible() == twidget::VISIBLE) {
+			grid->set_visible_area(area);
+		}
 	}
 }
 
@@ -688,6 +692,10 @@ void tstack::set_radio_layer(int layer)
 			}
 			if (!require_layout) {
 				desire_visible_grid->place(get_origin(), get_size());
+				if (!SDL_RectEmpty(&grid_.visible_area_)) {
+					grid_.set_visible_area(grid_.visible_area_);
+				}
+
 			} else {
 				VALIDATE(!window->is_scene(), null_str);
 				// if this best_size > last render_size, -->layout

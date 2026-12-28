@@ -23,7 +23,7 @@
 
 using namespace std::placeholders;
 
-extern std::string handle_browse_file(bool read_only, const std::string& _title, const std::string& ext_name);
+extern std::string handle_browse_file(const std::string& working_dir, bool read_only, const std::string& _title, const std::string& ext_name);
 
 #define pose_metric_is_angle3p(metric)	\
 	((metric) == aplt::posemetric_left_elbow_angle || (metric) == aplt::posemetric_right_elbow_angle ||	\
@@ -101,10 +101,11 @@ namespace gui2 {
 
 REGISTER_DIALOG(launcher, pose_state2)
 
-tpose_state2::tpose_state2(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, aplt::twkoscript::tstate2& state2, std::vector<std::string>& state_names, 
+tpose_state2::tpose_state2(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, const aplt::tapplet& working_aplt, aplt::twkoscript::tstate2& state2, std::vector<std::string>& state_names, 
 	const std::map<int, aplt::tpreset_pose>& preset_poses, int sdl_field_small_font_size, const std::string& phase_surf_dir)
 	: tstatusbar(rdpd_mgr, pble, privacy)
 	, twko_state2(state2.state, state_names)
+	, working_aplt_(working_aplt)
 	, original_state2_(state2)
 	, state2_(state2)
 	// , state_name_(state_name)
@@ -1823,7 +1824,7 @@ void tpose_state2::reload_curr_phase_surf(bool load_always)
 
 void tpose_state2::update_phase_surf_file()
 {
-	std::string filename = handle_browse_file(true, null_str, null_str);
+	std::string filename = handle_browse_file(working_aplt_.wkoscript_dir(false), true, null_str, null_str);
 	if (filename.empty()) {
 		return;
 	}

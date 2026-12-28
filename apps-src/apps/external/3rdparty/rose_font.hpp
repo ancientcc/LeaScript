@@ -22,8 +22,10 @@ namespace font {
 
 //various standard colors
 extern LIB3RDPARTY_DECL const SDL_Color NORMAL_COLOR, GRAY_COLOR, LOBBY_COLOR, GOOD_COLOR, BAD_COLOR,
-                       BLACK_COLOR, YELLOW_COLOR, BUTTON_COLOR, BIGMAP_COLOR,
-                       PETRIFIED_COLOR, TITLE_COLOR, DISABLED_COLOR, LABEL_COLOR, BLUE_COLOR;
+    BLACK_COLOR, YELLOW_COLOR, BUTTON_COLOR,
+    PETRIFIED_COLOR, TITLE_COLOR, DISABLED_COLOR, LABEL_COLOR, BLUE_COLOR, BIGMAP_COLOR,
+    LINK_COLOR, DANGER_COLOR, SUCCESS_COLOR, WARN_COLOR, WARN_BG_COLOR, WARN_BORDER_COLOR,
+    PRIMARY_COLOR;
 
 extern LIB3RDPARTY_DECL int SIZE_SMALLEST;
 extern LIB3RDPARTY_DECL int SIZE_SMALLER;
@@ -37,6 +39,7 @@ typedef surface (*fget_rendered_text)(const std::string& text, int maximum_width
 extern LIB3RDPARTY_DECL fget_rendered_text rose_get_rendered_text;
 
 LIB3RDPARTY_DECL SDL_Color SDL_DColor_to_SDL_Color(const SDL_DColor& from);
+LIB3RDPARTY_DECL SDL_DColor SDL_Color_to_SDL_DColor(const SDL_Color& from);
 
 }
 

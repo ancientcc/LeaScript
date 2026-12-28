@@ -172,9 +172,9 @@ SDL_bool SDL_DeleteFilesFast(const char* name, SDL_bool file)
 	return linux_DeleteFilesFast(name, file);
 }
 
-SDL_bool SDL_CopyFiles(const char* src, const char* dst)
+SDL_bool SDL_CopyFiles(const char* src, const char* dst, SDL_bool sync_data)
 {
-	return linux_CopyFiles(src, dst);
+	return linux_CopyFiles(src, dst, sync_data);
 }
 
 SDL_bool SDL_RenameFile(const char* oldname, const char* newname)

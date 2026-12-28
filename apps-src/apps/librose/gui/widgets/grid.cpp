@@ -28,6 +28,7 @@
 
 #include <numeric>
 
+
 namespace gui2 {
 
 tgrid::tgrid(const unsigned rows, const unsigned cols)
@@ -306,7 +307,6 @@ bool tgrid::require_invalidate_layout(const tcontrol& from) const
 
 	// maybe exit width equal to height font, so calulcate width's jitter use font size.
 	const int max_jitter = from.get_text_font_size() * 1 / 3;
-	const int hjitter = new_best_size.x - current_best.x;
 	if (consider_width) {
 		// cannot use new_cell_size.x > current_cell_width,
 		// if isn't edge align, w_ is shoten, more will result tow line.
@@ -324,6 +324,7 @@ bool tgrid::require_invalidate_layout(const tcontrol& from) const
 		}
 	}
 
+	const int hjitter = new_best_size.x - current_best.x;
 	if (from.mtwusc() && (new_best_size.x > current_best.x || posix_abs(hjitter) > max_jitter)) {
 		// post mtwusc. don't trigger invalid window, only re-place it.
 		if (current_best.x > new_best_size.x) {
@@ -438,7 +439,7 @@ tpoint tgrid::calculate_best_size_bh(const int width)
 				if (cell.widget_->get_visible() == twidget::INVISIBLE) {
 					continue;
 				}
-			
+
 				best_width += col_width_[col];
 				w_size += col_grow_factor_[col];
 				cols ++;

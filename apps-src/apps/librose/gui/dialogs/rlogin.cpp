@@ -40,8 +40,9 @@
 #include "rose_version.hpp"
 #include "font.hpp"
 
-using namespace std::placeholders;
+#include "wkocourse.hpp"
 
+using namespace std::placeholders;
 
 namespace gui2 {
 
@@ -141,8 +142,10 @@ void trlogin::click_login(twindow& window)
 //
 // trcswamp_login
 //
-trcswamp_login::trcswamp_login(net::truser& current_user)
+trcswamp_login::trcswamp_login(net::tcwuser& current_user, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
 	: current_user_(current_user)
+	, enrolls_(enrolls)
+	, wkocourses_(wkocourses)
 	, login_stack_(nullptr)
 	, username_type_report_(nullptr)
 	, use_text_box2_(false)
@@ -214,7 +217,7 @@ void trcswamp_login::pre_login(tgrid& grid)
 		, std::bind(
 			&trcswamp_login::click_register
 			, this, tregister::type_register));
-	button->set_label(ht::generate_format(_("Register now"), color_to_uint32(font::BLUE_COLOR)));
+	button->set_label(ht::generate_format(_("Register now"), color_to_uint32(font::LINK_COLOR)));
 
 	treport* report = find_widget<treport>(&grid, "username_type_report", false, true);
 	for (std::map<int, tcode3>::const_iterator it = net::cswamp_login_usernametypes.begin(); it != net::cswamp_login_usernametypes.end(); ++ it) {
@@ -282,7 +285,7 @@ void trcswamp_login::pre_logout(tgrid& grid)
 		, std::bind(
 			&trcswamp_login::click_register
 			, this, tregister::type_eraseuser));
-	button->set_label(ht::generate_format(_("login^Erase user"), color_to_uint32(font::BLUE_COLOR)));
+	button->set_label(ht::generate_format(_("login^Erase user"), color_to_uint32(font::LINK_COLOR)));
 	{
 		// Wait until the new UI is ready, then enable it.
 		button->set_visible(twidget::INVISIBLE);
@@ -384,7 +387,7 @@ void trcswamp_login::pre_login_type_password(tgrid& grid)
 		, std::bind(
 			&trcswamp_login::click_register
 			, this, tregister::type_resetpwd));
-	button->set_label(ht::generate_format(_("Forgot password?"), color_to_uint32(font::BLUE_COLOR)));
+	button->set_label(ht::generate_format(_("Forgot password?"), color_to_uint32(font::LINK_COLOR)));
 }
 
 void trcswamp_login::did_username_changed(ttext_box& widget)
@@ -460,7 +463,8 @@ void trcswamp_login::click_login(tbutton& widget)
 	VALIDATE(!password.empty(), null_str);
 
 	int username_type = net::cswamp_username_type();
-	bool ret = net::cswamp_login2(current_user_, username_type, net::cswamp_login_passwordtype_password, username, password, 10000, false);
+	bool ret = net::cswamp_login2(current_user_, username_type, net::cswamp_login_passwordtype_password, username, password, 10000, false,
+		&enrolls_, &wkocourses_);
 	if (ret) {
 		ttext_box* password_widget = use_text_box2_? pd_password_->text_box(): password_text_;
 		password_widget->set_label(null_str);

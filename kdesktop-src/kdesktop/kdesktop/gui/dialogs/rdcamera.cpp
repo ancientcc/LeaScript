@@ -1820,9 +1820,11 @@ SDL_Rect use_no_swap_wh_tex_render_rectangle_text(SDL_Renderer* renderer, int dr
     bool ltop, bool rtop, bool lbottom, bool rbottom, const SDL_Point* extra_offset = nullptr)
 {
 	VALIDATE(drawitem >= drawitem_rectangle_text_min && drawitem <= drawitem_rectangle_text_max, null_str);
+	int cr_radius = nposm;
+	bool at_rtop = false;
 	surface rounded_text_surf = cairo::draw_rounded_rectangle_for_text_surf(text_surf, margin, 
 		icon, fill_color, line_color, line_width, radius,
-		ltop, rtop, lbottom, rbottom);
+		ltop, rtop, lbottom, rbottom, cr_radius, at_rtop);
 
 	SDL_Rect dstrect = video_dst;
 	{
@@ -2576,19 +2578,6 @@ void trdcamera::base_scene_state_changed(const aplt::tbase_scene& scene, int to_
 	}
 }
 
-/*
-int pitch_level(double pitch_deg)
-{
-	int level = level_fail;
-	if (pitch_deg <= -87) {
-		level = level_ok;
-
-	} else if (pitch_deg <= -85) {
-		level = level_warn;
-	}
-	return level;
-}
-*/
 std::string pitch_str(double pitch_deg, int vertical_level)
 {
 	char buf[16];
@@ -2620,7 +2609,7 @@ static int pitch_vertical_level2(float pitch)
 	if (pitch <= -87) {
 		result = aplt::trpy_sensor::level_ok;
 
-	} else if (pitch <= -85) {
+	} else if (pitch <= -86) {
 		result = aplt::trpy_sensor::level_warn;
 	}
 	return result;

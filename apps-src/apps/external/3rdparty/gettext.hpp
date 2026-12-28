@@ -200,10 +200,12 @@ enum {msgid_notempty_and_utf8str, msgid_empty_or_utf8str,
     msgid_greater_than_0, msgid_greater_than_equal_to_0, msgid_empty_or_greater_than_0, 
     msgid_isvalid_normal_id_or_var_name,
     msgid_open_file, msgid_save_file_as_from_no, msgid_save_file_as,
+    msgid_unsaved_changes,
     // 1str
-    msgid_not_logged_in, sent_xx_not_undone,
+    msgid_field_notempty_and_utf8str, msgid_not_logged_in, msgid_sent_xx_not_undone,
+    msgid_insert_role,
     // 2str
-    msgid_confirm_delete_2str,
+    msgid_confirm_delete_2str, msgid_confirm_unsaved_changes,
     // 3str
     msgid_load_file_fail,
     // 1str+2int

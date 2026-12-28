@@ -10,9 +10,12 @@
 #include <json/json.h>
 #include <net/url_request/url_request_http_job_rose.hpp>
 
+
+
 namespace aplt {
 
 class twkoevent;
+class twkocourse;
 
 extern const std::map<int, std::string> material_types;
 
@@ -46,6 +49,34 @@ public:
 	int fsize;
 };
 
+struct tcswamp_course
+{
+public:
+	tcswamp_course()
+	{
+		clear();
+	}
+
+	bool valid() const { return is_bundleid(aplt) && is_valid_uid(uid) && !course_id.empty() && purchase != nposm; }
+
+	void clear()
+	{
+		aplt.clear();
+		course_id.clear();
+		uid = uid_nposm;
+		purchase = nposm;
+		active = nposm;
+	}
+
+public:
+	std::string aplt;
+	std::string course_id;
+	int64_t uid;
+	int price;
+	int64_t purchase;
+	int64_t active;
+};
+
 struct tcswamp_user 
 {
 public:
@@ -61,12 +92,14 @@ public:
 		uid = nposm;
 		username.clear();
 		materials.clear();
+		courses.clear();
 	}
 
 public:
 	int64_t uid;
 	std::string username;
 	std::vector<tcswamp_material> materials;
+	std::vector<tcswamp_course> courses;
 };
 
 }
@@ -83,10 +116,10 @@ extern std::map<int, tcode3> cswamp_login_usernametypes;
 int cswamp_login_usernametype_from_str(const std::string& str);
 int cswamp_username_type(bool keep_nposm = false);
 
-struct truser
+struct tcwuser
 {
 public:
-	truser();
+	tcwuser();
 
 	bool valid() const { return !deviceid.empty() && !sessionid.empty() && uid >= 0; }
 	void clear()
@@ -145,7 +178,9 @@ struct tcswamp_finduser_result
 };
 bool cswamp_finduser(gui2::tprogress_& progress,
 	int maximum, const std::string& name, bool quiet, std::vector<net::tcswamp_finduser_result>& result);
-bool cswamp_getuserinfo(gui2::tprogress_& progress, int64_t uid, bool quiet, aplt::tcswamp_user& result);
+enum {userinfo_material = 0x1, userinfo_course = 0x2};
+bool cswamp_getuserinfo(gui2::tprogress_& progress, int64_t uid, uint32_t type, bool quiet, aplt::tcswamp_user& result);
+bool cswamp_getuserinfo2(int64_t uid, uint32_t type, bool quiet, aplt::tcswamp_user& result);
 
 bool do_uploadfile(gui2::tprogress_& progress, const std::string& sessionid, const std::string& filetype, const std::string& src, const std::string& uuid, const std::string& disk_filename, bool quiet);
 bool do_downloadfile(gui2::tprogress_& progress, const version_info& curr_version, const std::string& sessionid, 
@@ -168,25 +203,30 @@ struct tcswamp_login_result
 	std::string mobile;
 };
 
-bool cswamp_register2(truser& user, const std::string& username, const std::string& password, const std::string& vericode,
+bool cswamp_register2(tcwuser& user, const std::string& username, const std::string& password, const std::string& vericode,
 	int timeout, bool quiet);
 
 bool cswamp_login(gui2::tprogress_& progress, int username_type, int password_type, const std::string& username, const std::string& password, 
 	const std::string& deviceid, const std::string& devicename, int timeout, bool quiet, tcswamp_login_result& result);
-bool cswamp_login2(truser& user, int username_type, int password_type, const std::string& username, const std::string& password, 
-	int timeout, bool quiet);
-void cswamp_login3(truser& user);
+bool cswamp_login2(tcwuser& user, int username_type, int password_type, const std::string& username, const std::string& password, 
+	int timeout, bool quiet, std::map<std::string, aplt::twkocourse_enroll>* p_enrolls, std::map<std::string, aplt::twkocourse>* p_wkocourses);
+void cswamp_login3(tcwuser& user, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 
-bool cswamp_resetpwd2(truser& user, const std::string& mobile, const std::string& vericode, const std::string& password, int timeout, bool quiet);
-bool cswamp_updateusername2(truser& user, const std::string& username, int timeout, bool quiet);
-bool cswamp_eraseuser2(truser& user, const std::string& vericode, int timeout, bool quiet);
+bool cswamp_resetpwd2(tcwuser& user, const std::string& mobile, const std::string& vericode, const std::string& password, int timeout, bool quiet);
+bool cswamp_updateusername2(tcwuser& user, const std::string& username, int timeout, bool quiet);
+bool cswamp_eraseuser2(tcwuser& user, const std::string& vericode, int timeout, bool quiet);
 
 bool cswamp_logout(gui2::tprogress_& progress, const std::string& sessionid, bool quiet);
 bool cswamp_syncappletlist(gui2::tprogress_& progress, const std::string& sessionid, int app, const std::vector<std::string>& adds, const std::vector<std::string>& removes, bool quiet);
 
+bool cswamp_preorder2(tcwuser& user, const std::string& aplt, const std::string& course_id, int total_days, int grace_period_days, int price, 
+	int timeout, bool quiet, std::string& orderinfo);
+bool cswamp_activecourse2(tcwuser& user, const std::string& aplt, const std::string& course_id, int64_t active_ts,
+	int timeout, bool quiet);
+
 enum {cswamp_evttype_fan_to_courseup, cswamp_evttype_courseup_to_fan, cswamp_evttype_courseup_to_fans, cswamp_evttype_count};
 bool cswamp_addevent(gui2::tprogress_& progress, const std::string& sessionid, int64_t ts, int type, int64_t receiver_uid, const Json::Value& json_event, int image_format, const std::vector<timage_pair>& images, bool quiet);
-bool cswamp_addevent2(truser& user, int64_t ts, int type, int64_t receiver_uid, const Json::Value& json_event, int image_format, const std::vector<timage_pair>& images, bool quiet);
+bool cswamp_addevent2(tcwuser& user, int64_t ts, int type, int64_t receiver_uid, const Json::Value& json_event, int image_format, const std::vector<timage_pair>& images, bool quiet);
 bool cswamp_getevent(gui2::tprogress_& progress, const std::string& sessionid, int64_t event_time, std::set<aplt::twkoevent>& events, int& count, bool quiet);
 bool cswamp_keepalive(gui2::tprogress_& progress, const std::string& sessionid, bool quiet, int64_t& event_time);
 

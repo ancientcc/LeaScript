@@ -36,7 +36,7 @@ class tbase_driver;
 enum {velocity_slower, velocity_slow, velocity_normal, velocity_fast, velocity_custom, velocity_count};
 enum {teleop_forward, teleop_forwardleft, teleop_forwardright,
         teleop_backward, teleop_backwardleft, teleop_backwardright};
-enum {LOGS_PB, KLINK_PB};
+enum {LOGS_PB, USERS_PB, CURR_USER_PB, KLINK_PB};
 enum {task_type_chat, task_type_moveto, task_type_aplt_task_no_position, task_type_aplt_task, task_type_aplt_task_2position, task_type_charge2, task_type_count2};
 enum {board_lubancat3, board_lubancat4, board_roc_rk3588s_pc, board_count};
 
@@ -174,6 +174,8 @@ std::string last_wkoscript_file();
 void set_last_wkoscript_file(const std::string& value);
 std::string last_browse_file_path();
 void set_last_browse_file_path(const std::string& value);
+std::string working_aplt_bundleid();
+void set_working_aplt_bundleid(const std::string& value);
 std::string wkoscript_dir();
 void set_wkoscript_dir(const std::string& value);
 std::string last_wkocourse_file();

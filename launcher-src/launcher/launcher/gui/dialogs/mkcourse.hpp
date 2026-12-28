@@ -18,7 +18,8 @@ class ttoggle_button;
 class tmkcourse: public tdialog, public tstatusbar
 {
 public:
-	tmkcourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, std::map<aplt::taplt_key, aplt::tapplet>& applets);
+	tmkcourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, std::map<aplt::taplt_key, aplt::tapplet>& applets,
+		const aplt::tapplet& working_aplt);
 
 private:
 	/** Inherited from tdialog. */
@@ -81,6 +82,7 @@ private:
 	void update_btntype_course_ui(int type);
 
 	void list_wkocourse_files2(int type, std::set<std::string>& result_set);
+	bool file_can_edit() const;
 	enum {edittype_course_id, edittype_course_title, edittype_course_author, edittype_course_desc, edittype_course_reference,
 		edittype_day_title, edittype_workout_note};
 	bool did_verify_text_changed(const std::string& label, const std::string& initial, int type, const std::set<std::string>& xcludes) const;
@@ -91,6 +93,7 @@ private:
 
 private:
 	std::map<aplt::taplt_key, aplt::tapplet>& applets_;
+	const aplt::tapplet& working_aplt_;
 	enum {file_new_from_csv, file_new_empty, file_open, file_save_as, file_exit};
 	const std::map<int, std::string> file_ops_;
 	const std::vector<tcode3> edit_widget_ids_;
@@ -98,8 +101,7 @@ private:
 	const std::string day_title_msgstr_;
 	const std::string workout_note_msgstr_;
 	const int max_show_days_non_maximized_;
-	aplt::tapplet* target_aplt_;
-	std::string wkocourse_dir_;
+	const std::string wkocourse_dir_;
 
 	tlabel* title_widget_;
 	tbutton* save_widget_;

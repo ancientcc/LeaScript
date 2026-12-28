@@ -221,6 +221,16 @@ void set_landscape(bool value)
 	preferences::set_bool("landscape", value);
 }
 
+bool startupfromkcoach()
+{
+	return preferences::get_bool("startupfromkcoach", false);
+}
+
+void set_startupfromkcoach(bool value)
+{
+	preferences::set_bool("startupfromkcoach", value);
+}
+
 int64_t event_time()
 {
 	return preferences::get_int64("event_time", 0);
@@ -239,6 +249,17 @@ std::string vlog_cfg()
 void set_vlog_cfg(const std::string& value)
 {
 	preferences::set_str("vlog_cfg", value);
+}
+
+std::string kcoach_mode()
+{
+	return preferences::get_str("kcoach_mode");
+}
+
+void set_kcoach_mode(const std::string& value)
+{
+	VALIDATE(!value.empty(), null_str);
+	preferences::set_str("kcoach_mode", value);
 }
 
 }

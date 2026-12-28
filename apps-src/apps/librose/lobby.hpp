@@ -357,7 +357,7 @@ public:
 		bool is_favor_user(int uid) const;
 		tlobby_user& favor_user(int uid) const;
 
-		bool is_valid_user(int uid) const { return users_.count(uid); }
+		bool is_valid_user23(int uid) const { return users_.count(uid); }
 
 		tlobby_user& get_user(int uid);
 		tlobby_user& insert_user(int uid, const std::string& nick, int cid);

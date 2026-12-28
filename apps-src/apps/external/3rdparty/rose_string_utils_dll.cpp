@@ -28,6 +28,8 @@
 #include "gettext.hpp"
 #include <algorithm>
 #include <iomanip>
+#include <chrono>
+#include <random>
 #include <SDL.h>
 
 #include <openssl/aes.h>
@@ -247,8 +249,12 @@ bool to_bool(const std::string& str, bool def, bool must_true)
 	return !must_true && str == "yes";
 }
 
-int64_t to_int64(const std::string& str, bool hex)
+int64_t to_int64(const std::string& str, bool hex, bool* valid)
 {
+	if (valid != nullptr) {
+		*valid = false;
+	}
+
 	if (str.empty()) {
 		return 0;
 	}
@@ -280,6 +286,9 @@ int64_t to_int64(const std::string& str, bool hex)
 		} else if (c_str[0] == '+') {
 			at = 1;
 		}
+		if (at == 1 && at == size) {
+			return 0;
+		}
 		for (; at < size; at ++) {
 			const char ch = c_str[at];
 			if (ch >= '0' && ch <= '9') {
@@ -291,6 +300,9 @@ int64_t to_int64(const std::string& str, bool hex)
 		ret *= flag;
 	}
 
+	if (valid != nullptr) {
+		*valid = true;
+	}
 	return ret;
 }
 
@@ -656,6 +668,102 @@ std::string UCS2_to_UTF8(const wchar_t ch)
 	return (char*)dst;
 }
 
+// Decode the first UTF-8 character into a UCS-2 code point.
+// Returns: >= 0  valid BMP code point (excluding the surrogate range; may include 0xFFFD)
+//          -1    invalid / truncated / overlong encoding / surrogate range / supplementary planes / empty string
+static inline int32_t UTF8_decode_UCS2(const uint8_t* p, size_t len)
+{
+    if (len == 0) return -1;
+
+    uint8_t c = p[0];
+    uint32_t cp;
+    int extra;
+
+    if (c < 0x80) {
+		// ASCII
+		return (int32_t)c;
+
+	} else if ((c & 0xE0) == 0xC0) { 
+		cp = c & 0x1F; 
+		extra = 1; 
+
+	} else if ((c & 0xF0) == 0xE0) {
+		cp = c & 0x0F; 
+		extra = 2; 
+
+	} else if ((c & 0xF8) == 0xF0) {
+		cp = c & 0x07; 
+		extra = 3;
+
+	} else {
+		// Invalid first byte
+		return -1;
+	}
+
+    if ((size_t)(1 + extra) > len) {
+		// truncated
+		return -1;
+	}
+
+    for (int j = 1; j <= extra; ++j) {
+        uint8_t b = p[j];
+        if ((b & 0xC0) != 0x80) {
+			// Invalid continuation byte.
+			return -1;
+		}
+        cp = (cp << 6) | (b & 0x3F);
+    }
+
+    // Overlong encoding / out of range / surrogate range /
+	// supplementary planes -> not representable
+    if ((extra == 1 && cp < 0x80)   ||
+        (extra == 2 && cp < 0x800)  ||
+        (extra == 3 && cp < 0x10000)||
+        cp > 0xFFFF                 ||
+        (cp >= 0xD800 && cp <= 0xDFFF)) {
+        return -1;
+	}
+
+    return (int32_t)cp;
+}
+
+uint16_t UTF8_to_UCS2_2(const std::string& utf8, bool* valid)
+{
+    int32_t cp = UTF8_decode_UCS2(
+        reinterpret_cast<const uint8_t*>(utf8.data()),
+        utf8.size());
+
+    if (cp < 0) {
+        if (valid) {
+			*valid = false;
+		}
+        return UINT16_C(0xFFFD);
+    }
+
+    if (valid) {
+		*valid = true;
+	}
+    return (uint16_t)cp;
+}
+
+int16_t UTF8_to_UCS2(const std::string& utf8, bool* valid)
+{
+	return (int16_t)UTF8_to_UCS2_2(utf8, valid);
+}
+
+// Get the byte length of the next UTF-8 character
+int utf8_char_len(unsigned char c)
+{
+    if ((c & 0x80) == 0) return 1;        // 0xxxxxxx
+    if ((c & 0xE0) == 0xC0) return 2;     // 110xxxxx
+    if ((c & 0xF0) == 0xE0) return 3;     // 1110xxxx
+    if ((c & 0xF8) == 0xF0) return 4;     // 11110xxx
+
+	if ((c & 0xFC) == 0xF8) return 5;     // 11110xxx
+	if ((c & 0xFE) == 0xFC) return 6;     // 11110xxx
+    return 0; // For invalid bytes, return a length of 0 to avoid an infinite loop.
+}
+
 // for utf8 continuation bytes must be rule: b7 must 1, b6 must 0.
 // caller must define some variable:
 // const uint8_t* data_ptr = (const uint8_t*)utf8str.c_str();
@@ -668,15 +776,21 @@ std::string UCS2_to_UTF8(const wchar_t ch)
 		} \
 	}
 
-size_t utf8str_len(const std::string& utf8str)
+size_t utf8str_len(const std::string& utf8str, int* last_pos)
 {
+	if (last_pos != nullptr) {
+		*last_pos = nposm;
+	}
+
 	size_t size = 0;
 	const int len = utf8str.size();
 	const uint8_t* data_ptr = (const uint8_t*)utf8str.c_str();
 	int pos = 0;
 	int continuation_pos;
+	int _last_pos = nposm;
 	for (; pos < len; ) {
 		uint8_t ch = data_ptr[pos];
+		_last_pos = pos;
 		if ((ch & 0x80) == 0) {
 			pos += 1;
 		} else if ((ch & 0xE0) == 0xC0) {
@@ -702,6 +816,11 @@ size_t utf8str_len(const std::string& utf8str)
 	if (pos != len) {
 		// utf8str isn't valid utf-8 format string
 		size = 0;
+		_last_pos = nposm;
+	}
+
+	if (last_pos != nullptr) {
+		*last_pos = _last_pos;
 	}
 
 	return size;
@@ -1069,6 +1188,355 @@ void utf8_iterator::update()
 
 		current_char = (current_char << 6) | (static_cast<unsigned char>(*c) & 0x3F);
 	}
+}
+
+std::string wstring_to_string(const wide_string &src)
+{
+	std::string ret;
+
+	try {
+		for(wide_string::const_iterator i = src.begin(); i != src.end(); ++i) {
+			unsigned int count;
+			wchar_t ch = *i;
+
+			// Determine the bytes required
+			count = 1;
+			if(ch >= 0x80)
+				count++;
+
+			Uint32 bitmask = 0x800;
+			for(unsigned int j = 0; j < 5; ++j) {
+				if(static_cast<Uint32>(ch) >= bitmask) {
+					count++;
+				}
+
+				bitmask <<= 5;
+			}
+
+			if(count > 6) {
+				throw invalid_utf8_exception();
+			}
+
+			if(count == 1) {
+				ret.push_back(static_cast<char>(ch));
+			} else {
+				for(int j = static_cast<int>(count) - 1; j >= 0; --j) {
+					unsigned char c = (ch >> (6 * j)) & 0x3f;
+					c |= 0x80;
+					if(j == static_cast<int>(count) - 1) {
+						c |= 0xff << (8 - count);
+					}
+					ret.push_back(c);
+				}
+			}
+
+		}
+
+		return ret;
+	}
+	catch (invalid_utf8_exception&) {
+		// "Invalid wide character string\n";
+		return ret;
+	}
+}
+
+std::string wchar_to_string(const wchar_t c)
+{
+	wide_string s;
+	s.push_back(c);
+	return wstring_to_string(s);
+}
+
+wide_string string_to_wstring(const std::string &src)
+{
+	wide_string res;
+
+	try {
+		utf8_iterator i1(src);
+		const utf8_iterator i2(utf8_iterator::end(src));
+
+		// Equivalent to res.insert(res.end(),i1,i2) which doesn't work on VC++6.
+		while(i1 != i2) {
+			res.push_back(*i1);
+			++i1;
+		}
+	}
+	catch (invalid_utf8_exception&) {
+		// "Invalid UTF-8 string: \"" << src << "\"\n";
+		return res;
+	}
+
+	return res;
+}
+
+std::string utf8str_insert(const std::string& src, const int from, const std::string& insert)
+{
+	if (insert.empty()) {
+		return src;
+	}
+	VALIDATE(from >= 0, null_str);
+	std::string ret;
+
+	utils::utf8_iterator it(src);
+	utils::utf8_iterator end = utils::utf8_iterator::end(src);
+	int at = 0;
+	for (; it != end; ++ it, at ++) {
+		if (at == from) {
+			ret.append(insert);
+		}
+		ret.append(it.substr().first, it.substr().second);
+	}
+	if (at == from) {
+		ret.append(insert);
+	}
+	return ret;
+}
+
+std::string utf8str_erase(const std::string& src, const int from, const int len)
+{
+	VALIDATE(from >= 0 && len > 0, null_str);
+	std::string ret;
+
+	utils::utf8_iterator it(src);
+	utils::utf8_iterator end = utils::utf8_iterator::end(src);
+	for (int at = 0; it != end; ++ it, at ++) {
+		if (at >= from && at < from + len) {
+			continue;
+		}
+		ret.append(it.substr().first, it.substr().second);
+	}
+	return ret;
+}
+
+std::string utf8str_substr(const std::string& src, const int from, const int len)
+{
+	VALIDATE(from >= 0 && len > 0, null_str);
+	std::string ret;
+
+	utils::utf8_iterator it(src);
+	utils::utf8_iterator end = utils::utf8_iterator::end(src);
+	for (int at = 0; it != end; ++ it, at ++) {
+		if (at >= from && at < from + len) {
+			ret.append(it.substr().first, it.substr().second);
+			continue;
+		}
+	}
+	return ret;
+}
+
+bool is_valid_idnumber(const std::string& value)
+{
+	const int size = value.size();
+	if (size != 18) {
+		return false;
+	}
+	const char* c_str = value.c_str();
+
+	int N = c_str[size - 1] != 'X'? size: size - 1;
+	int at = 0;
+	for (at = 0; at < N; at ++) {
+		char ch = c_str[at];
+		if (ch < '0' || ch > '9') {
+			return false;
+		}
+	}
+
+	// https://wenku.baidu.com/view/3078a435cf7931b765ce0508763231126edb7774.html
+	const int provinces[] = {
+		11, 12, 13, 14, 15,
+		21, 22, 23,
+		31, 32, 33, 34, 35, 36, 37,
+		41, 42, 43, 44, 45, 46,
+		50, 51, 52, 53, 54,
+		61, 62, 63, 64, 65,
+		71, 81, 82, 91 // foreign
+	};
+	N = sizeof(provinces) / sizeof(provinces[0]);
+	int province = utils::to_int(value.substr(0, 2));
+	for (at = 0; at < N; at ++) {
+		if (province == provinces[at]) {
+			break;
+		}
+	}
+	if (at == N) {
+		return false;
+	}
+
+	int year = utils::to_int(value.substr(6, 4));
+	if (year < 1900 || year > 2100) {
+		return false;
+	}
+
+	int month = utils::to_int(value.substr(10, 2));
+	if (month < 1 || month > 12) {
+		return false;
+	}
+
+	int day_limit[] = {31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31};
+	if ((year % 400 == 0) || ((year % 4 == 0) && (year % 100 != 0))) {
+		day_limit[1] = 29;
+	}
+
+	int day = utils::to_int(value.substr(12, 2));
+	N = sizeof(day_limit) / sizeof(day_limit[0]);
+	for (at = 0; at < N; at ++) {
+		if (day < 1 || day > day_limit[month - 1]) {
+			return false;
+		}
+	}
+
+	// verify check-charactor
+	int t = 0;
+	const int factor[] = {7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2};
+	for (at = 0; at < 17; at ++) {
+		t = t + utils::to_int(value.substr(at, 1)) * factor[at];
+	}
+	const int check_code[] = {'1', '0', 'X', '9', '8', '7', '6', '5', '4', '3', '2'};
+	N = sizeof(check_code) / sizeof(check_code[0]);
+	int factor_code = check_code[t % N];
+	int factor_code_in_idnumber = value.c_str()[17];
+	if (factor_code != factor_code_in_idnumber) {
+		return false;
+	}
+	return true;
+}
+
+// phone: Mobile number and phone number
+bool is_valid_phone(const std::string& phone)
+{
+	const int size = phone.size();
+	const int min_chars = 5; // 10086
+	if (size < min_chars) {
+		return false;
+	}
+	const char* c_str = phone.c_str();
+	for (int at = 0; at < size; at ++) {
+		if (!isdigit(c_str[at]) && c_str[at] != '-') {
+			return false;
+		}
+	}
+	return true;
+}
+
+// mobile: only mobile number
+bool is_valid_mobile(const std::string& mobile, bool china_only)
+{
+	VALIDATE(china_only, null_str);
+	// Mainland China mobile number: 11 digits, starting with 1, with the second digit being 3–9.
+	const int size = mobile.size();
+    if (size != 11) {
+		return false;
+	}
+
+	const char* c_str = mobile.c_str();
+    if (c_str[0] != '1') {
+		return false;
+	}
+
+    char second = c_str[1];
+    if (second < '3' || second > '9') {
+		return false;
+	}
+
+    for (int at = 0; at < size; at ++) {
+		if (!isdigit(c_str[at]) && c_str[at] != '-') {
+			return false;
+		}
+	}
+    return true;
+}
+
+bool is_valid_plateno(const std::string& plateno)
+{
+	if (plateno.empty()) {
+		return false;
+	}
+	const char* c_str = plateno.c_str();
+	if (strchr(c_str, '|') != nullptr) {
+		return false;
+	}
+	if (strchr(c_str, ',') != nullptr) {
+		return false;
+	}
+	return true;
+}
+
+std::string edge_desensitize_str(const std::string& str, int prefix_len, int postfix_len)
+{
+	VALIDATE(prefix_len >= 0 && postfix_len >= 0 && prefix_len + postfix_len > 0, null_str);
+	int stars = 0;
+
+	const int len = utils::utf8str_len(str);
+	if (len <= prefix_len + postfix_len) {
+		return str;
+	} else {
+		stars = len - prefix_len - postfix_len;
+	}
+
+	std::string ret;
+	if (prefix_len > 0) {
+		ret = utils::utf8str_substr(str, 0, prefix_len);
+	}
+	ret.append(std::string(stars, '*'));
+	if (postfix_len > 0) {
+		ret.append(utils::utf8str_substr(str, prefix_len + stars, postfix_len));
+	}
+	return ret;
+}
+
+std::string desensitize_idnumber(const std::string& idnumber)
+{
+	return edge_desensitize_str(idnumber, 3, 4);
+}
+
+std::string desensitize_phone(const std::string& phone)
+{
+	if (!is_valid_phone(phone)) {
+		// if it is invaoid phone, not blur.
+		return phone;
+	}
+	// chinese mobile is 11.
+	return edge_desensitize_str(phone, 3, 4);
+}
+
+std::string desensitize_name(const std::string& name)
+{
+	int len = utils::utf8str_len(name);
+	if (len < 2) {
+		return name;
+	}
+
+	const char* stars = "*";
+	const int stars_len = 1;
+	size_t size = 0;
+	len = name.size();
+	const uint8_t* data_ptr = (const uint8_t*)name.c_str();
+	int pos = 0;
+	for (; pos < len; ) {
+		uint8_t ch = data_ptr[pos];
+		if ((ch & 0x80) == 0) {
+			pos += 1;
+		} else if ((ch & 0xE0) == 0xC0) {
+			pos += 2;
+		} else if ((ch & 0xF0) == 0xE0) {
+			pos += 3;
+		} else if ((ch & 0xF8) == 0xF0) {
+			pos += 4;
+		} else if ((ch & 0xFC) == 0xF8) {
+			pos += 5;
+		} else if ((ch & 0xFE) == 0xFC) {
+			pos += 6;
+		} else {
+			VALIDATE(false, null_str);
+		}
+		size ++;
+		// now only first is orignal.
+		break;
+	}
+	std::string ret = name.substr(0, pos);
+	ret.append(stars, stars_len);
+
+	return ret;
 }
 
 //
@@ -2788,6 +3256,29 @@ std::string unique_untitle_name(const std::set<std::string>& existed_names, cons
 	return result;
 }
 
+int64_t unique_int64_id()
+{
+	// 1. 获取当前毫秒时间戳
+	int64_t now_ms = std::chrono::duration_cast<std::chrono::milliseconds>(
+		std::chrono::system_clock::now().time_since_epoch()).count();
+
+	// 2. 减去基准时间(保证高位数值不要太大，留足空间), 比如 2023-01-01 00:00:00 的毫秒值)
+	int64_t epoch = TIME_20230101UTC0_S * 1000;
+	int64_t ts = now_ms - epoch;
+
+	// 3. 生成 22 位纯随机数 (0 ~ 4194303)
+    // 注意：强烈建议使用 <random> 库，而不是传统的 rand()，以应对多线程并发
+	std::random_device rd;
+	std::mt19937 gen(rd());
+	std::uniform_int_distribution<int64_t> dis(0, (INT64_C(1) << 22) - 1);
+	int64_t random_part = dis(gen);
+
+	// 4. 组合：高 41 位是时间，低 22 位是纯随机数
+	int64_t session_id = (ts << 22) | random_part;
+
+	return session_id;
+}
+
 const std::string& landmark_name(int at)
 {
 	// VALIDATE(at >= 0 && at < mediapipe::kNumPoseLandmarks, null_str);
@@ -3070,6 +3561,14 @@ bool isvalid_utf8_name(const std::string& name, int min_chars, int max_chars)
 	return true;
 }
 
+bool is_valid_wkoscript_or_wkocourse_title(const std::string& title, int min_chars, int max_chars)
+{
+	if (!isvalid_utf8_name(title, min_chars, max_chars)) {
+		return false;
+	}
+	return true;
+}
+
 }
 
 namespace i18n {
@@ -3094,6 +3593,8 @@ std::string freq_msgstr(int msgid)
 		return _("from_no^Save File As");
 	} else if (msgid == msgid_save_file_as) {
 		return _("Save File As");
+	} else if (msgid == msgid_unsaved_changes) {
+		return _("Unsaved Changes");
 	}
 
 	return null_str;
@@ -3103,16 +3604,27 @@ std::string freq_msgstr_1str(int msgid, const std::string& str)
 {
 	utils::string_map symbols;
 	std::string msgstr;
-	if (msgid == msgid_not_logged_in) {
+	if (msgid == msgid_field_notempty_and_utf8str) {
+		const std::string& field = str;
+		symbols["field"] = field;
+
+		msgstr = vgettext2("\"$field\" must not be empty, and utf-8 format string.", symbols);
+
+	} else if (msgid == msgid_not_logged_in) {
 		const std::string& action = str;
 		symbols["action"] = action;
 
 		msgstr = vgettext2("Not logged in. Log in to $action.", symbols);
 
-	} else if (msgid == sent_xx_not_undone) {
+	} else if (msgid == msgid_sent_xx_not_undone) {
 		const std::string& xx = str;
 		symbols["xx"] = xx;
 		msgstr = vgettext2("Once the $xx is sent, it cannot be undone. Do you want to continue?", symbols);
+
+	} else if (msgid == msgid_insert_role) {
+		const std::string& role = str;
+		symbols["role"] = role;
+		msgstr = vgettext2("Insert $role", symbols);
 
 	}
 	return msgstr;
@@ -3129,6 +3641,14 @@ std::string freq_msgstr_2str(int msgid, const std::string& str1, const std::stri
 		symbols["name"] = name;
 
 		msgstr = vgettext2("Are you sure you want to delete $type '$name'?", symbols);
+
+	} else if (msgid == msgid_confirm_unsaved_changes) {
+		const std::string& name = str1;
+		const std::string& action = str2;
+
+		symbols["name"] = name;
+		symbols["action"] = action;
+		msgstr = vgettext2("You are currently editing $name's info. If you $action now, your changes will be lost.", symbols);
 	}
 	return msgstr;
 }

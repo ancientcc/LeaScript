@@ -38,7 +38,7 @@ SDL_bool linux_GetStat(const char* name, SDL_dirent* stat);
 SDL_bool linux_MakeDirectory(const char* dir);
 SDL_bool linux_DeleteFiles(const char* name);
 SDL_bool linux_DeleteFilesFast(const char* name, SDL_bool file);
-SDL_bool linux_CopyFiles(const char* src, const char* dst);
+SDL_bool linux_CopyFiles(const char* src, const char* dst, SDL_bool sync_data);
 SDL_bool linux_RenameFile(const char* oldname, const char* newname);
 SDL_bool linux_MoveFile(const char* src_name, const char* dest_name);
 SDL_bool linux_SetTimes(const char* name, time_t creation_time, time_t last_access_time, time_t last_write_time);

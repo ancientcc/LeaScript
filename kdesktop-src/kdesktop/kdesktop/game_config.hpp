@@ -15,7 +15,7 @@ enum {screenmode_scale, screenmode_min = screenmode_scale, screenmode_ratio, scr
 #define LOGS_PB_MAX_DAYS	2
 #define LOGS_PB_MAX_LOGS	300
 
-enum {LOGS_PB, KLINK_PB};
+enum {LOGS_PB, USERS_PB, KLINK_PB, DAY_WKOCOACHES_PB, CURR_WKOCOACH_PB};
 
 struct tvlog_cfg
 {
@@ -198,12 +198,17 @@ void set_currentremote(const std::string& value);
 bool landscape();
 void set_landscape(bool value);
 
+bool startupfromkcoach();
+void set_startupfromkcoach(bool value);
+
 int64_t event_time();
 void set_event_time(int64_t value);
 
 std::string vlog_cfg();
 void set_vlog_cfg(const std::string& value);
 
+std::string kcoach_mode();
+void set_kcoach_mode(const std::string& value);
 
 }
 

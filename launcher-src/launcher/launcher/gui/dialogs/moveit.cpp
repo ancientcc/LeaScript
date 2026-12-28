@@ -747,7 +747,7 @@ void tmoveit::click_generate_moveit_rsp(tbutton& widget)
 
 	const std::string rspfile = game_config::preferences_dir + "/moveit.rsp";
 	const std::string bundleid = "com.kos.launcher";
-	tsha1writer sha1file(rspfile, nposm, std::bind(&did_write_rsp_moveit2, _1, bundleid, std::ref(game_config::rose_version), clawgap_data, clawgaps, ikmids_data, yitems.size()));
+	tsha1writer sha1file(rspfile, nposm, false, std::bind(&did_write_rsp_moveit2, _1, bundleid, std::ref(game_config::rose_version), clawgap_data, clawgaps, ikmids_data, yitems.size()));
 	sha1file.write();
 
 	free(clawgap_data);

@@ -1018,7 +1018,7 @@ bool copy_root_files(const std::string& src, const std::string& dst, std::set<st
 			if (filter && !filter(src_ss.str())) {
 				continue;
 			}
-			ret = SDL_CopyFiles(src_ss.str().c_str(), dst_ss.str().c_str());
+			ret = SDL_CopyFiles(src_ss.str().c_str(), dst_ss.str().c_str(), SDL_FALSE);
 
 			if (!ret) {
 				break;

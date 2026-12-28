@@ -65,6 +65,7 @@ void update_7size(int default_size);
 // using tintegrate
 surface get_rendered_text(const std::string& text, int maximum_width = 0, int font_size = SIZE_DEFAULT, const SDL_Color& color = NORMAL_COLOR, bool editable = false);
 tpoint get_rendered_text_size(const std::string& text, int maximum_width = 0, int font_size = SIZE_DEFAULT, const SDL_Color& color = NORMAL_COLOR, bool editable = false);
+SDL_Point calculate_chinese_chars_size(int font_size, int chars);
 int calculate_best_chinese_chars(int width, int font_size);
 // @get_rendered_text2 is copy from get_rendered_text, is use for @rose_get_rendered_text.
 // In order to save one constructor of @surface.

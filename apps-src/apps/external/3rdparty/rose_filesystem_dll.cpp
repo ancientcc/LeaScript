@@ -197,11 +197,16 @@ int tfile::replace_string(int fsize, const std::vector<std::pair<std::string, st
 }
 
 const std::string backup_postfix = ".bak";
+const std::string tmp_postfix = ".tmp";
 
 void backup_did_file_write_simple(const std::string& file, int backup_type)
 {
-	const std::string& bak_name = file + backup_postfix;
-	SDL_CopyFiles(file.c_str(), bak_name.c_str());
+	const std::string bak_name = file + backup_postfix;
+	const std::string tmp_name = bak_name + tmp_postfix;
+	SDL_bool ret = SDL_CopyFiles(file.c_str(), tmp_name.c_str(), SDL_TRUE);
+	if (ret) {
+		SDL_RenameFile(tmp_name.c_str(), utils::extract_file(bak_name).c_str());
+	}
 }
 
 fbackup_did_file_write backup_did_file_write = backup_did_file_write_simple;
@@ -332,9 +337,10 @@ int64_t tsha1reader::verify_sha1(tfile& file)
 	return memcmp(md, file.data, SHA_DIGEST_LENGTH) == 0? fsize - SHA_DIGEST_LENGTH: nposm;
 }
 
-tbakwriter::tbakwriter(const std::string& src_name, int backup_type, const std::function<bool (tfile& file)>& did_write, const std::function<bool ()>& did_pre_write)
+tbakwriter::tbakwriter(const std::string& src_name, int backup_type, bool sync_data, const std::function<bool (tfile& file)>& did_write, const std::function<bool ()>& did_pre_write)
 	: src_name_(src_name)
 	, backup_type_(backup_type)
+	, sync_data_(sync_data)
 	, did_pre_write_(did_pre_write)
 	, did_write_(did_write)
 {
@@ -342,6 +348,9 @@ tbakwriter::tbakwriter(const std::string& src_name, int backup_type, const std::
 	VALIDATE(did_write_ != NULL, null_str);
 	if (backup_type != nposm) {
 		bak_name_ = src_name_ + backup_postfix;
+	}
+	if (sync_data) {
+		tmp_name_ = src_name + tmp_postfix;
 	}
 }
 
@@ -353,16 +362,26 @@ bool tbakwriter::write()
 	}
 
 	if (continue_write) {
-		tfile file(src_name_, GENERIC_WRITE, CREATE_ALWAYS);
+		const std::string& filename = tmp_name_.empty()? src_name_: tmp_name_;
+		tfile file(filename, GENERIC_WRITE, CREATE_ALWAYS);
 		VALIDATE(file.valid(), null_str);
 
 		if (!did_write_(file)) {
 			file.close();
-			SDL_DeleteFiles(src_name_.c_str());
+			SDL_DeleteFiles(filename.c_str());
 			return false;
 		}
+		if (sync_data_) {
+			posix_fflush(file.fp);
+		}
+
 	} else {
 		return true;
+	}
+
+	VALIDATE(continue_write, null_str);
+	if (!tmp_name_.empty()) {
+		SDL_RenameFile(tmp_name_.c_str(), utils::extract_file(src_name_).c_str());
 	}
 
 	if (backup_type_ != nposm) {
@@ -381,12 +400,13 @@ bool tbakwriter::write()
 bool tsha1writer::write()
 {
 	{
-		tfile file(src_name_, GENERIC_WRITE, CREATE_ALWAYS);
+		const std::string& filename = tmp_name_.empty()? src_name_: tmp_name_;
+		tfile file(filename, GENERIC_WRITE, CREATE_ALWAYS);
 		VALIDATE(file.valid(), null_str);
 
 		if (!did_write_(file)) {
 			file.close();
-			SDL_DeleteFiles(src_name_.c_str());
+			SDL_DeleteFiles(filename.c_str());
 			return false;
 		}
 
@@ -409,6 +429,13 @@ bool tsha1writer::write()
 		SHA1_Final(md, &ctx);
 		OPENSSL_cleanse(&ctx, sizeof(ctx));
 		posix_fwrite(file.fp, md, SHA_DIGEST_LENGTH);
+
+		if (sync_data_) {
+			posix_fflush(file.fp);
+		}
+	}
+	if (!tmp_name_.empty()) {
+		SDL_RenameFile(tmp_name_.c_str(), utils::extract_file(src_name_).c_str());
 	}
 
 	if (backup_type_ != nposm) {
@@ -421,7 +448,7 @@ bool tsha1writer::write()
 
 		if (require_copy) {
 			// make sure at more one file for writting.
-			// SDL_CopyFiles(src_name_.c_str(), bak_name_.c_str());
+			// SDL_CopyFiles(src_name_.c_str(), bak_name_.c_str(), SDL_FALSE);
 			backup_did_file_write(src_name_, backup_type_);
 		}
 	}
@@ -485,7 +512,22 @@ time_t file_3times(const std::string& fname, time_t* creation_time, time_t* last
 	return dirent.mtime;
 }
 
-std::string get_saves_logs_path()
+std::string get_saves_fans_dir()
+{
+	return game_config::preferences_dir + "/saves/health";
+}
+
+std::string get_saves_health_dir()
+{
+	return game_config::preferences_dir + "/saves/health";
+}
+
+std::string get_saves_health_tmp_dir()
+{
+	return game_config::preferences_dir + "/saves/health/tmp";
+}
+
+std::string get_saves_logs_dir()
 {
 	return game_config::preferences_dir + "/saves/logs";
 }

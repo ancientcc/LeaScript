@@ -82,7 +82,7 @@ bool calc_surf_landmarks(mediapipe::tpose_tracking_api& api, const surface& surf
 	return landmarks_valid;
 }
 
-std::string handle_browse_file(bool read_only, const std::string& _title, const std::string& ext_name)
+std::string handle_browse_file(const std::string& working_dir, bool read_only, const std::string& _title, const std::string& ext_name)
 {
 	std::string title = _title;
 	std::string open;
@@ -98,19 +98,16 @@ std::string handle_browse_file(bool read_only, const std::string& _title, const 
 	}
 	VALIDATE(!title.empty(), null_str);
 
-	const std::string khome_wokoscript = game_config::preferences_dir + "/aplt_leagor_khome__documents/wkoscript";
-	// std::string initial = utils::extract_directory(preferences::last_wkoscript_file());
 	std::string initial = preferences::last_browse_file_path();
 	if (initial.empty() || !SDL_IsDirectory(initial.c_str())) {
-		initial = khome_wokoscript;
+		initial = working_dir;
 	}
 	if (!SDL_IsDirectory(initial.c_str())) {
-		// initial = upload_path_;
 		initial = game_config::preferences_dir;
 	}
 
 	gui2::tbrowse::tparam param(gui2::tbrowse::TYPE_FILE, read_only, initial, title, open);
-	param.extra = gui2::tbrowse::tentry(khome_wokoscript, _("kHome"), "misc/dir_res.png");
+	param.extra = gui2::tbrowse::tentry(working_dir, _("Working directory"), "misc/dir_res.png");
 
 	{
 		gui2::tbrowse dlg(param, false);
@@ -133,9 +130,11 @@ std::string handle_browse_file(bool read_only, const std::string& _title, const 
 	return param.result;
 }
 
-std::string handle_browse_file2(bool wkoscript, bool read_only, const std::string& title, bool set_pref)
+std::string handle_browse_file2(const aplt::tapplet& working_aplt, bool wkoscript, bool read_only, const std::string& title, bool set_pref)
 {
-	std::string filename = handle_browse_file(read_only, title, "cfg");
+	const std::string working_dir = wkoscript? working_aplt.wkoscript_dir(false): working_aplt.wkocourse_dir(false);
+	std::string filename = handle_browse_file(working_dir, read_only, title, "cfg");
+
 	if (!filename.empty() && set_pref) {
 		if (wkoscript) {
 			preferences::set_last_wkoscript_file(filename);
@@ -144,36 +143,16 @@ std::string handle_browse_file2(bool wkoscript, bool read_only, const std::strin
 			preferences::set_last_wkocourse_file(filename);
 		}
 	}
+
 	return filename;
 }
 
-bool is_valid_wkoscript_or_wkocoruse_path(bool wkoscript, const std::string& path)
+bool is_same_full_path(const std::string& full_path1, const std::string full_path2)
 {
-	std::string path2 = utils::normalize_path(path);
+	const std::string path1 = utils::lowercase(utils::normalize_path(full_path1));
+	const std::string path2 = utils::lowercase(utils::normalize_path(full_path2));
 
-	size_t pos = path2.find(game_config::preferences_dir);
-	if (pos != 0) {
-		return false;
-	}
-	std::vector<std::string> v_str = utils::split(path2.substr(game_config::preferences_dir.size() + 1), '/');
-	if (v_str.size() != 2) {
-		return false;
-	}
-
-	const std::string dir_name = wkoscript? "wkoscript": "wkocourse";
-	if (v_str[1] != dir_name) {
-		return false;
-	}
-
-	// aplt_leagor_khome__documents/wkoscript
-	// aplt_leagor_khomelua__documents/wkocourse
-	int type = wkoscript? aplt::bundleid_leagor_khome: aplt::bundleid_leagor_khomelua;
-
-	std::string aplt_documents = utils::join_app_prefix_id(bundleid_2_lua_bundleid(aplt::get_bundleid(type)), "documents");
-	if (v_str[0] != aplt_documents) {
-		return false;
-	}
-	return true;
+	return path2 == path1;
 }
 
 
@@ -650,7 +629,7 @@ void mkscript_controller::tstretch_helper::stretch(tdraw_item_C& sel_obj, const 
 }
 
 mkscript_controller::mkscript_controller(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, const config& app_cfg, CVideo& video,
-	int sdl_field_small_font_size, const std::string& saves_courseware_dir, std::string& wkoscript_dir)
+	int sdl_field_small_font_size, const std::string& saves_courseware_dir, const aplt::tapplet& working_aplt)
 	: base_controller(SDL_GetTicks(), app_cfg, video)
 	, rdpd_mgr_(rdpd_mgr)
 	, pble_(pble)
@@ -658,7 +637,8 @@ mkscript_controller::mkscript_controller(net::trdpd_manager& rdpd_mgr, tpble2& p
 	, sdl_field_small_font_size_(sdl_field_small_font_size)
 	, upload_path_(saves_courseware_dir + "/upload")
 	, download_path_(saves_courseware_dir + "/download")
-	, wkoscript_dir_(wkoscript_dir)
+	, working_aplt_(working_aplt)
+	, wkoscript_dir_(working_aplt.wkoscript_dir(false))
 	, shape_types_({
 		{visio::shape_voice_state, visio::tshape(visio::shape_voice_state, "misc/shape_voice_state.png", _("shape^voice state"))},
 		{visio::shape_pose_state, visio::tshape(visio::shape_pose_state, "misc/shape_pose_state_time.png", _("shape^pose state"))},
@@ -670,7 +650,7 @@ mkscript_controller::mkscript_controller(net::trdpd_manager& rdpd_mgr, tpble2& p
 		{file_new_from_benchmark, _("file^From benchmark...")},
 		{file_new_empty, _("file^Empty script")},
 		{file_open, _("file^Open")},
-		{file_save_as, _("file^Save as")},
+		// {file_save_as, _("file^Save as")},
 		{file_exit, _("file^Exit")},
 	})
 	, max_draw_items_(512)
@@ -1267,11 +1247,7 @@ void mkscript_controller::draw_flowchart_from_script(const std::string& filename
 	update_title_label();
 
 	const std::string path = utils::extract_directory(filename);
-	bool valid = is_valid_wkoscript_or_wkocoruse_path(true, path);
-	if (valid) {
-		wkoscript_dir_ = path;
-		preferences::set_wkoscript_dir(path);
-	}
+	bool valid = is_same_full_path(path, wkoscript_dir_);
 	update_status_label(valid);
 }
 
@@ -2169,7 +2145,7 @@ void mkscript_controller::handle_file_op(int sel)
 		gui_->show_context_menu();
 
 	} else if (sel == file_open) {
-		const std::string filename = handle_browse_file2(true, true, null_str, false);
+		const std::string filename = handle_browse_file2(working_aplt_, true, true, null_str, false);
 		if (filename.empty()) {
 			return;
 		}
@@ -2177,10 +2153,14 @@ void mkscript_controller::handle_file_op(int sel)
 		open_cfg_file_bh(filename);
 
 	} else if (sel == file_save_as) {
+		// The same filename must be kept; it would be better to force users to copy it manually. 
+		// This feature is currently disabled.
+		VALIDATE(false, null_str);
+
 		if (wkoscript_dirty() && !handle_pre_save()) {
 			return;
 		}
-		std::string filename = handle_browse_file2(true, false, null_str, true);
+		std::string filename = handle_browse_file2(working_aplt_, true, false, null_str, true);
 		if (filename.empty()) {
 			return;
 		}
@@ -2722,7 +2702,7 @@ void mkscript_controller::click_setting()
 	} else {
 		VALIDATE(state2.track_pose.valid(), null_str);
 		{
-			gui2::tpose_state2 dlg(rdpd_mgr_, pble_, privacy_, state2, tmp_script_.state_names, preset_poses_,
+			gui2::tpose_state2 dlg(rdpd_mgr_, pble_, privacy_, working_aplt_, state2, tmp_script_.state_names, preset_poses_,
 				sdl_field_small_font_size_, script_.build_phase_surf_dir(wkoscript_dir_));
 			dlg.show();
 			if (dlg.get_retval() != gui2::twindow::OK) {
@@ -3083,7 +3063,7 @@ void mkscript_controller::click_add_to_working_dir()
 			return;
 		}
 	}
-	SDL_CopyFiles(filename_.c_str(), new_filename.c_str());
+	SDL_CopyFiles(filename_.c_str(), new_filename.c_str(), SDL_FALSE);
 
 	VALIDATE(!wkoscript_dirty(), null_str);
 	open_cfg_file_bh(new_filename);

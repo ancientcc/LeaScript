@@ -431,15 +431,20 @@ uint32_t decode_color(const std::string& color)
 	return result;
 }
 
-std::string encode_color(const uint32_t argb)
+std::string encode_uint32_color(const uint32_t argb)
 {
-	SDL_Color result = uint32_to_color(argb);
-	std::stringstream ss;
-	ss << (int)result.a << ", " << (int)result.r << ", " << (int)result.g << ", " << (int)result.b;
-	return ss.str();
+	return encode_SDL_color(uint32_to_color(argb));
 }
 
-SDL_Color uint32_to_color(const Uint32 argb)
+std::string encode_SDL_color(const SDL_Color& argb)
+{
+	char buf[64];
+	int msg_len = SDL_snprintf(buf, sizeof(buf), "%i, %i, %i, %i",
+		int(argb.a), int(argb.r), int(argb.g), int(argb.b));
+	return buf;
+}
+
+SDL_Color uint32_to_color(const uint32_t argb)
 {
 	SDL_Color result;
 	result.r = (0x00FF0000 & argb) >> 16;
@@ -3685,7 +3690,7 @@ std::string join_to_log_msg(int64_t ts, const std::string& devicename, const std
 	ss << desc;
 	char filename[256];
 	int at = 0;
-	const std::string logs_path = get_saves_logs_path();
+	const std::string logs_path = get_saves_logs_dir();
 	for (std::vector<timage_pair>::const_iterator it = images.begin(); it < images.end(); ++ it, at ++) {
 		const timage_pair& image = *it;
 		// save it to local disk

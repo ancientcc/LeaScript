@@ -33,6 +33,7 @@ class tresult;
 }
 
 enum {moveit_op_grasp, moveit_op_press_top, moveit_op_press_middle, moveit_op_count};
+enum {health_type_dat = 0x1, health_type_pb = 0x2};
 
 namespace aplt {
 
@@ -1530,12 +1531,204 @@ public:
 	int active_day_at;
 };
 
+class LIB3RDPARTY_DECL tbody_part
+{
+public:
+	tbody_part(const std::string& id, const std::string& name, const std::string& note)
+		: id(id)
+		, name(name)
+		, note(note)
+	{
+		VALIDATE(!id.empty(), null_str);
+		VALIDATE(!name.empty(), null_str);
+		VALIDATE(!note.empty(), null_str);
+	}
+
+public:
+	std::string id;
+	std::string name;
+	std::string note;
+};
+extern LIB3RDPARTY_DECL std::map<std::string, tbody_part> body_parts;
+extern LIB3RDPARTY_DECL std::vector<std::string> body_parts_vec;
+
+class LIB3RDPARTY_DECL ttarget_muscle
+{
+public:
+	ttarget_muscle(const std::string& id, const std::string& name, const std::string& anatomical)
+		: id(id)
+		, name(name)
+		, anatomical(anatomical)
+	{
+		VALIDATE(!id.empty(), null_str);
+		VALIDATE(!name.empty(), null_str);
+		VALIDATE(!anatomical.empty(), null_str);
+	}
+
+public:
+	std::string id;
+	std::string name;
+	std::string anatomical;
+};
+extern LIB3RDPARTY_DECL std::map<std::string, ttarget_muscle> target_muscles;
+extern LIB3RDPARTY_DECL std::vector<std::string> target_muscles_vec;
+
+enum {ex_phase_prep, ex_phase_workout, ex_phase_summary, ex_phase_count};
+extern LIB3RDPARTY_DECL const std::map<int, tcode2> ex_phases;
+
+class LIB3RDPARTY_DECL texercise_tpl
+{
+public:
+	texercise_tpl()
+	{
+		clear();
+	}
+
+	bool from_cfg(const config& cfg);
+
+	void clear()
+	{
+		id.clear();
+		name.clear();
+		phases.clear();
+
+		weight_kg = float_nposm;
+		weight_step = float_nposm;
+		reps = nposm;
+		duration_sec = nposm;
+		duration_step = nposm;
+
+		body_parts.clear();
+	}
+	
+private:
+	void did_from_cfg_quited(const std::string& err_msg);
+
+public:
+	std::string id;
+	std::string name;
+	std::set<int> phases;
+
+	float weight_kg;
+	float weight_step;
+	int reps;
+	int duration_sec;
+	int duration_step;
+
+	std::set<std::string> body_parts;
+};
+extern LIB3RDPARTY_DECL std::map<std::string, texercise_tpl> exercise_tpls;
+
+class LIB3RDPARTY_DECL tread_kcoach_tpls_lock
+{
+public:
+	tread_kcoach_tpls_lock(const std::string& filename, bool recover);
+	~tread_kcoach_tpls_lock();
+
+public:
+	const std::string filename;
+	bool recover;
+
+	enum {loc_res, loc_user_data, loc_aplt, loc_count};
+	int loc;
+	const std::map<int, tcode3> locs;
+	config top_cfg;
+
+private:
+	const std::map<std::string, texercise_tpl> orig_exercise_tpls;
+};
+
+class LIB3RDPARTY_DECL tchip_tpl
+{
+public:
+	tchip_tpl()
+	{
+		clear();
+	}
+
+	bool from_cfg(const config& cfg);
+
+	void clear()
+	{
+		type = nposm;
+		id.clear();
+		name.clear();
+		set.clear();
+		vec.clear();
+	}
+
+public:
+	int type;
+	std::string id;
+	std::string name;
+	std::set<std::string> set;
+	std::vector<std::string> vec;
+};
+
+enum {chip_common, chip_sleep_quality, chip_pain, chip_ex_note, chip_status, chip_performance, chip_homework};
+extern LIB3RDPARTY_DECL const std::map<int, tcode2> freq_chip_types;
+
+extern LIB3RDPARTY_DECL std::map<int, tchip_tpl> freq_chip_tpls;
+
+class LIB3RDPARTY_DECL twkotrain_goal
+{
+public:
+	twkotrain_goal()
+	{
+		clear();
+	}
+
+	bool from_cfg(const config& cfg);
+
+	void clear()
+	{
+		id.clear();
+		name.clear();
+		set.clear();
+		vec.clear();
+	}
+
+public:
+	std::string id;
+	std::string name;
+	std::set<std::string> set;
+	std::vector<std::string> vec;
+};
+extern LIB3RDPARTY_DECL std::map<std::string, twkotrain_goal> wkotrain_goals;
+extern LIB3RDPARTY_DECL std::vector<std::string> wkotrain_goals_vec;
+
+class LIB3RDPARTY_DECL twkonote_example
+{
+public:
+	twkonote_example()
+	{
+		clear();
+	}
+
+	bool from_cfg(const config& cfg);
+
+	void clear()
+	{
+		goal.clear();
+		prep_note.clear();
+		summary_note.clear();
+	}
+
+public:
+	std::string goal;
+	std::string prep_note;
+	std::string summary_note;
+};
+extern LIB3RDPARTY_DECL std::map<std::string, twkonote_example> wkonote_examples;
+
 //
 // health
 //
 #define MAX_HEALTH_DAYS 30
 
-LIB3RDPARTY_DECL std::string health_dat_filename_from_ts(time_t t);
+LIB3RDPARTY_DECL std::string health_filename_from_ts(time_t t, int type);
+#define health_dat_filename_from_ts(t)	health_filename_from_ts(t, health_type_dat)
+#define health_pb_filename_from_ts(t)	health_filename_from_ts(t, health_type_pb)
 
 #define WKO_MAX_PHASE_COUNT		2
 

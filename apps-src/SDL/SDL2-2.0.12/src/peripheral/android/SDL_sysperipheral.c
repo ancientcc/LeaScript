@@ -537,8 +537,9 @@ SDL_bool SDL_IsScreenRecording(void)
 	return Android_IsScreenRecording();
 }
 
-static IAPPurchaseCallback IAP_callback = NULL;
-static void* IAP_userdata = NULL;
+IAPPurchaseCallback IAP_callback = NULL;
+void* IAP_userdata = NULL;
+int IAP_transaction_id = 0;
 
 void SDL_IAP_SetCallback(IAPPurchaseCallback callback, void* userdata)
 {
@@ -552,7 +553,8 @@ void SDL_IAP_Purchase(const char* productID, int transactionId)
 {
 	SDL_Log("%u tid(%" PRId64 ") SDL_IAP_Purchase(productID: %s, transactionId: %i)", 
 		SDL_GetTicks(), SDL_ThreadID(), productID, transactionId);
-	// IAP_callback(1, productID, transactionId, "transaction.jwsRepresentation", IAP_userdata);
+
+	IAP_transaction_id = transactionId;
 	Android_PayWithAlipay(productID);
 }
 

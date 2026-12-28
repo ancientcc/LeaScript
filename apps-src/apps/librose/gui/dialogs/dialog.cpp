@@ -22,6 +22,7 @@
 #include "gui/widgets/toggle_button.hpp"
 #include "gui/widgets/text_box.hpp"
 #include "gui/widgets/listbox.hpp"
+#include "gui/widgets/chip_group.hpp"
 #include "gui/widgets/window.hpp"
 #include "gui/dialogs/visual_layout.hpp"
 #include "gui/dialogs/edit_box.hpp"
@@ -607,6 +608,36 @@ void tdialog::OnMessage(rtc::Message* msg)
 		if (pdata->listbox.rows() > 0) {
 			pdata->listbox.scroll_to_row2(pdata->listbox.rows() - 1);
 		}
+		delete pdata;
+
+	} else if (msg->message_id == POST_MSG_CHIP_GROUP_IMMEDIATE_DRAW) {
+		tmsg_data_chip_group_immediate_draw* pdata = static_cast<tmsg_data_chip_group_immediate_draw*>(msg->pdata);
+		pdata->group.do_immediate_draw();
+		
+		delete pdata;
+
+	} else if (msg->message_id == POST_MSG_CHIP_GROUP_CHIP_CLICKED) {
+		tmsg_data_chip_group_chip_clicked* pdata = static_cast<tmsg_data_chip_group_chip_clicked*>(msg->pdata);
+		pdata->group.do_chip_clicked(pdata->chip_at);
+		
+		delete pdata;
+
+	} else if (msg->message_id == POST_MSG_CHIP_GROUP_CHIP_SEL_CHANGED) {
+		tmsg_data_chip_group_chip_sel_changed* pdata = static_cast<tmsg_data_chip_group_chip_sel_changed*>(msg->pdata);
+		pdata->group.do_chip_sel_changed(pdata->chip_at);
+		
+		delete pdata;
+
+	} else if (msg->message_id == POST_MSG_CHIP_GROUP_REPORT_ITEM_CHANGED) {
+		tmsg_data_chip_group_report_item_changed* pdata = static_cast<tmsg_data_chip_group_report_item_changed*>(msg->pdata);
+		pdata->group.do_report_item_changed(pdata->chip_at);
+		
+		delete pdata;
+
+	} else if (msg->message_id == POST_MSG_CHIP_GROUP_CHIP_WILL_ERASE) {
+		tmsg_data_chip_group_chip_will_erase* pdata = static_cast<tmsg_data_chip_group_chip_will_erase*>(msg->pdata);
+		pdata->group.do_chip_will_erase(pdata->chip_at);
+		
 		delete pdata;
 
 	} else {

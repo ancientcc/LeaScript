@@ -53,7 +53,7 @@ using namespace std::placeholders;
 
 namespace aplt {
 
-const version_info min_aplt_rose_ver("1.0.1-20261030");
+const version_info min_aplt_rose_ver("1.0.1-20261228");
 
 const std::string file_launcher_android = "launcher.android";
 const std::string file_kdesktop_android = "kdesktop.android";
@@ -160,6 +160,10 @@ void initial()
 		aplt::tbuildin(aplt::builtinid_task, "misc/builtinid_task.png", _("fakeid^Task"))));
 	all_fake_applets.insert(std::make_pair(aplt::builtinid_artifact, 
 		aplt::tbuildin(aplt::builtinid_artifact, "misc/builtinid_artifact.png", _("fakeid^Artifact"))));
+	all_fake_applets.insert(std::make_pair(aplt::builtinid_usermgr,
+		aplt::tbuildin(aplt::builtinid_usermgr, "misc/builtinid_usermgr.png", _("fakeid^User manager"))));
+	all_fake_applets.insert(std::make_pair(aplt::builtinid_kcoach,
+		aplt::tbuildin(aplt::builtinid_kcoach, "misc/builtinid_kcoach.png", _("fakeid^kCoach"))));
 	all_fake_applets.insert(std::make_pair(aplt::builtinid_mkscript, 
 		aplt::tbuildin(aplt::builtinid_mkscript, "misc/builtinid_mkscript.png", _("fakeid^Make script"))));
 	all_fake_applets.insert(std::make_pair(aplt::builtinid_mkcourse,
@@ -404,6 +408,14 @@ void initial()
 	SDL_snprintf(base_subtask_states[aplt::sts_idle], sizeof(base_subtask_states[aplt::sts_idle]), "%s", _("sts^Idle"));
 	SDL_snprintf(base_subtask_states[aplt::sts_preempted], sizeof(base_subtask_states[aplt::sts_preempted]), "%s", _("Preempted"));
 	VALIDATE(sizeof(base_subtask_states) / sizeof(base_subtask_states[0]) == aplt::sts_count, null_str);
+
+	genders_msgstr.insert(std::make_pair(SDL_GenderUnknown, 
+		tcode3(SDL_GenderUnknown, "unknown", _("Unknown"))));
+	genders_msgstr.insert(std::make_pair(SDL_GenderMale, 
+		tcode3(SDL_GenderMale, "male", _("Male"))));
+	genders_msgstr.insert(std::make_pair(SDL_GenderFemale, 
+		tcode3(SDL_GenderFemale, "female", _("Female"))));
+	VALIDATE(genders_msgstr.size() == 3, null_str);
 
 	net::initial();
 }

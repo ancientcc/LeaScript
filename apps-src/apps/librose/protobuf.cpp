@@ -108,7 +108,7 @@ void write_sha1pb(const std::string& filepath, ::google::protobuf::MessageLite* 
 {
 	if (dbg_timingpb) {
 		{
-			tsha1writer writer(filepath, backup_type, std::bind(&did_write_sha1pb, _1, lite));
+			tsha1writer writer(filepath, backup_type, false, std::bind(&did_write_sha1pb, _1, lite));
 			writer.write();
 		}
 
@@ -120,8 +120,17 @@ void write_sha1pb(const std::string& filepath, ::google::protobuf::MessageLite* 
 		SDL_Log("{dbg_timingpb}write_sha1pb, filepath2(%s) --> fsize(%i)", filepath2.c_str(), fsize2);
 		return;
 	}
+/*
+	std::string filepath_tmp = filepath + ".tmp";
+	const bool sync_data = true;
+	tsha1writer writer(filepath_tmp, backup_type, sync_data, std::bind(&did_write_sha1pb, _1, lite));
+	writer.write();
 
-	tsha1writer writer(filepath, backup_type, std::bind(&did_write_sha1pb, _1, lite));
+	const std::string desire_short_file = utils::extract_file(filepath);
+	SDL_RenameFile(filepath_tmp.c_str(), desire_short_file.c_str());
+*/
+	const bool sync_data = true;
+	tsha1writer writer(filepath, backup_type, sync_data, std::bind(&did_write_sha1pb, _1, lite));
 	writer.write();
 }
 

@@ -18,7 +18,7 @@
 
 #define WKO_MAX_CHECKIN_GAP_DAYS	10
 
-int64_t start_of_file_day_from_filename(const std::string& filename, bool* is_bak_ptr);
+int64_t start_of_file_day_from_filename(const std::string& filename, uint32_t health_type, bool* is_bak_ptr);
 
 namespace aplt {
 
@@ -108,7 +108,8 @@ struct twko_tlv_header_C
 	int32_t length;
 };
 
-#define WKO_MAX_COMMENTBYTES	95
+#define WKO_MAX_QUESTIONBYTES	127
+#define WKO_MAX_COMMENTBYTES	127
 
 struct twko_tlv_history_C
 {
@@ -133,9 +134,9 @@ struct twko_tlv_history_C
 	char id[48];
 	char aplt[RSP_MAXBUNDLEIDBYTES + 1];
 	int final_state_at;
+	char question[WKO_MAX_QUESTIONBYTES + 1];
 	char comment[WKO_MAX_COMMENTBYTES + 1];
-	uint8_t reserved5[32];
-	// uint8_t reserved5[128];
+	uint8_t reserved5[128];
 };
 
 enum {wko_tlv_type_history, wko_tlv_type_count};
@@ -187,7 +188,7 @@ public:
 
 #pragma pack()
 
-	thealth(const std::string& launcher_user_dir);
+	thealth();
 	~thealth();
 
 	const std::string& me_health_dir() const { return me_health_dir_; }
@@ -383,6 +384,7 @@ public:
 		twko_tlv_history_C history;
 		std::string id;
 		std::string aplt;
+		std::string question;
 		std::string comment;
 	};
 
@@ -514,6 +516,7 @@ public:
 	std::string wkorevise_import(const twkorevise& revise) const;
 	bool wkorevise_import_from_string(const std::string& str) const;
 	bool wkorevise_import_from_file(const std::string& filename) const;
+	std::string do_question_or_comment(bool is_question, int64_t ts, const std::string& id2, const std::string& revise_msg) const;
 
 private:
 	void evaluate_start_of_today();
@@ -609,8 +612,8 @@ private:
 	bool did_load_old_header_health_dat(tfile& file, int64_t dsize, thealth_result& result) const;
 
 private:
-	const std::string& launcher_user_dir_;
 	const std::string me_health_dir_;
+	const std::string fans_dir_;
 	std::string curr_health_dir_;
 	const std::string slash_health_;
 	const int max_save_days_;

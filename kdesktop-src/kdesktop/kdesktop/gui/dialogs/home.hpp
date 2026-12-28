@@ -112,6 +112,7 @@ private:
 	// more layer
 	void app_did_login_status_changed(bool login) override { did_login_status_changed(login); }
 	void click_syncapplets(tbutton& widget);
+	void did_startup_from_kcoach_changed(ttoggle_button& widget);
 	void click_me_upgrade(tbutton& widget);
 	void click_me_icon(tbutton& widget);
 

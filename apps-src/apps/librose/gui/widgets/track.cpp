@@ -7,6 +7,8 @@
 #include "gui/widgets/settings.hpp"
 #include "gui/widgets/window.hpp"
 #include "gui/widgets/timer.hpp"
+#include "gui/widgets/scroll_container.hpp"
+#include "gui/widgets/spacer.hpp"
 
 using namespace std::placeholders;
 
@@ -45,7 +47,16 @@ ttrack::tdraw_lock::tdraw_lock(SDL_Renderer* renderer, ttrack& widget)
 
 	const SDL_Rect rect = widget.get_draw_rect();
 	SDL_RenderGetClipRect(renderer, &original_clip_rect_);
-	SDL_RenderSetClipRect(renderer, widget_.float_widget_? nullptr: &rect);
+
+	SDL_Rect new_clip_rect = rect;
+	if (!SDL_RectEmpty(&original_clip_rect_)) {
+		new_clip_rect = intersect_rects(original_clip_rect_, rect);
+	} else {
+		// if before call SDL_RenderSetClipRect(renderer, nullptr), 
+		// original_clip_rect_ will be {0, 0, 0, 0}.
+	}
+
+	SDL_RenderSetClipRect(renderer, widget_.float_widget_? nullptr: &new_clip_rect);
 }
 
 ttrack::tdraw_lock::~tdraw_lock()
@@ -130,7 +141,29 @@ void ttrack::reset_background_texture(const texture& screen, const SDL_Rect& rec
 			}
 		}
 		if (background_tex_.get() == nullptr) {
-			texture_from_texture(screen, background_tex_, &rect, 0, 0);
+			SDL_Renderer* renderer = get_renderer();
+			SDL_Rect clip_rect;
+			SDL_RenderGetClipRect(renderer, &clip_rect);
+			SDL_Rect intersect_rect = rect;
+			if (!SDL_RectEmpty(&clip_rect)) {
+				intersect_rect = intersect_rects(clip_rect, rect);
+			} else {
+				int ii = 0;
+			}
+
+			// texture_from_texture(screen, background_tex_, &rect, 0, 0);
+			texture_from_texture(screen, background_tex_, &intersect_rect, 0, 0);
+			if (intersect_rect.w != rect.w || intersect_rect.h != rect.h) {
+				// scale intersect_rect to rect
+				surface surf = save_texture_to_surface(background_tex_);
+
+				surf = scale_surface(surf, rect.w, rect.h);
+				background_tex_ = SDL_CreateTextureFromSurface2(renderer, surf);
+
+				int width, height;
+				SDL_QueryTexture(background_tex_.get(), nullptr, nullptr, &width, &height);
+				VALIDATE(width == rect.w && height == rect.h, null_str);
+			}
 		}
 	}
 
@@ -157,6 +190,7 @@ void ttrack::handle_background_tex_dirty()
 	VALIDATE(did_create_background_tex_ != NULL, null_str);
 	SDL_Rect rect = get_rect();
 	background_tex_ = did_create_background_tex_(*this, rect);
+
 	if (background_tex_.get() != nullptr) {
 		// if result by background_tex_dirty_ = ture, did_create_background_tex_ must return valid texture.
 		// but if app is in background, SDL_CreateTexture2 will be nullptr(android).
@@ -181,6 +215,7 @@ void ttrack::impl_draw_background(texture& frame_buffer, int x_offset, int y_off
 
 	if (did_draw_ != NULL) {
 		const int original_windows = twidget::popup_windows;
+
 		handle_background_tex_dirty();
 		// If snap it directly from the background, the background_tex_ is drawn.
 		tdid_drawing_lock lock(*this);
@@ -279,6 +314,23 @@ void ttrack::immediate_draw()
 		tdid_drawing_lock lock(*this);
 		SDL_Rect rect = get_draw_rect();
 		SDL_Renderer* renderer = get_renderer();
+
+		std::unique_ptr<texture_clip_rect_setter> setter_ptr; // clip(&clip_rect);
+
+		twidget* tmp = this;
+		while (tmp != nullptr) {
+			if (tmp->is_scroll_container()) {
+				tscroll_container& scroll_container = *static_cast<tscroll_container*>(tmp);
+				const tspacer* content = scroll_container.content_spacer();
+				VALIDATE(content != nullptr, null_str);
+				SDL_Rect tmp = content->get_rect();
+				setter_ptr.reset(new texture_clip_rect_setter(&tmp));
+				break;
+			}
+
+			tmp = tmp->parent();
+		}
+
 		ttrack::tdraw_lock lock3(renderer, *this);
 		bool bg_drawn = false;
 		if (!bg_drawn && rose_draw_bg_) {

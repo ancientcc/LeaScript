@@ -123,6 +123,9 @@ public:
 	int get_text_color_tpl() const { return text_color_tpl_; }
 	int get_maximum_text_width_4_camvas() const;
 
+	void set_exclusive_text_font_color(uint32_t color) { exclusive_text_font_color_ = color; }
+	uint32_t get_exclusive_text_font_color() const { return exclusive_text_font_color_; }
+
 	virtual texture get_canvas_tex();
 
 	/** Returns the id of the state.
@@ -134,13 +137,19 @@ public:
 	bool get_width_is_max() const { return width_is_max_; }
 	bool get_height_is_max() const { return height_is_max_; }
 
-	const std::string& get_best_width_2th_formula_str() { return best_width_2th_.formula_str(); }
-	const std::string& get_best_height_formula_2th_str() { return best_height_2th_.formula_str(); }
+	// int get_best_width_1th() const { return best_width_1th_; }
+	// int get_best_height_1th() const { return best_height_1th_; }
 
-	void set_sound(const std::string& sound) { sound_ = sound; }
-	tpoint best_size_from_builder() const;
+	const std::string& get_best_width_2th_formula_str() { return best_width_2th_.formula_str(); }
+	const std::string& get_best_height_2th_formula_str() { return best_height_2th_.formula_str(); }
+
+	bool get_best_width_2th_str_param_not_empty() { return best_width_2th_.str_param_not_empty(); }
+	bool get_best_height_2th_str_param_not_empty() { return best_height_2th_.str_param_not_empty(); }
 
 	int calculate_best_height_2th(const twindow& window) const;
+
+	tpoint best_size_from_builder() const;
+	void set_sound(const std::string& sound) { sound_ = sound; }
 
 protected:
 	bool exist_anim() override;
@@ -310,6 +319,7 @@ protected:
 	bool text_editable_;
 	int text_font_size_;
 	int text_color_tpl_;
+	uint32_t exclusive_text_font_color_;
 
 	// When we're used as a fixed size item, this holds the best size.
 	int best_width_1th_;
@@ -360,6 +370,8 @@ protected:
 	std::vector<tcanvas> canvas_;
 
 	std::string sound_;
+
+	std::function<void (tcontrol&)> did_label_changed_;
 
 private:
 	/**

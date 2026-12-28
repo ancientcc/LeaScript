@@ -32,7 +32,7 @@
 #include <rose_string_utils.hpp>
 
 /** The type we use to represent Unicode strings. */
-typedef std::vector<wchar_t> wide_string;
+// typedef std::vector<wchar_t> wide_string;
 
 /** If we append a 0 to that one, we can pass it to SDL_ttf as a const Uint16*. */
 typedef std::vector<Uint16> ucs2_string;
@@ -326,6 +326,7 @@ private:
 	std::pair<std::string::const_iterator, std::string::const_iterator> current_substr;
 };
 */
+/*
 std::string wstring_to_string(const wide_string &);
 wide_string string_to_wstring(const std::string &);
 std::string wchar_to_string(const wchar_t);
@@ -333,17 +334,7 @@ std::string wchar_to_string(const wchar_t);
 std::string utf8str_insert(const std::string& src, const int from, const std::string& insert);
 std::string utf8str_erase(const std::string& src, const int from, const int len);
 std::string utf8str_substr(const std::string& src, const int from, const int len);
-// size_t utf8str_len(const std::string& utf8str);
-// int utf8str_bytes(const std::string& utf8str, int chars);
-
-// whether [data, len] is utf8 encoding or not
-// bool is_utf8str(const char* data, int64_t len);
-// @param[in] utf8str_size: if cannot sure size, use nposm.
-// std::string truncate_to_max_bytes(const char* utf8str, const int utf8str_size, int max_bytes);
-
-// @param[in] utf8str_size: if cannot sure size, use nposm.
-// std::string truncate_to_max_chars(const char* utf8str, const int utf8str_size, int max_chars);
-
+*/
 /**
  * Truncates a string.
  *
@@ -414,7 +405,7 @@ inline size_t hex_decode(char* buffer, size_t buflen, const std::string& source)
 }
 
 void hex_encode2(uint8_t* data, int len, char* out);
-
+/*
 // chinese idnumber
 bool is_valid_idnumber(const std::string& value);
 bool is_valid_phone(const std::string& phone);
@@ -423,6 +414,7 @@ bool is_valid_plateno(const std::string& plateno);
 std::string desensitize_idnumber(const std::string& idnumber);
 std::string desensitize_phone(const std::string& phone);
 std::string desensitize_name(const std::string& name);
+*/
 
 std::vector<trtsp_settings> parse_rtsp_string(const std::string& str, bool check_0, bool unique_url);
 

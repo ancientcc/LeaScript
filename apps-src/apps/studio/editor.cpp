@@ -544,7 +544,7 @@ static bool generate_ios_prj(const tapp_copier& copier, const std::string& app_r
 		// Images.xcassets
 		src = app_res_path + "/" + game_config::app_dir2(copier.app) + "/Images.xcassets";
 		dst = app_ios_prj_path + "/" + copier.app;
-		SDL_CopyFiles(src.c_str(), dst.c_str());
+		SDL_CopyFiles(src.c_str(), dst.c_str(), SDL_FALSE);
 
 		const std::string dst_icon = dst + "/Images.xcassets/AppIcon.appiconset";
 		// form Icon-167.png to misc Icon-xxx.png
@@ -566,7 +566,7 @@ static bool generate_ios_prj(const tapp_copier& copier, const std::string& app_r
 			surface target_surf = image::get_image(file_ss.str());
 			// now SDL_image doesn't support RGB.
 			if (target_surf && target_surf->w == it->first && target_surf->h == it->first) {
-				SDL_CopyFiles(file_ss.str().c_str(), dst.c_str());
+				SDL_CopyFiles(file_ss.str().c_str(), dst.c_str(), SDL_FALSE);
 
 			} else {
 				surface scaled = scale_surface(surf, it->first, it->first);
@@ -577,7 +577,7 @@ static bool generate_ios_prj(const tapp_copier& copier, const std::string& app_r
 		const std::string launchimage_png = "LaunchImage-1242x2208.png";
 		const std::string src = game_config::path + "/" + game_config::app_dir2(copier.app) + "/images/assets/" + launchimage_png;
 		const std::string dst = app_ios_prj_path + "/" + launchimage_png;
-		SDL_CopyFiles(src.c_str(), dst.c_str());
+		SDL_CopyFiles(src.c_str(), dst.c_str(), SDL_FALSE);
 	}
 
 	return true;
@@ -1308,7 +1308,7 @@ bool texporter_app::export_android_prj() const
 			file_ss << full_file << it->first << ".png";
 			surface target_surf = image::get_image(file_ss.str());
 			if (target_surf.get() && target_surf->w == it->first && target_surf->h == it->first) {
-				SDL_CopyFiles(file_ss.str().c_str(), dst.c_str());
+				SDL_CopyFiles(file_ss.str().c_str(), dst.c_str(), SDL_FALSE);
 			} else {
 				surface scaled = scale_surface(surf, it->first, it->first);
 				const std::string dst = app_android_prj_app_path + "/src/main/res/" + it->second + "/ic_launcher.png";
@@ -2517,16 +2517,16 @@ bool tsave_theme::app_post_handle(const tsubtask& subtask, const bool last)
 			prefix = "title_";
 		}
 
-		theme_cfg[prefix + "normal_color"] = encode_color(fields_.text_color_tpls[tpl].normal);
-		theme_cfg[prefix + "disable_color"] = encode_color(fields_.text_color_tpls[tpl].disable);
-		theme_cfg[prefix + "focus_color"] = encode_color(fields_.text_color_tpls[tpl].focus);
-		theme_cfg[prefix + "placeholder_color"] = encode_color(fields_.text_color_tpls[tpl].placeholder);
+		theme_cfg[prefix + "normal_color"] = encode_uint32_color(fields_.text_color_tpls[tpl].normal);
+		theme_cfg[prefix + "disable_color"] = encode_uint32_color(fields_.text_color_tpls[tpl].disable);
+		theme_cfg[prefix + "focus_color"] = encode_uint32_color(fields_.text_color_tpls[tpl].focus);
+		theme_cfg[prefix + "placeholder_color"] = encode_uint32_color(fields_.text_color_tpls[tpl].placeholder);
 	}
 
 	// other color
-	theme_cfg["item_focus_color"] = encode_color(fields_.item_focus_color);
-	theme_cfg["item_highlight_color"] = encode_color(fields_.item_highlight_color);
-	theme_cfg["menu_focus_color"] = encode_color(fields_.menu_focus_color);
+	theme_cfg["item_focus_color"] = encode_uint32_color(fields_.item_focus_color);
+	theme_cfg["item_highlight_color"] = encode_uint32_color(fields_.item_highlight_color);
+	theme_cfg["menu_focus_color"] = encode_uint32_color(fields_.menu_focus_color);
 
 	std::stringstream ss;
 	::write(ss, cfg);

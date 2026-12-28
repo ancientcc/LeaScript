@@ -44,6 +44,7 @@ tnew_wkocourse::tnew_wkocourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tpriv
 	VALIDATE((int)flags_.size() == flag_count, null_str);
 	set_timer_interval(1000);
 
+	VALIDATE(!scripts_.empty(), null_str);
 	std::string err_msg;
 	int script_count = scripts_.size();
 	for (int at = 0; at < script_count; at ++) {
@@ -51,7 +52,10 @@ tnew_wkocourse::tnew_wkocourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tpriv
 		VALIDATE(script.is_valid2(err_msg, nullptr) == TCOOKIE3F_CHECK_OK, null_str);
 	}
 
-	VALIDATE(course.is_valid2(err_msg, nullptr) == TCOOKIE3F_CHECK_OK, null_str);
+	// count may not valid.
+	if (course_.valid()) {
+		VALIDATE(course.is_valid2(err_msg, nullptr) == TCOOKIE3F_CHECK_OK, null_str);
+	}
 }
 
 void tnew_wkocourse::pre_show()
@@ -59,7 +63,8 @@ void tnew_wkocourse::pre_show()
 	window_->set_label("misc/bg_ffffff.png");
 	tstatusbar::pre_show(*window_, find_widget<tpanel>(window_, "statusbar", false).grid());
 
-	find_widget<tlabel>(window_, "title", false).set_label(_("wko^New course from csv"));
+	const std::string title = course_.valid()? _("wko^New course from csv"): _("wko^New workout from csv");
+	find_widget<tlabel>(window_, "title", false).set_label(title);
 
 	tbutton* button = find_widget<tbutton>(window_, "back", false, true);
 	connect_signal_mouse_left_click(
@@ -109,7 +114,13 @@ void tnew_wkocourse::pre_show()
 
 	} else {
 		symbols["next"] = back_widget_->label();
-		status_msg = vgettext2("Click \"$next\" to generate the script file associated with this course.", symbols);
+		symbols["workout_count"] = str_cast(scripts_.size());
+		if (course_.valid()) {
+			status_msg = vgettext2("Click \"$next\" to generate $workout_count script and 1 course script file.", symbols);
+
+		} else {
+			status_msg = vgettext2("Click \"$next\" to generate only $workout_count script file.", symbols);
+		}
 	}
 	find_widget<tlabel>(window_, "next_action", false, true)->set_label(status_msg);
 
@@ -167,6 +178,8 @@ void tnew_wkocourse::click_back(tbutton& widget)
 	}
 
 	if (is_flag_require_write(course_flag_)) {
+		VALIDATE(course_.valid(), null_str);
+
 		const std::string wkocourse_dir = aplt_.wkocourse_dir(false);
 		std::string course_filename = course_.build_course_filename(wkocourse_dir);
 		course_.to_file(course_filename);
@@ -322,6 +335,11 @@ void tnew_wkocourse::reload_action_list(tlistbox& list)
 		set_ratio_grid(row, false);
 	}
 	VALIDATE(script_flags_.size() == scripts_.size(), null_str);
+
+	if (!course_.valid()) {
+		course_flag_ = flag_same;
+		return;
+	}
 
 	data["type"] = std::string(_("Course")) + "(wkocourse)";
 	set_ratio_grid(list.insert_row(data), true);

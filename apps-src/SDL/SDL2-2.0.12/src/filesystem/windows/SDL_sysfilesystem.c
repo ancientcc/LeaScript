@@ -759,7 +759,7 @@ SDL_bool SDL_DeleteFilesFast(const char* name, SDL_bool file)
 
 // both src and dst maybe directory or file.
 // if copy directory, dst must be not exist.
-SDL_bool SDL_CopyFiles(const char* src, const char* dst)
+SDL_bool SDL_CopyFiles(const char* src, const char* dst, SDL_bool sync_data)
 {
 	WIN32_FILE_ATTRIBUTE_DATA fattrdata;
 	BOOL fok = TRUE;
@@ -832,6 +832,9 @@ SDL_bool SDL_CopyFiles(const char* src, const char* dst)
 		}
 
 		fok = CopyFile(wsrc, wdst, FALSE);
+
+		if (fok && sync_data) {
+		}
 	}
 
 	SDL_free(wsrc);
@@ -892,7 +895,9 @@ SDL_bool SDL_RenameFile(const char* oldname, const char* newname)
 	newname2[last_split_pos + 1 + size] = '\0';
 	WCHAR* wnew = WIN_UTF8ToString(newname2);
 
-	if (fattrdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) {
+	BOOL is_dir = (fattrdata.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY) != 0;
+/*
+	if (is_dir) {
 		// desire rename directory.
 		if (SDL_IsFile(newname2)) {
 			SDL_free(newname2);
@@ -962,6 +967,41 @@ SDL_bool SDL_RenameFile(const char* oldname, const char* newname)
 		SDL_free(told);
 		SDL_free(tnew);
 
+	}
+*/
+	fok = TRUE;
+	if (is_dir) {
+		// 源是目录
+		if (SDL_IsFile(newname2)) {
+            fok = FALSE;
+
+        } else if (SDL_IsDirectory(newname2)) {
+			// 兼容旧行为：同名目录存在，先删除再重命名
+			// 注意：此路径非原子操作，仅用于通用重命名场景，pb 文件保存不应走这里
+			if (!SDL_DeleteFiles(newname2)) {
+				fok = FALSE;
+			}
+		}
+		if (fok) {
+			fok = MoveFileExW(wold, wnew, MOVEFILE_WRITE_THROUGH);
+		}
+
+	} else {
+		DWORD target_attr = GetFileAttributesW(wnew);
+
+		if (target_attr != INVALID_FILE_ATTRIBUTES &&
+			(target_attr & FILE_ATTRIBUTE_DIRECTORY)) {
+			// 源是文件、目标是目录：直接失败，不删目录
+			fok = FALSE;
+		} else {
+			// 目标不存在，或目标是文件：都直接由源替换
+			// 文件替换时加 REPLACE_EXISTING，保持同卷原子替换
+			DWORD flags = MOVEFILE_WRITE_THROUGH;
+			if (target_attr != INVALID_FILE_ATTRIBUTES) {
+				flags |= MOVEFILE_REPLACE_EXISTING;
+			}
+			fok = MoveFileExW(wold, wnew, flags);
+		}
 	}
 
 	SDL_free(newname2);

@@ -84,6 +84,9 @@ std::string generate_img(const std::string& src, tintegrate::ALIGNMENT align, bo
 
 std::string generate_format(const std::string& text, uint32_t color, int font_size, bool bold, bool italic, const std::map<std::string, std::string>& extra)
 {
+	const SDL_Color color2 = uint32_to_color(color);
+	return generate_format(text, color2, font_size, bold, italic, extra);
+/*
 	std::stringstream ss;
 
 	if (text.empty()) {
@@ -94,7 +97,7 @@ std::string generate_format(const std::string& text, uint32_t color, int font_si
 	if (color) {
 		ss << " color=\"";
 		if (color & 0xff000000) {
-			ss << encode_color(color);
+			ss << encode_uint32_color(color);
 		} else {
 			ss << color ;
 		}
@@ -116,21 +119,21 @@ std::string generate_format(const std::string& text, uint32_t color, int font_si
 	ss << "</format>";
 
 	return ss.str();
+*/
 }
 
-std::string generate_format(int val, uint32_t color, int font_size, bool bold, bool italic, const std::map<std::string, std::string>& extra)
+std::string generate_format(const std::string& text, const SDL_Color& color, int font_size, bool bold, bool italic, const std::map<std::string, std::string>& extra)
 {
 	std::stringstream ss;
 
+	if (text.empty()) {
+		return null_str;
+	}
 	// text maybe have sapce character.
-	ss << "<format>text=\"" << val << "\"";
-	if (color) {
+	ss << "<format>text=\"" << tintegrate::stuff_escape(text, true) << "\"";
+	if (color.a != 0) {
 		ss << " color=\"";
-		if (color & 0xff000000) {
-			ss << encode_color(color);
-		} else {
-			ss << color ;
-		}
+		ss << encode_SDL_color(color);
 		ss << "\"";
 	}
 	if (font_size) {
@@ -145,6 +148,7 @@ std::string generate_format(int val, uint32_t color, int font_size, bool bold, b
 	for (std::map<std::string, std::string>::const_iterator it = extra.begin(); it != extra.end(); ++ it) {
 		ss << " " << it->first << "=\"" << it->second << "\"";
 	}
+
 	ss << "</format>";
 
 	return ss.str();

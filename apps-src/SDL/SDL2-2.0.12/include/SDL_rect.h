@@ -39,6 +39,13 @@
 extern "C" {
 #endif
 
+typedef enum {
+	// GT/T 2261.1--2003
+	SDL_GenderUnknown,
+	SDL_GenderMale,
+	SDL_GenderFemale,
+} SDL_Gender;
+
 /**
  *  \brief  The structure that defines a point (integer)
  *

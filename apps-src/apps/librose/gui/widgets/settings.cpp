@@ -324,8 +324,9 @@ const std::string& tgui_definition::read(const config& cfg)
 	common_float_widget_ids.insert(std::make_pair(settings["tooltip_id"].str(), flt_tooltip));
 	common_float_widget_ids.insert(std::make_pair(settings["drag_id"].str(), flt_drag));
 	common_float_widget_ids.insert(std::make_pair(settings["magnifier_id"].str(), flt_magnifier));
-	common_float_widget_ids.insert(std::make_pair(settings["track_id"].str(), flt_track));
-	common_float_widget_ids.insert(std::make_pair(settings["track_mini_id"].str(), flt_mini_track));
+	common_float_widget_ids.insert(std::make_pair(settings["track_progress_id"].str(), flt_progress_track));
+	common_float_widget_ids.insert(std::make_pair(settings["track_panel_id"].str(), flt_mini_track));
+	common_float_widget_ids.insert(std::make_pair(settings["track_toast_id"].str(), flt_toast_track));
 	common_float_widget_ids.insert(std::make_pair(settings["button_id"].str(), flt_button));
 	common_float_widget_ids.insert(std::make_pair(settings["edit_select_all_id"].str(), flt_edit_select_all));
 	common_float_widget_ids.insert(std::make_pair(settings["edit_select_id"].str(), flt_edit_select));

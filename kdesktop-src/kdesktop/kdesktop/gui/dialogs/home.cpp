@@ -41,7 +41,6 @@ using namespace std::placeholders;
 extern bool will_enter_landscape_module(tbase_driver_core& base_driver, const std::string& module);
 
 extern void wkocourse_enrolls_to_pref(const std::map<std::string, aplt::twkocourse_enroll>& enrolls);
-extern void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 extern std::string wkocourse_enroll_miss_course_msg(const std::map<aplt::taplt_key, aplt::tapplet>& applets, const std::string& enroll_id2);
 
 namespace gui2 {
@@ -55,8 +54,8 @@ thome::thome(gui2::trstore::tslot& slot, tpbremotes& pbremotes, tble2& ble, std:
 	aplt::thealth& health, int startup_layer)
 	: tscan(ble)
 	, aplt::tdesktop(*this, slot, applets, APPLET0)
-	, tkeepalive(base_driver)
-	, trcswamp_login(current_user)
+	, tkeepalive(base_driver, wkocourse_enrolls, wkocourses)
+	, trcswamp_login(current_user, wkocourse_enrolls, wkocourses)
 	// , pbremotes_(pbremotes)
 	, applets_(applets)
 	, base_driver_(base_driver)
@@ -306,6 +305,10 @@ void thome::pre_me(tgrid& grid)
 	// tlabel* label = find_widget<tlabel>(&grid, "help", false, true);
 	// label->set_label(help_msg);
 	// label->set_visible(twidget::INVISIBLE);
+
+	ttoggle_button* toggle = find_widget<ttoggle_button>(&grid, "startup_from_kcoach", false, true);
+	toggle->set_value(preferences::startupfromkcoach());
+	toggle->set_did_state_changed(std::bind(&thome::did_startup_from_kcoach_changed, this, _1));
 
 	button = find_widget<tbutton>(&grid, "upgrade", false, true);
 	connect_signal_mouse_left_click(
@@ -704,9 +707,17 @@ void thome::pre_rdp_single(tgrid& grid)
 				, std::bind(
 				&thome::click_open_url
 				, this, std::ref(*button), false));
+
+		tpanel* panel = find_widget<tpanel>(&grid, "kcoach_remark_panel", false, true);
+		panel->set_border("bg_12_ffffff_4caf50");
+
+		label = find_widget<tlabel>(&grid, "kcoach_remark", false, true);
+		label->set_label(_("wko^kcoach help guide"));
+
 	} else {
 		find_widget<tgrid>(&grid, "url_grid", false, true)->set_visible(twidget::INVISIBLE);
 
+		find_widget<tpanel>(&grid, "kcoach_remark_panel", false, true)->set_visible(twidget::INVISIBLE);
 	}
 
 	tlistbox* list = find_widget<tlistbox>(&grid, "scene_list", false, true);
@@ -789,6 +800,8 @@ void thome::click_day_btn(tbutton& widget)
 	day_btn_widget_->set_label(day_msg);
 }
 
+#define MAX_PROTRAIT_CHARS		16
+
 void thome::click_enroll_more(tbutton& widget)
 {
 	std::map<std::string, aplt::twkocourse_enroll>::iterator enroll_it = wkocourse_enrolls_.begin();
@@ -815,22 +828,25 @@ void thome::click_enroll_more(tbutton& widget)
 	std::string enroll_msg = get_enroll_msg(true, enroll, wkocourse, applets_, is_unactive, is_expired, nullptr, nullptr);
 	bool allow_erase = wkocourse == nullptr || enroll.can_erase(wkocourse->total_days);
 
-	int res = nposm;
-	{
-		const std::string title2 = ht::generate_format(title, color_to_uint32(font::GRAY_COLOR));
-		std::string erase_msg;
-		if (allow_erase) {
-			erase_msg = ht::generate_format(_("wkocourse^Delete enroll"), color_to_uint32(font::BAD_COLOR));
-		} else {
-			erase_msg = ht::generate_format(_("wkocourse^Cannot delete enroll"), color_to_uint32(font::GRAY_COLOR));
-		}
-		res = gui2::show_messagefs(title2, erase_msg, null_str, 
-			_("wkocourse^View enroll details"), halign_center);
+	enum {course_detail, course_erase};
+	std::string erase_msg;
+	if (allow_erase) {
+		erase_msg = ht::generate_format(_("wkocourse^Delete enroll"), color_to_uint32(font::BAD_COLOR));
+	} else {
+		erase_msg = ht::generate_format(_("wkocourse^Cannot delete enroll"), color_to_uint32(font::GRAY_COLOR));
 	}
-	if (res == gui2::twindow::CANCEL) {
+
+	std::vector<gui2::tmessagefs::titem> items;
+	items.push_back(gui2::tmessagefs::titem(_("wkocourse^View enroll details"), course_detail));
+	items.push_back(gui2::tmessagefs::titem(erase_msg, course_erase));
+
+	std::string title2 = utils::truncate_to_max_chars2(title, MAX_PROTRAIT_CHARS, true);
+	SDL_Point res = gui2::show_messagefs(title2, items, null_str, halign_center);
+	if (res.x == gui2::twindow::CANCEL) {
 		return;
 
-	} else if (res == twindow::EXTRA1_BUTTON) {
+	}
+	if (res.y == course_detail) {
 		gui2::show_message(null_str, enroll_msg);
 		return;
 	}
@@ -853,7 +869,7 @@ void thome::click_enroll_more(tbutton& widget)
 	}
 
 	wkocourse_enrolls_.erase(enroll_it);
-	wkocourse_enrolls_to_courses(wkocourse_enrolls_, wkocourses_);
+	wkocourse_enrolls_to_courses(applets_, wkocourse_enrolls_, wkocourses_);
 
 	wkocourse_enrolls_to_pref(wkocourse_enrolls_);
 
@@ -889,7 +905,7 @@ void thome::click_erase_enroll(tbutton& widget)
 	}
 
 	wkocourse_enrolls_.erase(enroll_it);
-	wkocourse_enrolls_to_courses(wkocourse_enrolls_, wkocourses_);
+	wkocourse_enrolls_to_courses(applets_, wkocourse_enrolls_, wkocourses_);
 
 	wkocourse_enrolls_to_pref(wkocourse_enrolls_);
 
@@ -1016,7 +1032,7 @@ void thome::reload_course_workout_list(tlistbox& list, const aplt::twkocourse_en
 		
 		ttoggle_panel& row = list.insert_row(data);
 
-		find_widget<tlabel>(&row, "input_vars", false, true)->set_border("label12_f2");
+		find_widget<tlabel>(&row, "input_vars", false, true)->set_border("bg_12_f2f2f7");
 
 		tbutton* button = find_widget<tbutton>(&row, "start", false, true);
 		connect_signal_mouse_left_click(
@@ -1062,7 +1078,7 @@ void thome::reload_scene_list(tlistbox& list)
 		
 		ttoggle_panel& row = list.insert_row(data);
 
-		find_widget<tlabel>(&row, "input_vars", false, true)->set_border("label12_f2");
+		find_widget<tlabel>(&row, "input_vars", false, true)->set_border("bg_12_f2f2f7");
 
 		tbutton* button = find_widget<tbutton>(&row, "start", false, true);
 		connect_signal_mouse_left_click(
@@ -1308,6 +1324,8 @@ std::vector<aplt::tbuildin> thome::rapplets_get_fake_applets()
 {
 	std::vector<aplt::tbuildin> ret;
 	ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_klink)->second);
+	ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_usermgr)->second);
+	ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_kcoach)->second);
 	ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_health)->second);
 	ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_dcamera)->second);
 	// ret.push_back(aplt::all_fake_applets.find(aplt::builtinid_dnn)->second);
@@ -1430,6 +1448,11 @@ void thome::click_syncapplets(tbutton& widget)
 	if (!ret) {
 		return;
 	}
+}
+
+void thome::did_startup_from_kcoach_changed(ttoggle_button& widget)
+{
+	preferences::set_startupfromkcoach(widget.get_value());
 }
 
 void thome::click_me_upgrade(tbutton& widget)

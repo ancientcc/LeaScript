@@ -69,7 +69,7 @@ treport::treport(bool multi_line, bool toggle, const std::string& unit_definitio
 	get_screen_size_variables(variables);
 
 	unit_size_.x = unit_size_.y = 0;
-	if (unit_w_formula_.has_formula2()) {
+	if (unit_w_formula_.str_param_not_empty()) {
 		unit_size_.x = unit_w_formula_(variables);
 		if (unit_w_formula_.has_multi_or_noninteger_formula()) {
 			unit_size_.x *= twidget::hdpi_scale;
@@ -77,7 +77,7 @@ treport::treport(bool multi_line, bool toggle, const std::string& unit_definitio
 			unit_size_.x = cfg_2_os_size(unit_size_.x);
 		}
 	}
-	if (unit_h_formula_.has_formula2()) {
+	if (unit_h_formula_.str_param_not_empty()) {
 		unit_size_.y = unit_h_formula_(variables);
 		if (unit_h_formula_.has_multi_or_noninteger_formula()) {
 			unit_size_.y *= twidget::hdpi_scale;
@@ -940,9 +940,8 @@ void treport::invalidate(const twidget& widget)
 	}
 }
 
-int treport::get_at2(const void* cookie2) const
+int treport::get_at2(uint64_t cookie) const
 {
-	const size_t cookie = reinterpret_cast<size_t>(cookie2);
 	const gui2::tgrid::tchild* children = content_grid()->children();
 	int childs = content_grid()->children_vsize() - back_childs_;
 	for (int i = front_childs_; i < childs; i ++) {

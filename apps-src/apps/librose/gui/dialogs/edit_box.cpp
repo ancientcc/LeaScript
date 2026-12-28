@@ -144,6 +144,7 @@ void tedit_box::pre_show()
 		// text_box_widget_->set_did_text_changed(std::bind(&tedit_box::text_changed_callback, this, _1));
 		scroll_text_box->set_did_text_changed(std::bind(&tedit_box::text_changed_callback, this, _1));
 	}
+	text_box_widget_->set_SDLK_RETURN_as_text_input(true);
 
 	ttext_box* text_box_widget = text_box_widget_;
 
@@ -193,15 +194,15 @@ void tedit_box::click_freq_val(tbutton& widget)
 	int at = 0;
 	for (std::vector<std::pair<std::string, std::string> >::const_iterator it = freq_vals.begin(); it != freq_vals.end(); ++ it, at ++) {
 		const std::string& id = it->first;
-		VALIDATE(!id.empty(), null_str);
+		// VALIDATE(!id.empty(), null_str);
 		const std::string& alias = it->second;
 
 		std::string name = id;
 		if (!alias.empty()) {
 			name.append("(" + alias + ")");
 		}
-		int max_chars = 32;
-		items.push_back(gui2::tmenu::titem(utils::truncate_to_max_chars2(name, max_chars, true), at));
+
+		items.push_back(gui2::tmenu::titem(name, at));
 
 		if (id == curr_val) {
 			initial_sel = items.back().val;

@@ -32,6 +32,7 @@
 #include "aplt.hpp"
 #include "camera.hpp"
 #include "logs.pb.h"
+#include "users.pb.h"
 
 // protobuf
 #include <google/protobuf/message_lite.h>
@@ -53,6 +54,7 @@
 class animation;
 class trtc_client;
 class tble;
+class truser;
 
 // #include "wkocourse.hpp"
 
@@ -293,6 +295,13 @@ public:
 	void add_aplt_ts_msg_log(int type, const std::string& aplt_id, int64_t ts, const std::string& msg, uint64_t tokens, bool aiagent);
 	void undelivered_logs_pump();
 
+	pb2::tusers& users_pb() { return users_pb_; }
+	void load_users_pb(int type);
+	void adjust_users_pb();
+	void ruser_to_pb_user(const truser& user, pb2::tuser& pb_user, bool write_pb);
+	void add_pb_user_from_ruser(const truser& user, bool write_pb);
+	void write_users_pb(int user_at);
+
 	// logs for listbox
 	void join_msg_tokens(const std::string& msg, uint64_t tokens, std::string& msg2) const;
 	std::string get_log_msg2(const pb2::tlog& log) const;
@@ -300,8 +309,11 @@ public:
 	void logs_validate_log_list(gui2::tlistbox& list, bool aiagent_dlg);
 	void logs_pb_log_added2(gui2::tlistbox& list, int count, const pb2::tlog& log, bool aiagent_dlg);
 
+	virtual void write_day_wkocoaches_pb() { VALIDATE(false, null_str); }
+
 	std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls() { return wkocourse_enrolls_; }
-	virtual void purchase_wkocourse(const std::string& aplt, const std::string& id, int price) {}
+	virtual bool purchase_wkocourse_1th(const std::string& rlwindow_id, const std::string& aplt, const std::string& id, int total_days, int grace_period_days, int price, bool& finished) { return false; }
+	virtual void fake_IAP_onPurchaseResult(int msgid, int transaction_id) {};
 	void handle_log_action(int log_at, gui2::tbutton& widget, const aplt::twkorevise& revise);
 
 	virtual void app_fill_anim_tags(std::map<const std::string, int>& tags) {};
@@ -618,6 +630,11 @@ protected:
 	pb2::tlogs logs_pb_;
 	threading::mutex undelivered_logs_mutex_;
 	std::vector<pb2::tlog> undelivered_logs_;
+
+	// users.pb
+	int users_pb_type_;
+	const int users_pb_backup_type_;
+	pb2::tusers users_pb_;
 
 	aplt::trpy_sensor rpy_sensor_;
 	// tfarthest_filter pitch_filter_;

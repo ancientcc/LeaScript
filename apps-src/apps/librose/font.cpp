@@ -669,6 +669,19 @@ tpoint get_rendered_text_size(const std::string& text, int maximum_width, int fo
 	}
 }
 
+SDL_Point calculate_chinese_chars_size(int font_size, int chars)
+{
+	VALIDATE(font_size > 0, null_str);
+	VALIDATE(chars > 0, null_str);
+
+	wchar_t zhong1 = 0x4e2d; // chinese: zhong1
+	const std::string one_chinese = utils::UCS2_to_UTF8(zhong1);
+
+	tpoint s = font::get_rendered_text_size(one_chinese, INT_MAX, font_size);
+
+	return SDL_Point {s.x * chars, s.y};
+}
+
 int calculate_best_chinese_chars(int width, int font_size)
 {
 	VALIDATE(font_size > 0, null_str);

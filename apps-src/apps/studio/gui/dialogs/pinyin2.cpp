@@ -397,7 +397,7 @@ void tpinyin2::click_generate_pinyinrsp()
 
 	{
 		const std::string bundleid = "py.leagor.chinese";
-		tsha1writer sha1file(rspfile_, nposm, std::bind(&chinese::did_write_rsp_pinyin, _1, bundleid, std::ref(game_config::rose_version), 
+		tsha1writer sha1file(rspfile_, nposm, false, std::bind(&chinese::did_write_rsp_pinyin, _1, bundleid, std::ref(game_config::rose_version), 
 			std::ref(wavs), std::ref(err_open), std::ref(err_size), std::ref(err_format)));
 		sha1file.write();
 

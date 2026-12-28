@@ -27,7 +27,10 @@
 #include <opencv2/imgproc.hpp>
 #include "base_instance.hpp"
 #include "aplt_net.hpp"
+#include <gui/widgets/toast.hpp>
+#include "ruser.hpp"
 
+#include "gui/widgets/chip_group.hpp"
 
 using namespace std::placeholders;
 
@@ -35,8 +38,652 @@ using namespace std::placeholders;
 #include <shellapi.h>
 #endif
 
-void twkocourse_helper::purchase_wkocourse(const std::string& aplt, const std::string& id, int price)
+#include "rapidcsv/rapidcsv.h"
+
+void csv_evaluate_coruse_meta(aplt::twkocourse& course, int fid, const std::string& value)
 {
+	if (fid == aplt::twkocourse::fid_description) {
+		course.description = value;
+
+	} else if (fid == aplt::twkocourse::fid_reference) {
+		course.reference = value;
+
+	} else if (fid == aplt::twkocourse::fid_author) {
+		course.author = value;
+
+	} else if (fid == aplt::twkocourse::fid_total_days) {
+		course.total_days = utils::to_int(value);
+
+	} else if (fid == aplt::twkocourse::fid_grace_period_days) {
+		course.grace_period_days = utils::to_int(value);
+
+	} else if (fid == aplt::twkocourse::fid_price) {
+		course.price = utils::to_int(value);
+
+	} else if (fid == aplt::twkocourse::fid_currency) {
+		course.currency = value;
+
+	} else if (fid == aplt::twkocourse::fid_prerequisite) {
+		course.prerequisite = value;
+
+	} else {
+		VALIDATE(false, null_str);
+	}
+}
+
+// Pass in 6, return "G".
+std::string get_excel_column_name(int col_at)
+{
+    std::string column_name = "";
+    while (col_at >= 0) {
+        column_name = char('A' + col_at % 26) + column_name;
+        col_at = col_at / 26 - 1;
+    }
+    return column_name;
+}
+
+
+void did_post_parse_course_csv(const std::string& filename, SDL_Point& loc, std::string& reason, std::string& err_msg)
+{
+	VALIDATE(err_msg.empty(), null_str);
+	if (reason.empty()) {
+		return;
+	}
+
+	utils::string_map symbols;
+	if (loc.y == nposm) {
+		symbols["loc"] = _("Target CSV file");
+
+	} else {
+		symbols["line"] = str_cast(loc.y + 1);
+		if (loc.x == nposm) {
+			symbols["loc"] = vgettext2("line $line", symbols);
+
+		} else {
+			symbols["column"] = get_excel_column_name(loc.x);
+			symbols["loc"] = vgettext2("line $line, columm $column", symbols);
+		}
+	}
+	symbols["reason"] = reason;
+	symbols["file"] = filename;
+	err_msg = vgettext2("wko^csv err message, $loc, $reason, $file", symbols);
+}
+
+std::string csv_get_range_reason(const std::string& field, const std::string& curr, int min, int max)
+{
+	utils::string_map symbols;
+	symbols["field"] = field;
+	symbols["curr"] = curr;
+	symbols["min"] = str_cast(min);
+	symbols["max"] = str_cast(max);
+	return vgettext2("wko^csv err reason, $field($curr) must be in [$min, $max].", symbols);
+}
+
+std::string wko_parse_course_csv(const aplt::tapplet& working_aplt, const std::string& csv_file, std::vector<aplt::twkoscript>& scripts, aplt::twkocourse& course, std::string& err_msg)
+{
+	scripts.clear();
+	course.clear();
+	err_msg.clear();
+
+	SDL_Point loc{nposm, nposm};
+	std::string reason;
+	// std::string err_msg;
+	tauto_destruct_executor destruct_executor(std::bind(&did_post_parse_course_csv, csv_file, 
+		std::ref(loc), std::ref(reason), std::ref(err_msg)));
+
+
+	std::string csv_str;
+	{
+		tfile file(csv_file, GENERIC_READ, OPEN_EXISTING);
+		if (!file.valid()) {
+			reason = _("wko^csv err reason, open file.");
+			return err_msg;
+		}
+		int fsize = file.read_2_data();
+		if (fsize == 0) {
+			reason = _("wko^csv err reason, fsize is 0.");
+			return err_msg;
+		}
+		csv_str.assign(file.data, fsize);
+	}
+
+	struct tcsvaction
+	{
+		tcsvaction(int min_state_duration_s, const std::string& tpl2_id, int max_count)
+			: min_state_duration_s(min_state_duration_s)
+			, tpl2_id(tpl2_id)
+			, max_count(max_count)
+		{
+			VALIDATE(min_state_duration_s == nposm || min_state_duration_s > 0, null_str);
+			VALIDATE(aplt::action_tpl2s.count(tpl2_id) != 0, null_str);
+			VALIDATE(max_count > 0, null_str);
+		}
+
+		int min_state_duration_s;
+		std::string tpl2_id;
+		int max_count;
+	};
+
+	struct tcsvworkout
+	{
+		tcsvworkout(int line_at, const std::string& id, const std::string& title)
+			: line_at(line_at)
+			, id(id)
+			, title(title)
+		{
+			VALIDATE(line_at > 0, null_str);
+		}
+
+		int line_at;
+		std::string id;
+		std::string title;
+
+		std::vector<tcsvaction> actions;
+	};
+
+	std::map<std::string, tcsvworkout> csvworkouts;
+
+	int NUM = sizeof(aplt::wkocourse_csv_fids) / sizeof(aplt::wkocourse_csv_fids[0]);
+	const int* fids = aplt::wkocourse_csv_fids; 
+
+	std::map<std::string, int> course_metas;
+	for (int at = 0; at < NUM; at ++) {
+		int fid = fids[at];
+		const std::string name = aplt::twkocourse::get_field_str(aplt::twkocourse::typeid_course, fid);
+		course_metas.insert(std::make_pair(name, fid));
+	}
+	std::set<int> existed_meta_fid;
+
+	utils::string_map symbols;
+	symbols["tpl2s_article"] = _("wko^Action tpl2s article");
+
+    try {
+		std::stringstream sstream(csv_str);
+
+        // 1. Configure parsing parameters.
+		// Set to -1 to indicate that the first row is not treated as a fixed header but as a regular data row.
+        rapidcsv::LabelParams labelParams(-1);
+		// The delimiter is a comma, and true means automatically trimming leading and trailing spaces from cells (very important!).
+        rapidcsv::SeparatorParams separatorParams(',', true);
+        rapidcsv::Document doc(sstream, labelParams, separatorParams);
+
+        size_t rowCount = doc.GetRowCount();
+        // SDL_Log("total row count: %i", (int)rowCount);
+
+        // 2. Iterate through all rows.
+		const std::string ver_special = utils::format_time_ymd2(time(nullptr), '\0', true);
+		version_info now_ver("1.0.0-" + ver_special);
+		version_info ver;
+        for (size_t i = 0; i < rowCount; ++i) {
+            // Get all columns of the current row. Note: if a row does not end with a comma, the vector length here may be shorter.
+            std::vector<std::string> row = doc.GetRow<std::string>(i);
+            
+			loc.y = i;
+            if (row.empty()) {
+				continue; // Skip empty lines.
+			}
+
+            std::string type = row[0]; // First column: Type (Workout, Meta, Day)
+
+            // 3. Process by 'type' classification.
+			std::vector<std::string> v_str;
+			if (type == "Header") {
+				if (row.size() >= 3) {
+					std::string key = row[1];
+                    std::string value = row[2];
+					if (key == "version") {
+						value.append("-" + ver_special);
+						ver = value;
+						if (ver < now_ver) {
+							loc.x = 2;
+							symbols["min_ver"] = now_ver.str(false);
+							reason = vgettext2("wko^csv err reason, ver too low, $min_ver", symbols);
+							return err_msg;
+						}
+					}
+				}
+
+			} else if (type == "Workout") {
+                // SDL_Log("--- found [Workout] ---");
+                // To be safe, check the number of columns.
+				if (ver != now_ver) {
+					reason = vgettext2("wko^csv err reason, ver line must before this line.", symbols);
+					return err_msg;
+				}
+
+                if (row.size() >= 3) {
+                    std::string id = row[1];
+                    std::string name = row[2];
+                    // SDL_Log("ID: %s, name: %s", id.c_str(), name.c_str());
+                    
+					if (id.empty()) {
+						loc.x = 1;
+						reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, "ID");
+						return err_msg;
+					}
+					if (csvworkouts.count(id) != 0) {
+						loc.x = 1;
+						symbols["id"] = id;
+						reason = vgettext2("wko^csv err reason, wkoscirpt's id duplicate definition. $id", symbols);
+						return err_msg;
+					}
+					if (name.empty()) {
+						loc.x = 2;
+						reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, "Name/Title");
+						return err_msg;
+					}
+					std::pair<std::map<std::string, tcsvworkout>::iterator, bool> ins = csvworkouts.insert(std::make_pair(id, tcsvworkout(loc.y, id, name)));		
+					tcsvworkout& csvworkout = ins.first->second;
+
+                    // Parse actions (starting from the 4th column, in groups of 3 columns: Ref_Item, Ref_Param, Ref_Note)
+                    for (size_t col = 3; col < row.size(); col += 3) {
+                        std::string item = row[col];
+                        if (item.empty()) {
+							// If the action column is empty, it means all actions for this exercise have been parsed.
+							break;
+						}
+
+                        std::string param = (col + 1 < row.size()) ? row[col + 1] : "";
+                        std::string note  = (col + 2 < row.size()) ? row[col + 2] : "";
+                        // SDL_Log("item: %s, param: %s, note: %s", item.c_str(), param.c_str(), note.c_str());
+						v_str = utils::split(item, '/');
+						std::string tpl2_id = v_str.back();
+						if (aplt::action_tpl2s.count(tpl2_id) == 0) {
+							loc.x = col;
+							symbols["id"] = tpl2_id;
+							reason = vgettext2("wko^csv err reason, action tpl2 id error. $id, $tpl2s_article", symbols);
+							return err_msg;
+						}
+						const aplt::taction_tpl2& tpl2 = aplt::action_tpl2s.find(tpl2_id)->second;
+						if (csvworkout.actions.empty()) {
+							if (!tpl2.is_setup) {
+								loc.x = col;
+								symbols["id"] = tpl2_id;
+								reason = vgettext2("wko^csv err reason, first tpl2 id must be setup. $id, $tpl2s_article", symbols);
+								return err_msg;
+							}
+						} else if (tpl2.is_setup) {
+							loc.x = col;
+							symbols["id"] = tpl2_id;
+							reason = vgettext2("wko^csv err reason, 2th and more tpl2 id must not be setup. $id, $tpl2s_article", symbols);
+							return err_msg;
+						}
+						int max_count = utils::to_int(param);
+						if (max_count <= 0) {
+							loc.x = col + 1;
+							symbols["max_count"] = param;
+							reason = vgettext2("wko^csv err reason, max_count must be > 0. $id, $max_count", symbols);
+							return err_msg;
+						}
+						int min_state_duration_s = nposm;
+						if (!note.empty()) {
+							min_state_duration_s = utils::to_int(note);
+						}
+						if (min_state_duration_s != nposm && min_state_duration_s < 10) {
+							loc.x = col + 2;
+							symbols["min_duration"] = note;
+							symbols["min_s"] = str_cast(10);
+							reason = vgettext2("wko^csv err reason, min_state_duration_s must be >= $min_s. $id, $min_duration", symbols);
+							return err_msg;
+						}
+						if (min_state_duration_s != nposm && csvworkout.actions.size() < 2) {
+							// 0: setup, 1: first pose state
+							loc.x = col + 2;
+							symbols["min_duration"] = note;
+							reason = vgettext2("wko^csv err reason, first and second's min_state_duration_s must not be set. $id, $min_duration", symbols);
+							return err_msg;
+						}
+						csvworkout.actions.push_back(tcsvaction(min_state_duration_s, tpl2_id, max_count));
+                    }
+                }
+            } else if (type == "Meta") {
+                // SDL_Log("--- found [Meta] ---");
+				if (course.id.empty()) {
+					// Note: The first row Meta is special; both ID and Name have values.
+					if (row.size() >= 3) {
+						course.id = row[1];
+						course.title = row[2];
+					}
+					if (course.id.empty()) {
+						loc.x = 1;
+						symbols["id"] = course.id;
+						reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, "ID");
+						return err_msg;
+					}
+					if (course.title.empty()) {
+						loc.x = 2;
+						symbols["title"] = course.title;
+						reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, "Name/Title");
+						return err_msg;
+					}
+
+				} else if (row.size() >= 4) {
+                    // For the subsequent Meta rows, the Key is in the third column (index 2), and the Value is in the fourth column (index 3).
+                    if (!row[2].empty()) {
+                        std::string key = row[2];
+                        std::string value = row[3];
+                        // SDL_Log("key: %s = %s", key.c_str(), value.c_str());
+						if (course_metas.count(key) == 0) {
+							loc.x = 2;
+							symbols["key"] = key;
+							reason = vgettext2("wko^csv err reason, wkocourse's key is unsupported. $key", symbols);
+							return err_msg;
+						}
+						int fid = course_metas.find(key)->second;
+						if (existed_meta_fid.count(fid) != 0) {
+							loc.x = 2;
+							symbols["key"] = key;
+							reason = vgettext2("wko^csv err reason, wkocourse's key duplicate definition. $key", symbols);
+							return err_msg;
+						}
+						existed_meta_fid.insert(fid);
+						csv_evaluate_coruse_meta(course, fid, value);
+						std::string field = aplt::twkocourse::get_field_str(aplt::twkocourse::typeid_course, fid);
+						if (fid == aplt::twkocourse::fid_description) {
+							if (course.description.empty()) {
+								loc.x = 3;
+								reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, field);
+								return err_msg;
+							}
+
+						} else if (fid == aplt::twkocourse::fid_total_days) {
+							if (!is_valid_total_days(course.total_days)) {
+								loc.x = 3;
+								reason = csv_get_range_reason(field, value, WKO_MIN_TOTAL_DAYS, WKO_MAX_TOTAL_DAYS);
+								return err_msg;
+							}
+							VALIDATE(course.days.empty(), null_str);
+							course.days.resize(course.total_days);
+
+						} else if (fid == aplt::twkocourse::fid_grace_period_days) {
+							if (!is_valid_grace_period_days(course.grace_period_days)) {
+								loc.x = 3;
+								reason = csv_get_range_reason(field, value, WKO_MIN_GRACE_PERIOD_DAYS, WKO_MAX_GRACE_PERIOD_DAYS);
+								return err_msg;
+							}
+
+						} else if (fid == aplt::twkocourse::fid_price) {
+							if (!is_valid_wkocourse_price(course.price)) {
+								loc.x = 3;
+								reason = csv_get_range_reason(_("Price(fen)"), value, WKOCOURSE_MIN_PRICE, WKOCOURSE_MAX_PRICE);
+								return err_msg;
+							}
+						}
+                    }
+                }
+            } 
+            else if (type == "Day") {
+                // SDL_Log("--- found [Day] ---");
+				if (!is_valid_total_days(course.total_days)) {
+					reason = vgettext2("wko^csv err reason, total_days line must before this line.", symbols);
+					return err_msg;
+				}
+
+                if (row.size() >= 3) {
+                    std::string day_str = row[1];
+                    std::string title = row[2];
+                    // SDL_Log("Day %s: title: %s", day_str.c_str(), title.c_str());
+                    
+					int day_at = utils::to_int(day_str) - 1;
+					if (day_at < 0 || day_at >= course.total_days) {
+						loc.x = 1;
+						SDL_Range range{1, course.total_days};
+						symbols["day"] = day_str;
+						symbols["min"] = str_cast(range.min);
+						symbols["max"] = str_cast(range.max);
+						reason = vgettext2("wko^csv err reason, wkocourse's day is out of [$min, $max]. $day", symbols);
+						return err_msg;
+					}
+					if (title.empty()) {
+						loc.x = 2;
+						symbols["title"] = course.title;
+						reason = i18n::freq_msgstr_1str(i18n::msgid_field_notempty_and_utf8str, "Name/Title");
+						return err_msg;
+					}
+					aplt::twkocourse::tday& day = course.days[day_at];
+					day.day_at = day_at;
+					day.title = title;
+
+					std::set<std::string> existed_workout_ids;
+                    // Parse the day's exercises (starting from the 4th column, in groups of 3 columns: exercise ID, number of rounds, remarks).
+                    for (size_t col = 3; col < row.size(); col += 3) {
+                        std::string workout_id2 = row[col];
+                        if (workout_id2.empty()) {
+/*
+							if (col == 3) {
+								loc.x = col;
+								symbols["day"] = str_cast(day.day_at + 1);
+								reason = vgettext2("wko^csv err reason, wkocourse's one workout must be 3 fields. $day", symbols);
+								return err_msg;
+							}
+*/
+							break;
+						}
+						v_str = utils::split(workout_id2, '/');
+						const std::string& workout_id = v_str.back();
+						if (csvworkouts.count(workout_id) == 0) {
+							loc.x = col;
+							symbols["day"] = str_cast(day.day_at + 1);
+							symbols["id"] = workout_id;
+							reason = vgettext2("wko^csv err reason, day $day, wkoscript's id($id) undefined.", symbols);
+							return err_msg;
+						}
+
+						if (existed_workout_ids.count(workout_id) != 0) {
+							loc.x = col;
+							symbols["day"] = str_cast(day.day_at + 1);
+							symbols["id"] = workout_id;
+							reason = vgettext2("wko^csv err reason, day $day, wkoscript's id($id) duplicate use.", symbols);
+							return err_msg;
+						}
+						existed_workout_ids.insert(workout_id);
+                        
+                        std::string rounds_str = (col + 1 < row.size()) ? row[col + 1] : "";
+                        std::string note = (col + 2 < row.size()) ? row[col + 2] : "";
+                        // SDL_Log("workout: %s | rounds: %s | note: %s", 
+						//	workout_id.c_str(), rounds_str.c_str(), note.c_str());
+						
+						int rounds = utils::to_int(rounds_str);
+						if (!is_valid_workout_rounds(rounds)) {
+							loc.x = col + 1;
+							SDL_Range range{WKO_MIN_ROUNDS_PER_WORKOUT, WKO_MAX_ROUNDS_PER_WORKOUT};
+							symbols["day"] = str_cast(day.day_at + 1);
+							symbols["id2"] = workout_id2;
+							symbols["min"] = str_cast(range.min);
+							symbols["max"] = str_cast(range.max);
+							reason = vgettext2("wko^csv err reason, day $day, $id2 's rounds not in [$min, $max].", symbols);
+							return err_msg;
+						}
+						day.workouts.push_back(aplt::twkocourse::tworkout());
+						aplt::twkocourse::tworkout& workout = day.workouts.back();
+						workout.id = workout_id;
+						workout.rounds = rounds;
+						workout.note = note;
+                    }
+                }
+            }
+        }
+    } catch (const std::exception& e) {
+        SDL_Log("parse CSV fail: %s", e.what());
+		VALIDATE(csvworkouts.empty(), null_str);
+		VALIDATE(!course.valid(), null_str);
+    }
+
+	if (csvworkouts.empty() && !course.valid()) {
+		loc.x = nposm;
+		reason = _("wko^csv err reason, file format error.");
+		return err_msg;
+	}
+
+	const std::string wkoscript_dir = working_aplt.wkoscript_dir(false);
+	for (std::map<std::string, tcsvworkout>::const_iterator it = csvworkouts.begin(); it != csvworkouts.end(); ++ it) {
+		const tcsvworkout& csvworkout = it->second;
+
+		scripts.push_back(aplt::twkoscript());
+		aplt::twkoscript& script = scripts.back();
+		script.id = csvworkout.id;
+		script.title = csvworkout.title;
+		script.author = course.author;
+
+		loc.y = csvworkout.line_at;
+		int action_count = csvworkout.actions.size();
+		if (action_count == 0) {
+			const std::string filename = script.build_script_filename(wkoscript_dir);
+			script.from_file(filename);
+			if (!script.valid()) {
+				loc.x = 1;
+				symbols["id"] = csvworkout.id;
+				reason = vgettext2("wko^csv err reason, no responding wkoscript/<id>.cfg. $id", symbols);
+				return err_msg;
+			}
+			continue;
+
+		} else if (action_count < 2) {
+			loc.x = nposm;
+			symbols["count"] = str_cast(action_count);
+			reason = vgettext2("wko^csv err reason, a workout at least 2 action. $count", symbols);
+			return err_msg;
+		}
+		for (int action_at = 0; action_at < action_count; action_at ++) {
+			const tcsvaction& csvaction = csvworkout.actions[action_at];
+
+			const aplt::taction_tpl2& tpl2 = aplt::action_tpl2s.find(csvaction.tpl2_id)->second;
+			script.insert_state_use_action_tpl2(action_at, csvaction.min_state_duration_s, tpl2, csvaction.max_count);
+		}
+
+		script.insert_end_state(null_str, null_str);
+
+		for (std::map<int, aplt::twkoscript::tstate2>::iterator it = script.states.begin(); it != script.states.end(); ++ it) {
+			aplt::twkoscript::tstate2& state2 = it->second;
+			if (state2.state < (int)(script.states.size() - 1)) {
+				state2.set_next_to_state(state2.state + 1);
+			}
+		}
+		// Ensure that the 'lmk33_png_at' value is the same as the value after 'script.from_file(...)'.
+		script.set_lmk33_png_at_equal_to_nposm();
+	}
+
+	if (course.valid()) {
+		if (course.currency.empty()) {
+			course.currency = aplt::wko_dflt_currency;
+		}
+
+		const aplt::twkocourse::tday* err_day = nullptr;
+		uint64_t res = course.is_valid2(err_msg, &err_day);
+		if (res != TCOOKIE3F_CHECK_OK) {
+			loc.x = nposm;
+			loc.y = nposm;
+			reason = aplt::twkocourse::fomrat_is_valid2_result(res, err_msg);
+			return err_msg;
+		}
+	}
+
+    return err_msg;
+}
+
+std::string csv_get_header_str(const std::string& col0, const version_info& ver)
+{
+	VALIDATE(ver.is_rose_recommended(), null_str);
+	char buf[256];
+	const std::string ver_remark = _("wko^csv header version remark");
+	SDL_snprintf(buf, sizeof(buf), "%s,version,%s,\"%s\"", col0.c_str(), ver.str(false).c_str(), ver_remark.c_str());
+	return buf;
+}
+
+std::string csv_get_help_str(const std::string& col0)
+{
+	std::string result;
+
+	std::vector<std::pair<std::string, std::string> > pairs;
+
+	pairs.push_back(std::pair(_("wko^csv help key0"), _("wko^csv help value0")));
+	pairs.push_back(std::pair(_("wko^csv help key1"), _("wko^csv help value1")));
+	pairs.push_back(std::pair(_("wko^csv help key2"), _("wko^csv help value2")));
+	pairs.push_back(std::pair(_("wko^csv help key3"), _("wko^csv help value3")));
+
+	char buf[256];
+
+	int s = pairs.size();
+	for (int at = 0; at < s; at ++) {
+		const std::pair<std::string, std::string>& p = pairs[at];
+		VALIDATE(!p.first.empty() && !p.second.empty(), null_str);
+		if (at != 0) {
+			result.append("\n");
+		}
+		int msg_len = SDL_snprintf(buf, sizeof(buf), "%s,\"%s\",\"%s\"", col0.c_str(), p.first.c_str(), p.second.c_str());
+		result.append(buf, msg_len);
+	}
+	return result;
+}
+
+namespace aplt {
+
+enum {phase_prep = ex_phase_prep, phase_workout = ex_phase_workout, 
+		phase_summary = ex_phase_summary, phase_count = ex_phase_count};
+
+}
+
+bool twkocourse_helper::purchase_wkocourse_1th(const std::string& rlwindow_id, const std::string& aplt, const std::string& id, int total_days, int grace_period_days, int price, bool& finished)
+{
+	finished = false;
+
+	if (price > 0 && !user_.valid()) {
+		std::string msg = i18n::freq_msgstr_1str(i18n::msgid_not_logged_in, _("In-app purchase of paid courses"));
+		gui2::show_message(null_str, msg);
+		return false;
+	}
+
+	std::string orderinfo;
+	bool ret = false;
+	if (user_.valid()) {
+		int timeout = nposm;
+		bool quiet = false;
+		// bool call_cswamp_preorder2 = game_config::os != os_windows;
+		bool call_cswamp_preorder2 = true;
+		if (game_config::mobile || call_cswamp_preorder2) {
+			ret = net::cswamp_preorder2(user_, aplt, id, total_days, grace_period_days, price, 
+				timeout, quiet, orderinfo);
+		} else {
+			ret = true;
+		}
+
+	} else {
+		VALIDATE(price == 0, null_str);
+		std::string msg = _("not logged in, confirm purchase 0 price");
+		if (gui2::show_message2(null_str, msg, gui2::tmessage::yes_no_buttons) != gui2::twindow::OK) {
+			return false;
+		}
+		ret = true;
+	}
+
+	if (!ret) {
+		return false;
+	}
+	if (price > 0) {
+		SDL_IAP_Purchase(orderinfo.c_str(), transaction_id_);
+
+		set_iap_4data(rlwindow_id, aplt, id, price);
+
+		if (game_config::os == os_windows) {
+			base_instance::tmsg_data_other_id* pdata = new base_instance::tmsg_data_other_id(
+				std::bind(&base_instance::fake_IAP_onPurchaseResult, instance, _1, transaction_id_));
+			// rtc::Thread::Current()->Post(RTC_FROM_HERE, &instance->msg_handler(), gui2::tdialog::POST_MSG_FAKE_IAP, pdata);
+			instance->sdl_thread().Post(RTC_FROM_HERE, &instance->msg_handler(), gui2::tdialog::POST_MSG_FAKE_IAP, pdata);
+		}
+
+	} else {
+		purchase_wkocourse_2th(aplt, id, price);
+		finished = true;
+	}
+	return true;
+}
+
+void twkocourse_helper::purchase_wkocourse_2th(const std::string& aplt, const std::string& id, int price)
+{
+	VALIDATE(is_bundleid(aplt), null_str);
+	VALIDATE(!id.empty(), null_str);
+	VALIDATE(is_valid_wkocourse_price(price), null_str);
+
 	std::string id2 = utils::join_app_prefix_id(aplt, id);
 
 	std::map<std::string, aplt::twkocourse_enroll>::iterator enroll_it;
@@ -75,6 +722,8 @@ void twkocourse_helper::purchase_wkocourse(const std::string& aplt, const std::s
 	aplt::twkocourse& wkocourse = ins2.first->second;
 	std::string err_msg = wkocourse.from_aplt_file(*aplt2, enroll.id_to_filename());
 	VALIDATE(wkocourse.valid(), null_str);
+
+	clear_iap_4data();
 /*
 	if (!wkocourse.valid()) {
 		wkocourses_.erase(ins.first);
@@ -82,7 +731,7 @@ void twkocourse_helper::purchase_wkocourse(const std::string& aplt, const std::s
 */
 }
 
-static SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int mat_width, bool hide_cairo_share, bool draw_comment_btn,
+static SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int mat_width, bool hide_cairo_share, bool is_question_or_comment,
 	const aplt::thealth::thealth_result2& result2, int workout_at, const health_controller::tworkout_mat2_C& workout_mat2, 
 	SDL_Rect* btn_rects_result, trectdata_C* tip_rects_result, int* rep_steps_result, SDL_Point* chart_margin_lr_result, cv::Mat* result_mat);
 
@@ -121,14 +770,16 @@ static std::string generate_map_data2(int width, int height, bool colorful)
 	// return generate_map_data(width, height, colorful, square_terrain_red);
 }
 
-int64_t start_of_file_day_from_filename(const std::string& filename, bool* is_bak_ptr)
+int64_t start_of_file_day_from_filename(const std::string& filename, uint32_t health_type, bool* is_bak_ptr)
 {
 	if (is_bak_ptr != nullptr) {
 		*is_bak_ptr = false;
 	}
 
 	int s = filename.size();
-	if (s != 18 && s != 22) {
+	// .dat: 18 or 22
+	// .pb:  17 or 21
+	if (s != 18 && s != 22 && s != 17 && s != 21) {
 		return nposm;
 	}
 
@@ -147,13 +798,27 @@ int64_t start_of_file_day_from_filename(const std::string& filename, bool* is_ba
 	}
 
 	pos += 6;
-	if (SDL_strncmp(name + pos, ".dat", 4) != 0) {
+
+	int this_type = nposm;
+	if ((health_type & health_type_dat) && (s == 18 || s == 22)) {
+		if (SDL_strncmp(name + pos, ".dat", 4) == 0) {
+			this_type = health_type_dat;
+			pos += 4;
+		}
+	}
+	if (this_type == nposm && (health_type & health_type_pb) && (s == 17 || s == 21)) {
+		if (SDL_strncmp(name + pos, ".pb", 3) == 0) {
+			this_type = health_type_pb;
+			pos += 3;
+		}
+	}
+
+	if (this_type == nposm) {
 		return nposm;
 	}
 
-	const bool is_bak = s == 22;
+	const bool is_bak = s == pos + 4;
 	if (is_bak) {
-		pos += 4;
 		if (SDL_strncmp(name + pos, ".bak", 4) != 0) {
 			return nposm;
 		}
@@ -171,51 +836,16 @@ int64_t start_of_file_day_from_filename(const std::string& filename, bool* is_ba
 	return start_of_file_day;
 }
 
-bool is_valid_health_dat_name(const char* name, int64_t start_of_today, int max_days, bool bak_is_valid)
+bool is_valid_health_file_name(const char* name, int64_t start_of_today, int max_days, bool bak_is_valid)
 {
-	// health20260323.dat or health20260323.dat.bak
+	// health20260323.dat or health20260323.dat.bak 
+	// health20260323.pb or health20260323.pb.bak
 	if (name == nullptr) {
 		return false;
 	}
-/*
-	int s = SDL_strlen(name);
-	if (s != 18 && s != 22) {
-		return false;
-	}
 
-	const std::string prefix = "health20";
-	if (SDL_strncmp(name, prefix.c_str(), prefix.size()) != 0) {
-		return false;
-	}
-
-	int pos = prefix.size();
-	for (int at = 0; at < 6; at ++) {
-		char ch = name[pos + at];
-		if (ch < '0' || ch > '9') {
-			return false;
-		}
-	}
-
-	pos += 6;
-	if (SDL_strncmp(name + pos, ".dat", 4) != 0) {
-		return false;
-	}
-
-	const bool is_bak = s == 22;
-	if (is_bak) {
-		pos += 4;
-		if (SDL_strncmp(name + pos, ".bak", 4) != 0) {
-			return false;
-		}
-	}
-
-	std::string ts_str(name, prefix.size() - 2, 8);
-	ts_str.append("000000");
-	int64_t t = utils::yyyymmddhhmmss_2_ts(ts_str, nullptr);
-	const int64_t start_of_file_day = utils::calculate_0h0m0s_ts(t);
-*/
 	bool is_bak = false;;
-	const int64_t start_of_file_day = start_of_file_day_from_filename(name, &is_bak);
+	const int64_t start_of_file_day = start_of_file_day_from_filename(name, health_type_dat | health_type_pb, &is_bak);
 	if (start_of_file_day > start_of_today) {
 		return false;
 	}
@@ -238,11 +868,110 @@ bool is_valid_health_dat_name(const char* name, int64_t start_of_today, int max_
 	return true;
 }
 
-static bool did_walk_health_dat(const std::string& dir, const SDL_dirent2* dirent, int64_t start_of_today, int max_days, bool valid, bool bak_is_valid, std::set<std::string>& filenames, const std::string& root)
+bool is_valid_health_subdir(const char* name)
+{
+	// tmp
+	if (name == nullptr) {
+		return false;
+	}
+
+	std::string filename = name;
+	int s = filename.size();
+	if (s != 3) {
+		return false;
+	}
+	if (filename != "tmp") {
+		return false;
+	}
+	return true;
+}
+
+static bool did_walk_health_files(const std::string& dir, const SDL_dirent2* dirent, int64_t start_of_today, int max_days, bool valid, bool bak_is_valid, std::set<std::string>& filenames, const std::string& root)
 {
 	bool isdir = SDL_DIRENT_DIR(dirent->mode);
 	if (!isdir) {
-		bool curr_formatted = is_valid_health_dat_name(dirent->name, start_of_today, max_days, bak_is_valid);
+		bool curr_formatted = is_valid_health_file_name(dirent->name, start_of_today, max_days, bak_is_valid);
+
+		if (valid && curr_formatted) {
+			filenames.insert(root + "/" + dirent->name);
+
+		} else if (!valid && !curr_formatted) {
+			filenames.insert(root + "/" + dirent->name);
+		}
+
+	} else {
+		bool curr_formatted = is_valid_health_subdir(dirent->name);
+		if (valid && curr_formatted) {
+			filenames.insert(root + "/" + dirent->name);
+
+		} else if (!valid && !curr_formatted) {
+			filenames.insert(root + "/" + dirent->name);
+		}
+	}
+	return true;
+}
+
+void collect_health_files(const std::string& saves_health_dir, int max_days, bool valid, bool bak_is_valid, std::set<std::string>& filenames)
+{
+	VALIDATE(max_days > 0, null_str);
+	filenames.clear();
+	const std::string& saves_dir = saves_health_dir;
+
+	const int64_t start_of_today = utils::calculate_0h0m0s_ts(time(nullptr));
+	// std::map<std::string, std::string> full_images;
+	walk_dir(saves_dir, false, std::bind(&did_walk_health_files, _1, _2, start_of_today, max_days, valid, bak_is_valid, std::ref(filenames), std::ref(saves_dir)));
+}
+
+bool is_valid_health_tmp_filename(const char* _name, const SDL_I64Range& valid_ts)
+{
+	// evt1797130530_11112_user2.pb
+	if (_name == nullptr) {
+		return false;
+	}
+
+	const std::string filename = _name;
+	const int s = filename.size();
+	// evt1797130530_: 11
+	int min_size = 3 + 10 + 1;
+	if (s < min_size) {
+		return false;
+	}
+
+	const char* name = filename.c_str();
+	const std::string prefix = "evt0"; // hlth, fix 4 byte
+	if (SDL_strncmp(name, prefix.c_str(), prefix.size()) != 0) {
+		return false;
+	}
+
+	int pos = prefix.size();
+	int64_t ts = nposm;
+	for (int at = 0; at < s; at ++) {
+		char ch = name[pos + at];
+		if (ch < '0' || ch > '9') {
+			if (at == 0) {
+				return false;
+			}
+			ts = utils::to_int64(filename.substr(pos, at));
+			pos += at;
+			break;
+		}
+	}
+
+	if (ts < valid_ts.min) {
+		return false;
+	}
+
+	if (valid_ts.max != nposm && ts > valid_ts.max) {
+		return false;
+	}
+	return true;
+}
+
+static bool did_walk_health_tmp_files(const std::string& dir, const SDL_dirent2* dirent, const SDL_I64Range& valid_ts, bool valid, std::set<std::string>& filenames, const std::string& root)
+{
+	bool isdir = SDL_DIRENT_DIR(dirent->mode);
+	if (!isdir) {
+		bool curr_formatted = is_valid_health_tmp_filename(dirent->name, valid_ts);
 
 		if (valid && curr_formatted) {
 			filenames.insert(root + "/" + dirent->name);
@@ -259,20 +988,22 @@ static bool did_walk_health_dat(const std::string& dir, const SDL_dirent2* diren
 	return true;
 }
 
-void collect_health_files(const std::string& saves_health_dir, int max_days, bool valid, bool bak_is_valid, std::set<std::string>& filenames)
+void collect_health_tmp_files(const std::string& saves_health_tmp_dir, const SDL_I64Range& valid_ts, bool valid, std::set<std::string>& filenames)
 {
-	VALIDATE(max_days > 0, null_str);
+	VALIDATE(valid_ts.min >= TIME_20230101UTC0_S, null_str);
+	if (valid_ts.max != nposm) {
+		VALIDATE(valid_ts.max > valid_ts.min, null_str);
+	}
 	filenames.clear();
-	const std::string& saves_dir = saves_health_dir;
+	const std::string& saves_dir = saves_health_tmp_dir;
 
-	const int64_t start_of_today = utils::calculate_0h0m0s_ts(time(nullptr));
-	std::map<std::string, std::string> full_images;
-	walk_dir(saves_dir, false, std::bind(&did_walk_health_dat, _1, _2, start_of_today, max_days, valid, bak_is_valid, std::ref(filenames), std::ref(saves_dir)));
+	walk_dir(saves_dir, false, std::bind(&did_walk_health_tmp_files, _1, _2, valid_ts, valid, std::ref(filenames), std::ref(saves_dir)));
 }
 
 const std::map<int, std::string> dynchart_types = {
 	{dyncharttype_idcontain, "idcontain"},
 	{dyncharttype_course, "course"},
+	{dyncharttype_coach, "coach"},
 };
 
 void health_controller::tdyn_chartsel::to_pref(config& cfg) const
@@ -283,6 +1014,9 @@ void health_controller::tdyn_chartsel::to_pref(config& cfg) const
 	// cfg["type"] = dynchart_types.find(dyncharttype_idcontain)->second;
 	cfg["type"] = dynchart_types.find(type)->second;
 	cfg["key"] = key;
+	if (i64key != nposm) {
+		cfg["i64key"].from_int64(i64key);
+	}
 }
 
 int dynchart_type_from_str(const std::string& str)
@@ -311,6 +1045,22 @@ void health_controller::tdyn_chartsel::from_pref(const config& cfg)
 	}
 }
 */
+
+bool is_valid_dyn_chart_coach_fields(int64_t uid, const std::string& training_goal)
+{
+	if (is_valid_uid(uid)) {
+		if (!training_goal.empty()) {
+			return false;
+		}
+	}
+	if (!training_goal.empty()) {
+		if (is_valid_uid(uid)) {
+			return false;
+		}
+	}
+	return true;
+}
+
 std::string health_controller::tdyn_chartsel::title(const health_controller& controller) const
 {
 	utils::string_map symbols;
@@ -318,6 +1068,29 @@ std::string health_controller::tdyn_chartsel::title(const health_controller& con
 	if (type == dyncharttype_idcontain) {
 		symbols["key"] = key;
 		result = vgettext2("ID Inc \"$key\"", symbols);
+
+	} else if (type == dyncharttype_coach) {
+		if (i64key == nposm) {
+			if (key.empty()) {
+				result = _("Coach \"All student\"");
+
+			} else {
+				symbols["key"] = key;
+				result = vgettext2("Coach \"$key\"", symbols);
+			}
+
+		} else {
+			int role = truser::role_wkostudent;
+			const pb2::tuser* pb_user = aplt::pb_user_from_uid(i64key, role);
+			if (pb_user != nullptr) {
+				symbols["key"] = pb_user->nickname();
+
+			} else {
+				symbols["role"] = truser::role_name_from_role(role);
+				symbols["key"] = vgettext2("Deleted $role", symbols);
+			}
+			result = vgettext2("Coach \"$key\"", symbols);
+		}
 
 	} else {
 		VALIDATE(type == dyncharttype_course, null_str);
@@ -331,6 +1104,23 @@ std::string health_controller::tdyn_chartsel::title(const health_controller& con
 	return result;
 }
 
+// Convert 'int64_t uid' to a short tail-number string 
+// (take the last 6 digits, left-padded with '0' if fewer than 6 digits).
+// example:
+//   522733587888335680 -> "335680"
+//   12345              -> "012345"
+//   nposm / <=0        -> ""
+std::string format_uid_tail(int64_t uid)
+{
+	VALIDATE(is_valid_uid(uid), null_str);
+
+    int tail = static_cast<int>(uid % INT64_C(1000000)); // È¡ºó 6 Î»
+
+    char buf[16];
+    SDL_snprintf(buf, sizeof(buf), "%06d", tail);
+    return buf;
+}
+
 std::string health_controller::tdyn_chartsel::chart_title(const health_controller& controller) const
 {
 	utils::string_map symbols;
@@ -339,6 +1129,29 @@ std::string health_controller::tdyn_chartsel::chart_title(const health_controlle
 	if (type == dyncharttype_idcontain) {
 		symbols["key"] = key;
 		result = vgettext2("Workout records from the last $days days containing \"$key\"", symbols); 
+
+	} else if (type == dyncharttype_coach) {
+		if (i64key == nposm) {
+			if (key.empty()) {
+				result = vgettext2("Offline coach records from the last $days days for all student", symbols);
+
+			} else {
+				symbols["key"] = key;
+				result = vgettext2("Offline coach records from the last $days days for goal \"$key\"", symbols); 
+			}
+		} else {
+			int role = truser::role_wkostudent;
+			const pb2::tuser* pb_user = aplt::pb_user_from_uid(i64key, role);
+			if (pb_user != nullptr) {
+				symbols["key"] = pb_user->nickname();
+
+			} else {
+				symbols["role"] = truser::role_name_from_role(role);
+				symbols["uid"] = format_uid_tail(i64key);
+				symbols["key"] = vgettext2("Deleted $role #$uid", symbols);
+			}
+			result = vgettext2("Offline coach records from the last $days days for \"$key\"", symbols); 
+		}
 
 	} else {
 		VALIDATE(type == dyncharttype_course, null_str);
@@ -350,6 +1163,26 @@ std::string health_controller::tdyn_chartsel::chart_title(const health_controlle
 		result = vgettext2("Course progress: $title", symbols);
 	}
 	return result;
+}
+
+bool health_controller::tdyn_chartsel::is_type_coach_match(const pb2::twkocoach& wkocoach) const
+{
+	VALIDATE(type == dyncharttype_coach, null_str);
+
+	if (i64key == nposm) {
+		if (key.empty()) {
+			return true;
+		}
+		int goal_size = wkocoach.training_goals_size();
+		for (int at = 0; at < goal_size; at ++) {
+			const std::string& goal = wkocoach.training_goals(at);
+			if (goal == key) {
+				return true;
+			}
+		}
+		return false;
+	}
+	return wkocoach.student_uid() == i64key;
 }
 
 static double normalize2(double value, double max_value, double chart_height)
@@ -402,7 +1235,8 @@ tchart_metrics::tchart_metrics(int sdl_field_small_font_size, int height_in_dot)
 	: map_margin_({4, 4}) // {20, 20}
 	, chart_margin_({16, 16}) // {25, 35}
 	, charts_gap_y_(2)
-	, chart_radius_(25.0)
+	, chart_radius_(6 * gui2::twidget::hdpi_scale) // 25.0
+	, summary_note_icon_size_(16 * gui2::twidget::hdpi_scale)
 	// , chart_height_(180 * SDL_min(gui2::twidget::hdpi_scale, 1.3)) // 225(64* 3 + 32)
 	, chart_height_(calculate_chart_height(height_in_dot == nposm? 180: height_in_dot))
 	// , posture_small_font_size_(game_config::os == os_windows? font::SIZE_SMALLER: font::SIZE_SMALLEST)
@@ -425,22 +1259,25 @@ tchart_metrics::tchart_metrics(int sdl_field_small_font_size, int height_in_dot)
 			{100, 149, 237, 255},
 	}
 	, chart_title_font_size_(font::SIZE_LARGER)
+	, do_question_surf(image::get_image("misc/question.png"))
+	, do_comment_surf(image::get_image("misc/comment.png"))
 {}
 
 std::string health_controller::unsatisfied_isnan_msgstr;
 std::string health_controller::unsatisfied_absend_landmark_msgstr;
 
 health_controller::health_controller(trhealth_scene_slot& scene_slot, const config& app_cfg, CVideo& video,
-	aplt::thealth& health, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, 
-	std::map<std::string, aplt::twkocourse>& wkocourses, net::truser& current_user, const std::string& launcher_user_dir, int sdl_field_small_font_size)
+	aplt::thealth& health, aplt::thealth_pb& health_pb, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, 
+	std::map<std::string, aplt::twkocourse>& wkocourses, net::tcwuser& current_user, int sdl_field_small_font_size)
 	: base_controller(SDL_GetTicks(), app_cfg, video)
 	, tchart_metrics(sdl_field_small_font_size)
 	, scene_slot_(scene_slot)
 	, health_(health)
+	, health_pb_(health_pb)
 	, wkocourse_enrolls_(wkocourse_enrolls)
 	, wkocourses_(wkocourses)
-	, current_user_(current_user)
-	, launcher_user_dir_(launcher_user_dir)
+	, curr_user_(current_user)
+	, fans_dir_(game_config::preferences_dir + "/saves/fans")
 	, map_(null_str)
 	, units_(*this, map_, false)
 	, gui_(nullptr)
@@ -564,21 +1401,18 @@ health_controller::health_controller(trhealth_scene_slot& scene_slot, const conf
 	int original_width = 12;
 	map_ = tmap(generate_map_data2(original_width, vert_locs_, false));
 
-	switch_user_data(true);
-/*
-	const std::string& health_dir = health_.curr_health_dir();
-	const int max_days = health_.max_save_days();
-
 	std::set<std::string> filenames;
-	collect_health_files(health_dir, max_days, false, filenames);
+	int64_t ts = time(nullptr);
+	const int max_days = 5; // event on cswamp.com save at most 2 days.
+	SDL_I64Range valid_ts{ts - (max_days + 1) * ONE_DAY_SECONDS, ts + ONE_DAY_SECONDS};
+	collect_health_tmp_files(get_saves_health_tmp_dir(), valid_ts, false, filenames);
 
 	for (std::set<std::string>::const_iterator it = filenames.begin(); it != filenames.end(); ++ it) {
 		const std::string& file = *it;
 		SDL_DeleteFiles(file.c_str());
 	}
 
-	dyn_charts_from_pref(dyn_chartsels_);
-*/
+	switch_user_data(true);
 }
 
 void health_controller::switch_user_data(bool is_initial)
@@ -861,6 +1695,7 @@ void health_controller::app_left_mouse_up(const int x, const int y, const bool c
 	if (interest_hiting_.click.type == clicktype_btn) {
 		VALIDATE(misc_btn_open_url == pl_btn_stop, null_str);
 		VALIDATE(misc_btn_do_comment == pl_btn_step_backward, null_str);
+		VALIDATE(misc_btn_copy_to_plans == pl_btn_step_forward, null_str);
 		if (interest_hiting_.click.ctx == pl_btn_play) {
 			if (!player_.is_ing() || player_.workout_at_in_page() != interest_hiting_.click.workout_at_in_page) {
 				if (player_.is_ing()) {
@@ -911,8 +1746,16 @@ void health_controller::app_left_mouse_up(const int x, const int y, const bool c
 			}
 
 		} else if (interest_hiting_.click.ctx == pl_btn_step_forward) {
-			if (!player_.is_end()) {
-				player_.step_one(false);
+			if (player_.is_ing()) {
+				if (!player_.is_end()) {
+					player_.step_one(false);
+				}
+
+			} else {
+				VALIDATE(misc_btn_copy_to_plans == pl_btn_step_forward, null_str);
+				gui2::thealth_scene::tmsg_data_do_comment* pdata = 
+					new gui2::thealth_scene::tmsg_data_do_comment(interest_hiting_.click.workout_at_in_page);
+				rtc::Thread::Current()->Post(RTC_FROM_HERE, dlg_, gui2::thealth_scene::MSG_COPY_TO_PLANS, pdata);
 			}
 
 		} else if (interest_hiting_.click.ctx == pl_btn_stop) {
@@ -978,10 +1821,16 @@ void health_controller::app_left_mouse_up(const int x, const int y, const bool c
 		if (interest_hiting_.click.workout_at_in_page < fake_workout_min) {
 			const tworkout_mat2_C* mat2 = (tworkout_mat2_C*)workout_mat2s_.mutable_elem(interest_hiting_.click.workout_at_in_page);
 			
-			int workout_at_in_result2 = nposm;
+			if (mat2->type2 == type2_wkocoach) {
+				return;
+			}
+			tresult2_pair result2_pair = calc_result2_and_workout_at( 
+				interest_hiting_.click.workout_at_in_page);
+			VALIDATE(result2_pair.workout_result2 != nullptr && result2_pair.workout_at_in_result2 != nposm, null_str);
 
-			const aplt::thealth::thealth_result2& result2 = calc_result2_and_workout_at( 
-				interest_hiting_.click.workout_at_in_page, workout_at_in_result2);
+			const aplt::thealth::thealth_result2& result2 = *result2_pair.workout_result2;
+			int workout_at_in_result2 = result2_pair.workout_at_in_result2;
+
 			VALIDATE(workout_at_in_result2 >= 0 && workout_at_in_result2 < (int)result2.workouts.size(), null_str);
 			const aplt::thealth::tworkout_result2& workout = result2.workouts[workout_at_in_result2];
 
@@ -1060,7 +1909,9 @@ void blit_header_value(surface& surf, int x, int y, const std::string& value, in
 
 void health_controller::app_first_drawn()
 {
-	// make_sure_map();
+	// Why not put it in health_controller::health_controller(...)? 
+	// --At that point it has already switched to landscape, and the background gets messed up.
+	health_pb_.sync_day_pb_to_health_pb();
 
 	VALIDATE(!allow_draw_, null_str);
 	allow_draw_ = true;
@@ -1369,6 +2220,16 @@ cv::Mat health_controller::draw_days_course_summary_mat(bool to_image, int mat_w
 	return draw_days_mat(to_image, mat_width, radius, map_margin, chart_margin, small_font_size, days, slot);
 }
 
+cv::Mat health_controller::draw_days_coach_summary_mat(bool to_image, int mat_width, double radius, const SDL_Point& map_margin, const SDL_Point& chart_margin,
+	int small_font_size, int days, const std::string& title, bool is_sharing, SDL_Rect* btn_rects, trectdata2_C& tip_rects, const bool_set_t& share,
+	tdyn_chartsel& dyn_chartsel)
+{
+	tdays_coach_summary_mat_slot slot(*this, to_image, mat_width, radius,map_margin, chart_margin, 
+		small_font_size, days, title, is_sharing, btn_rects, tip_rects, share, 
+		dyn_chartsel);
+	return draw_days_mat(to_image, mat_width, radius, map_margin, chart_margin, small_font_size, days, slot);
+}
+
 cairo::tsdl_field* health_controller::tdays_sit_mat_slot::pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color)
 {
 	cairo::tsdl_field* field = fields.arrays[at];
@@ -1431,7 +2292,7 @@ cairo::tsdl_field* health_controller::tdays_sit_mat_slot::pre_fill_sdl_field(int
 	return field;
 }
 
-cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool retbool, std::string& day_label_val)
+cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val)
 {
 	fields.sit_durations[day] = result2.calc_total(aplt::thealth::thealth_result2::type_sit_duration);
 	fields.improper_durations[day] = result2.calc_total(aplt::thealth::thealth_result2::type_improper_duration);
@@ -1442,7 +2303,7 @@ cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day
 	fields.bar_4labels.push_back(cairo::tdays_posture_fields::tbar_4label());
 	cairo::tdays_posture_fields::tbar_4label& bar_4label = fields.bar_4labels.back();
 	// sit duration
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.sit.set(null_str, utils::format_elapse_hm_or_ms(fields.sit_durations[day], true, time_sep),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1450,7 +2311,7 @@ cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day
 	}
 
 	// improper duration
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.improper.set(null_str, utils::format_elapse_hm_or_ms(fields.improper_durations[day], true, time_sep, false),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1458,7 +2319,7 @@ cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day
 	}
 
 	// improper alert count
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.improper_alert.set(null_str, str_cast(fields.improper_alerts[day]),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1467,7 +2328,7 @@ cairo::tsdl_field* health_controller::tdays_sit_mat_slot::fill_day_array(int day
 
 	// day label
 	day_label_val.clear();
-	if (retbool) {
+	if (result2_valid) {
 		day_label_val = result2.to_msg_sit_period();
 	}
 	return &bar_4label.day;	
@@ -1630,7 +2491,7 @@ cairo::tsdl_field* health_controller::tdays_workout_mat_slot::pre_fill_sdl_field
 	return field;
 }
 
-cairo::tsdl_field* health_controller::tdays_workout_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool retbool, std::string& day_label_val)
+cairo::tsdl_field* health_controller::tdays_workout_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val)
 {
 	fields.sit_durations[day] = result2.calc_workout_total(aplt::thealth::thealth_result2::type_workout_duration);
 	fields.sit_durations[day] /= 1000;
@@ -1642,7 +2503,7 @@ cairo::tsdl_field* health_controller::tdays_workout_mat_slot::fill_day_array(int
 	fields.bar_4labels.push_back(cairo::tdays_workout_fields::tbar_4label());
 	cairo::tdays_workout_fields::tbar_4label& bar_4label = fields.bar_4labels.back();
 	// sit duration
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.sit.set(null_str, utils::format_elapse_hm_or_ms(fields.sit_durations[day], true, time_sep),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1658,7 +2519,7 @@ cairo::tsdl_field* health_controller::tdays_workout_mat_slot::fill_day_array(int
 	}
 */
 	// improper alert count
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.improper_alert.set(null_str, str_cast(fields.improper_alerts[day]),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1667,7 +2528,7 @@ cairo::tsdl_field* health_controller::tdays_workout_mat_slot::fill_day_array(int
 
 	// day label
 	day_label_val.clear();
-	if (retbool) {
+	if (result2_valid) {
 		day_label_val = result2.to_msg_workout_max_range();
 	}
 	return &bar_4label.day;
@@ -1764,7 +2625,7 @@ const cairo::tsdl_field& health_controller::tdays_workout_mat_slot::post_render_
 }
 
 //
-// draw days summary mat
+// draw days idcontain summary mat
 //
 cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color)
 {
@@ -1891,13 +2752,6 @@ void health_controller::tdays_idcontain_summary_mat_slot::did_load_valid_result2
 	for (std::vector<aplt::thealth::tworkout_result2>::const_iterator it = result2.workouts.begin(); it != result2.workouts.end(); ++ it, workout_at ++) {
 		const aplt::thealth::tworkout_result2& workout_result2 = *it;
 		bool skip = true;
-/*
-		if (result2.workout_cfgs.count(workout_result2.wkoscript_index) != 0) {
-			const std::string& wkoscript_cfg_str = result2.workout_cfgs.find(workout_result2.wkoscript_index)->second;
-			std::string id = aplt::wkoscript_extract_id(wkoscript_cfg_str);
-			skip = id.find(dyn_chartsel->key) == std::string::npos;
-		}
-*/
 		skip = workout_result2.id.find(dyn_chartsel->key) == std::string::npos;
 
 		if (!skip) {
@@ -1930,7 +2784,7 @@ void health_controller::tdays_idcontain_summary_mat_slot::did_load_valid_result2
 	}
 }
 
-cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool retbool, std::string& day_label_val)
+cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val)
 {
 	if (dyn_chartsel == nullptr) {
 		fields.sit_durations[day] = result2.calc_workout_total(aplt::thealth::thealth_result2::type_workout_duration);
@@ -1955,7 +2809,7 @@ cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::fill_day
 	fields.bar_4labels.push_back(cairo::tdays_workout_fields::tbar_4label());
 	cairo::tdays_workout_fields::tbar_4label& bar_4label = fields.bar_4labels.back();
 	// sit duration
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.sit.set(null_str, utils::format_elapse_hm_or_ms(fields.sit_durations[day], true, time_sep),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1971,7 +2825,7 @@ cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::fill_day
 	}
 */
 	// improper alert count
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.improper_alert.set(null_str, str_cast(fields.improper_alerts[day]),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -1980,7 +2834,7 @@ cairo::tsdl_field* health_controller::tdays_idcontain_summary_mat_slot::fill_day
 
 	// day label
 	day_label_val.clear();
-	if (retbool) {
+	if (result2_valid) {
 		if (dyn_chartsel == nullptr) {
 			day_label_val = result2.to_msg_workout_max_range();
 
@@ -2184,11 +3038,6 @@ cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::pre_fill_sd
 	return field;
 }
 
-void health_controller::tdays_course_summary_mat_slot::did_load_valid_result2(int day, const aplt::thealth::thealth_result2& result2)
-{
-	return;
-}
-
 void health_controller::tdays_course_summary_mat_slot::calc_workout_id_colors()
 {
 	VALIDATE(id2_colors.empty(), null_str);
@@ -2233,7 +3082,18 @@ void health_controller::tdays_course_summary_mat_slot::calc_workout_id_colors()
 	}
 }
 
-cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool retbool, std::string& day_label_val)
+void health_controller::tdays_course_summary_mat_slot::calc_coach_surf()
+{
+	VALIDATE(day_xx_height == nposm, null_str);
+	VALIDATE(coach_surf.get() == nullptr, null_str);
+
+	day_xx_height = font::get_rendered_text_size("Day 29", INT_MAX, controller_.posture_small_font_size_, font::GRAY_COLOR).y;
+
+	surface icon_surf = image::get_image("misc/coach48.png");
+	coach_surf = scale_surface(icon_surf, 16 * gui2::twidget::hdpi_scale, 16 * gui2::twidget::hdpi_scale);
+}
+
+cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool result2_valid, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val)
 {
 	int course_day_at = nposm;
 	if (wkocourse_enroll.active != nposm) {
@@ -2263,6 +3123,23 @@ cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_ar
 		fields.plan_workouts[day] = 0;
 	}
 
+	if (wkocoaches.wkocoaches_size() != 0) {
+		std::string id2;
+		int valid_count = 0;
+		int NUM = wkocoaches.wkocoaches_size();
+		for (int at = 0; at < NUM; at ++) {
+			const pb2::twkocoach& wkocoach = wkocoaches.wkocoaches(at);
+			id2 = utils::join_app_prefix_id(wkocoach.aplt(), wkocoach.course_id());
+
+			if (id2 == dyn_chartsel.key) {
+				valid_count ++;
+			}
+		}
+		if (valid_count != 0) {
+			coach_counts.insert(std::make_pair(day, wkocoaches.wkocoaches_size()));
+		}
+	}
+
 	fields.actual_workouts[day] = SDL_Point{0, 0};
 
 	memset(dyn_chartsel.workout_durations, 0, sizeof(dyn_chartsel.workout_durations));
@@ -2277,20 +3154,11 @@ cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_ar
 	int workout_at = 0;
 	aplt::twkoscript script;
 	for (std::vector<aplt::thealth::tworkout_result2>::const_iterator it = result2.workouts.begin(); 
-		retbool && it != result2.workouts.end(); ++ it, workout_at ++) {
+		result2_valid && it != result2.workouts.end(); ++ it, workout_at ++) {
 		const aplt::thealth::tworkout_result2& workout_result2 = *it;
 		
 		// std::string id;
 		std::string id2;
-/*
-		if (result2.workout_cfgs.count(workout_result2.wkoscript_index) != 0) {
-			const std::string& wkoscript_cfg_str = result2.workout_cfgs.find(workout_result2.wkoscript_index)->second;
-			// id = aplt::wkoscript_extract_id(wkoscript_cfg_str);
-
-			// id2 = utils::join_app_prefix_id(wkocourse_enroll.aplt, id);
-			aplt::wkoscript_extract_id(wkoscript_cfg_str, &id2);
-		}
-*/
 		id2 = utils::join_app_prefix_id(workout_result2.aplt, workout_result2.id);
 
 		if (plan_workout_id2s.count(id2) != 0) {
@@ -2379,7 +3247,7 @@ cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_ar
 	}
 
 	// sit duration
-	if (retbool) {
+	if (result2_valid) {
 		bar_4label.sit.set(null_str, utils::format_elapse_hm_or_ms(fields.actual_workout_durations_sec[day], true, time_sep),
 			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
 	} else {
@@ -2404,7 +3272,7 @@ cairo::tsdl_field* health_controller::tdays_course_summary_mat_slot::fill_day_ar
 
 	// day label
 	day_label_val.clear();
-	if (retbool) {
+	if (result2_valid) {
 		if (dyn_chartsel.max_range[day].min != nposm) {
 			day_label_val = to_msg_workout_max_range(dyn_chartsel.max_range[day]);
 		}
@@ -2524,6 +3392,19 @@ const cairo::tsdl_field& health_controller::tdays_course_summary_mat_slot::post_
 		sdl_blit(text_surf, nullptr, surf, &dst_rect);
 	}
 
+	// wkocoach flag
+	VALIDATE(day_xx_height != nposm, null_str);
+
+	if (coach_counts.count(day) != 0) {
+		const surface& icon_surf = coach_surf;
+
+		x_start = field->offset.x + field->name_text_size.x / 2 - icon_surf->w / 2;
+		const cairo::tsdl_field& field2 = *fields.arrays[fields.fid_left_y_axis];
+		y_start = field2.offset.y + day_xx_height;
+		dst_rect = ::create_rect(x_start, y_start, icon_surf->w, icon_surf->h);
+		sdl_blit(icon_surf, nullptr, surf, &dst_rect);
+	}
+
 	return bar_3label.day;
 }
 
@@ -2543,6 +3424,343 @@ void health_controller::tdays_course_summary_mat_slot::post_render_other_sdl_fie
 		dst_rect = ::create_rect(field.offset.x, field.offset.y, text_surf->w, text_surf->h);
 		sdl_blit(text_surf, nullptr, surf, &dst_rect);
 	}
+}
+
+//
+// draw days coach summary mat
+//
+cairo::tsdl_field* health_controller::tdays_coach_summary_mat_slot::pre_fill_sdl_field(int at, int64_t desire_start_of_today, std::string& icon, std::string& name, int& name_font_size, SDL_DColor& cairo_color)
+{
+	cairo::tsdl_field* field = fields.arrays[at];
+
+	if (at == fields.fid_title) {
+		icon = "misc/coach48.png";
+		utils::string_map symbols;
+		symbols["days"] = str_cast(days);
+		// name = vgettext2("title^workout chart, $days", symbols);
+		name = title;
+		name_font_size = controller_.chart_title_font_size_;
+
+	} else if (at == fields.fid_this_days) {
+		std::stringstream ss;
+		ss << utils::format_time_ymd4(desire_start_of_today - ((days - 1) * ONE_DAY_SECONDS), true, true, true);
+		ss << "-";
+		ss << utils::format_time_ymd4(desire_start_of_today, false, true, true);
+		name = ss.str();
+		name_font_size = font::SIZE_DEFAULT;
+		cairo_color = SDL_DColor{232 / 255.0, 241 / 255.0, 250 / 255.0, 1.0};
+
+	} else if (at == fields.fid_left_y_axis) {
+		name = _("wko^Duration");
+		name_font_size = small_font_size;
+
+	} else if (at == fields.fid_right_y_axis) {
+		name = _("wko^Daily Sessions");
+		if (fields.is_sharing) {
+			name.append("/").append(_("wko^Share Daily Sessions"));
+		}
+		name_font_size = small_font_size;
+
+	} else if (at == fields.fid_legend_session_duration) {
+		name = _("wko^Main Session Duration");
+		name_font_size = small_font_size;
+		// cairo_color = SDL_DColor{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+		// cairo_color = controller_.sit_duration_color_;
+		cairo_color = controller_.workout_duration_color_;
+
+		// const SDL_DColor sit_duration_color{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+
+	} else if (at == fields.fid_legend_coach_duration) {
+		name = _("wko^Coaching duration");
+		name_font_size = small_font_size;
+
+		// cairo_color = SDL_DColor{154 / 255.0, 205 / 255.0, 0 / 255.0, 1.0};
+		cairo_color = controller_.satisfied_duration_color_;
+
+	} else if (at == fields.fid_legend_daily_session) {
+		name = _("wko^Daily Sessions");
+		name_font_size = small_font_size;
+		// cairo_color = SDL_DColor{1.0, 195 / 255.0, 4 / 255.0, 1.0};
+		// cairo_color = SDL_DColor{1.0, 195 / 255.0, 0 / 255.0, 1.0};
+
+		// cairo_color = SDL_DColor{1.0, 165 / 255.0, 0 / 255.0, 1.0};
+		cairo_color = controller_.improper_alert_color_;
+
+	} else if (at == fields.fid_legend_share_alert) {
+		if (fields.is_sharing) {
+			name = _("wko^Share Daily Sessions");
+		}
+		name_font_size = small_font_size;
+
+		cairo_color = controller_.share_alert_color_;
+
+	} else if (at == fields.fid_chart_remark) {
+		std::stringstream name_ss;
+		name_ss << _("wko^days workout summary chart remark");
+		name = name_ss.str();
+		name_font_size = small_font_size;
+
+	} else {
+		VALIDATE(false, null_str);
+	}
+	return field;
+}
+/*
+static std::string to_msg_workout_max_range(const SDL_Range& range_ms)
+{
+	SDL_Range result = range_ms;
+
+	result.min /= 1000;
+	result.max /= 1000;
+
+	std::stringstream ss;
+	int hour_min = (result.min / 3600) % 24;
+	int hour_max = (result.max / 3600) % 24;
+	// if (hour_min != hour_max) {
+	if (true) {
+		ss << utils::format_elapse_hms2(result.min);
+		ss << "-";
+		ss << utils::format_elapse_hms2(result.max);
+
+	} else {
+		// result.min -= hour_min * 3600;
+		result.max -= hour_max * 3600;
+		ss << utils::format_elapse_hms2(result.min, false);
+		ss << "-";
+		ss << utils::format_elapse_ms2(result.max, false);
+	}
+	return ss.str();
+}
+*/
+
+cairo::tsdl_field* health_controller::tdays_coach_summary_mat_slot::fill_day_array(int day, const aplt::thealth::thealth_result2& result2, bool /*result2_valid*/, const pb2::tday_wkocoaches& wkocoaches, bool wkocoaches_valid, std::string& day_label_val)
+{
+	int session_duration = 0;
+	int coach_duration = 0;
+	int daily_session = 0;
+	SDL_Range max_range = SDL_Range{nposm, nposm};
+
+	const int wkocoach_count = wkocoaches.wkocoaches_size();
+	int wkocoacht_at = 0;
+
+	for (int wkocoach_at = 0; wkocoach_at < wkocoach_count; wkocoach_at ++) {
+		const pb2::twkocoach& wkocoach = wkocoaches.wkocoaches(wkocoach_at);
+		bool skip = true;
+
+		// if (dyn_chartsel.i64key == nposm || wkocoach.student_uid() == dyn_chartsel.i64key) {
+		if (dyn_chartsel.is_type_coach_match(wkocoach)) {
+			skip = false;
+		}
+			
+		if (skip) {
+			continue;
+		}
+
+		int new_duration = wkocoach.end_time() - wkocoach.start_time();
+		session_duration += new_duration;
+		coach_duration += aplt::calc_coaching_duration(wkocoach);
+		daily_session ++;
+
+		// Take the workout with the first -- last duration.
+		bool update_max_range = false;
+		if (max_range.min == nposm || wkocoach.start_time() < max_range.min) {
+			max_range.min = wkocoach.start_time();
+		}
+
+		if (max_range.max == nposm || wkocoach.end_time() > max_range.max) {
+			max_range.max = wkocoach.end_time();
+		}
+	}
+
+	// --------------
+	// calc_total_valus_one_day(day, result2);
+
+	fields.session_durations[day] = session_duration;
+	fields.coach_durations[day] = coach_duration;
+	fields.daily_sessions[day] = daily_session;
+
+	fields.share_alerts[day] = dyn_chartsel.share_workout_count[day];
+
+	// bottom's day labels
+	int time_sep = utils::timesep_unit;
+	fields.bar_4labels.push_back(cairo::tdays_coach_summary_fields::tbar_4label());
+	cairo::tdays_coach_summary_fields::tbar_4label& bar_4label = fields.bar_4labels.back();
+	// main session duration
+	if (wkocoaches_valid && session_duration != 0) {
+		bar_4label.session.set(null_str, utils::format_elapse_hm_or_ms(fields.session_durations[day], true, time_sep),
+			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	} else {
+		bar_4label.session.clear();
+	}
+
+	// coaching duration
+	if (wkocoaches_valid && coach_duration != 0) {
+		bar_4label.coach.set(null_str, utils::format_elapse_hm_or_ms(fields.coach_durations[day], true, time_sep),
+			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	} else {
+		bar_4label.session.clear();
+	}
+
+	// daily session count
+	if (wkocoaches_valid && daily_session != 0) {
+		bar_4label.daily_session.set(null_str, str_cast(fields.daily_sessions[day]),
+			controller_.posture_small_font_size_, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	} else {
+		bar_4label.daily_session.clear();
+	}
+
+	// day label
+	day_label_val.clear();
+	if (wkocoaches_valid) {
+		if (max_range.min != nposm) {
+			SDL_Range max_range_ms;
+			max_range_ms.min = utils::calculate_hour24_time(max_range.min) * 1000;
+			max_range_ms.max = utils::calculate_hour24_time(max_range.max) * 1000;
+			day_label_val = to_msg_workout_max_range(max_range_ms);
+		}
+	}
+	return &bar_4label.day;
+}
+
+cv::Mat health_controller::tdays_coach_summary_mat_slot::cairo_draw_days_mat(int mat_height)
+{
+	if (tip_rects.size >= days) {
+		VALIDATE(tip_rects.ptr != nullptr, null_str);
+	} else {
+		if (tip_rects.ptr != nullptr) {
+			free(tip_rects.ptr);
+		}
+		tip_rects.ptr = (SDL_Rect*)malloc(sizeof(SDL_Rect) * days);
+		tip_rects.size = days;
+	}
+	tip_rects.vsize = days;
+
+	VALIDATE(fields.tip_rects == nullptr, null_str);
+	fields.tip_rects = tip_rects.ptr;
+	fields.pl_btn_rects = btn_rects;
+
+	fields.share = controller_.hide_cairo_share_? bool_set_none: share;
+
+	return cairo::draw_days_coach_summary_mat(to_image, mat_width, mat_height, radius, chart_margin, days, fields);
+}
+
+const cairo::tsdl_field& health_controller::tdays_coach_summary_mat_slot::post_render_sdl_field(int at, surface& surf, int& x_start, int& y_start, SDL_Color& font_color)
+{
+	const cairo::tsdl_field& field = *fields.arrays[at];
+	x_start = field.offset.x;
+	y_start = field.offset.y;
+	if (at == fields.fid_title) {
+		surface img_surf = image::get_image(field.icon);
+		VALIDATE(img_surf.get() != nullptr, null_str);
+		img_surf = scale_surface(img_surf, field.name_text_size.y, field.name_text_size.y);
+		SDL_Rect dst_rect = ::create_rect(x_start, field.offset.y, img_surf->w, img_surf->h);
+		sdl_blit(img_surf, nullptr, surf, &dst_rect);
+
+		x_start += img_surf->w;
+		font_color = font::BLACK_COLOR;
+
+	} else if (at == fields.fid_left_y_axis) {
+		font_color = font::BLACK_COLOR;
+
+	} else if (at == fields.fid_right_y_axis) {
+		const SDL_DColor& dcolor = fields.legend_daily_session.cairo_color;
+		font_color = SDL_Color{(uint8_t)(int)(dcolor.r * 255), (uint8_t)(int)(dcolor.g * 255), (uint8_t)(int)(dcolor.b * 255), 255};
+
+	}
+	return field;
+}
+
+SDL_Rect calc_no_overlap_xy_by_y(const SDL_Point& first_xy, const SDL_Size& size, const std::vector<SDL_Rect>& existed_rects, int step_y)
+{
+	VALIDATE(step_y != 0, null_str);
+
+    SDL_Rect result;
+    result.x = first_xy.x;
+    result.y = first_xy.y;
+    result.w = size.w;
+    result.h = size.h;
+
+    bool collided = true;
+    
+	const SDL_Rect* existed_rects_ptr = existed_rects.data();
+	int existed_count = (int)existed_rects.size();
+
+	// As long as a collision occurs, keep searching upward
+	while (collided) {
+		collided = false;
+        
+        for (int at = 0; at < existed_count; at ++) {
+			const SDL_Rect& rect = existed_rects_ptr[at];
+			// Check if two rectangles overlap on both the X and Y axes.
+			bool overlap_x = (result.x < rect.x + rect.w) && (result.x + result.w > rect.x);
+			bool overlap_y = (result.y < rect.y + rect.h) && (result.y + result.h > rect.y);
+
+			if (overlap_x && overlap_y) {
+				// On collision, keep x unchanged and decrement y (move upward).
+				// Change this to move up by only 1 pixel at a time, instead of jumping directly to rect.y - result.h.
+				result.y += step_y;
+                
+				collided = true;
+				// Break out of the current for loop and restart checking all rectangles from the new y-coordinate.
+				break;
+			}
+		}
+	}
+
+	return result;
+}
+
+const cairo::tsdl_field& health_controller::tdays_coach_summary_mat_slot::post_render_day_array(int day, surface& surf)
+{
+	surface text_surf;
+	SDL_Rect dst_rect;
+
+	const cairo::tdays_coach_summary_fields::tbar_4label& bar_3label = fields.bar_4labels[day];
+	// const cairo::tdays_coach_summary_fields::tbar_4label& bar_3label = *it;
+
+	std::vector<SDL_Rect> existed_ex_note_rects;
+	SDL_Color font_color = font::SDL_DColor_to_SDL_Color(fields.legend_session_duration.cairo_color);
+	int x_start;
+	int y_start;
+
+	// main duration
+	const cairo::tsdl_field* field = &bar_3label.session;
+	if (!field->name.empty()) {
+		text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+		SDL_Rect session_rect = calc_no_overlap_xy_by_y(field->offset, SDL_Size{text_surf->w, text_surf->h}, existed_ex_note_rects, -1);
+		existed_ex_note_rects.push_back(session_rect);
+
+		x_start = session_rect.x;
+		y_start = session_rect.y;
+		dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+		sdl_blit(text_surf, nullptr, surf, &dst_rect);
+	}
+
+	// coaching duration
+	font_color = font::SDL_DColor_to_SDL_Color(fields.legend_coach_duration.cairo_color);
+	field = &bar_3label.coach;
+	if (!field->name.empty()) {
+		text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+		SDL_Rect coach_rect = calc_no_overlap_xy_by_y(field->offset, SDL_Size{text_surf->w, text_surf->h}, existed_ex_note_rects, -1);
+		existed_ex_note_rects.push_back(coach_rect);
+
+		x_start = coach_rect.x;
+		y_start = coach_rect.y;
+		dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+		sdl_blit(text_surf, nullptr, surf, &dst_rect);
+	}
+
+	// daily session
+	font_color = font::SDL_DColor_to_SDL_Color(fields.legend_daily_session.cairo_color);
+	field = &bar_3label.daily_session;
+	if (!field->name.empty()) {
+		text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+		x_start = field->offset.x;
+		y_start = field->offset.y;
+		dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+		sdl_blit(text_surf, nullptr, surf, &dst_rect);
+	}
+	return bar_3label.day;
 }
 
 cv::Mat health_controller::draw_days_mat(bool to_image, int mat_width, double radius, const SDL_Point& /*map_margin*/, const SDL_Point& chart_margin,
@@ -2606,38 +3824,60 @@ cv::Mat health_controller::draw_days_mat(bool to_image, int mat_width, double ra
 	for (int day = 0; day < days; day ++) {
 		aplt::thealth::thealth_result2 result2_tmp;
 		aplt::thealth::thealth_result2* result2_ptr = nullptr;
-		aplt::thealth::thealth_result2** result2s = slot.result2s();
-		if (result2s != nullptr) {
-			if (result2s[day] == nullptr) {
-				result2s[day] = new aplt::thealth::thealth_result2;
-				health_.load_health_data_4_report(t - (days - 1 - day) * ONE_DAY_SECONDS, *result2s[day]);
+		aplt::thealth::thealth_result2** workout_result2s = slot.workout_result2s();
+
+		pb2::tday_wkocoaches wkocoaches_tmp;
+		pb2::tday_wkocoaches* wkocoaches_ptr = nullptr;
+		pb2::tday_wkocoaches** wkocoach_result2s = slot.wkocoach_result2s();
+
+		if (workout_result2s != nullptr) {
+			if (workout_result2s[day] == nullptr) {
+				workout_result2s[day] = new aplt::thealth::thealth_result2;
+				health_.load_health_data_4_report(t - (days - 1 - day) * ONE_DAY_SECONDS, *workout_result2s[day]);
 			}
-			result2_ptr = result2s[day];
+			result2_ptr = workout_result2s[day];
+
 		} else {
 			health_.load_health_data_4_report(t - (days - 1 - day) * ONE_DAY_SECONDS, result2_tmp);
 			result2_ptr = &result2_tmp;
 		}
+
+		if (wkocoach_result2s != nullptr) {
+			if (wkocoach_result2s[day] == nullptr) {
+				wkocoach_result2s[day] = new pb2::tday_wkocoaches;
+				health_pb_.load_health_pb_4_report(t - (days - 1 - day) * ONE_DAY_SECONDS, *wkocoach_result2s[day]);
+			}
+			wkocoaches_ptr = wkocoach_result2s[day];
+
+		} else {
+			health_pb_.load_health_pb_4_report(t - (days - 1 - day) * ONE_DAY_SECONDS, wkocoaches_tmp);
+			wkocoaches_ptr = &wkocoaches_tmp;
+		}
+
 		aplt::thealth::thealth_result2& result2 = *result2_ptr;
-		bool retbool = result2.valid();
+		bool result2_retbool = result2.valid();
 
 		const int64_t desire_start_of_this_day = desire_start_of_today - (days - 1 - day) * ONE_DAY_SECONDS;
-		if (retbool) {
-			retbool = result2.start_of_today == desire_start_of_this_day;
-			if (!retbool) {
+		if (result2_retbool) {
+			result2_retbool = result2.start_of_today == desire_start_of_this_day;
+			if (!result2_retbool) {
 				result2.clear();
 			}
 		}
 
-		if (retbool) {
+		if (result2_retbool) {
 			slot.did_load_valid_result2(day, result2);
 		}
+
+		pb2::tday_wkocoaches& wkocoaches = *wkocoaches_ptr;
+		bool wkocoaches_retbool = wkocoaches.wkocoaches_size() > 0;
 
 		if (day == 0) {
 			utils::localtime_clone(desire_start_of_this_day, first_day_tm);
 		}
 
 		std::string day_label_val;
-		cairo::tsdl_field* day_field = slot.fill_day_array(day, result2, retbool, day_label_val);
+		cairo::tsdl_field* day_field = slot.fill_day_array(day, result2, result2_retbool, wkocoaches, wkocoaches_retbool, day_label_val);
 
 		// day label
 		utils::localtime_clone(desire_start_of_this_day, this_day_tm);
@@ -2781,9 +4021,11 @@ SDL_Color health_controller::day_label_color(int day_at, const cairo::tsdl_field
 	return !field->val.empty() && odd? color: font::GRAY_COLOR;
 }
 
-bool health_controller::can_do_comment() const
+// true: is question, false: is comment
+bool health_controller::is_question_or_comment() const
 {
-	return !health_.curr_health_dir_is_me();
+	return health_.curr_health_dir_is_me();
+	// return !health_.curr_health_dir_is_me();
 }
 
 bool health_controller::can_upload_health_dat() const
@@ -3349,31 +4591,50 @@ bool health_controller::start_player(int workout_at)
 	return true;
 }
 
-const aplt::thealth::thealth_result2& health_controller::calc_result2_and_workout_at(int workout_at_in_page, int& workout_at_in_result2) const
+health_controller::tresult2_pair health_controller::calc_result2_and_workout_at(int workout_at_in_page/*, int& workout_at_in_result2*/) const
 {
-	const aplt::thealth::thealth_result2* result2_ptr = &curr_day_result2_;
-	workout_at_in_result2 = workout_at_in_page;
+	VALIDATE(workout_at_in_page < workout_mat2s_.vsize, null_str);
+
+	const tworkout_mat2_C* mat2s = (const tworkout_mat2_C*)workout_mat2s_.data;
+	const tworkout_mat2_C& mat2 = mat2s[workout_at_in_page];
+
+	tresult2_pair result;
+
+	// const aplt::thealth::thealth_result2* result2_ptr = &curr_day_result2_;
+	// workout_at_in_result2 = workout_at_in_page;
 	if (curr_chartsel_ >= chartsel_dyn_min) {
 		const tdyn_chartsel& chartsel = *dyn_chartsels_[curr_chartsel_ - chartsel_dyn_min];
 		tdyn_chartsel::tworkout_at2* at2s = (tdyn_chartsel::tworkout_at2*)chartsel.workout_at2s.data;
 		const tdyn_chartsel::tworkout_at2& at2 = at2s[workout_at_in_page];
-		workout_at_in_result2 = at2.workout_at;
+		// workout_at_in_result2 = at2.workout_at;
 
-		VALIDATE(chartsel.result2s[at2.day_at] != nullptr, null_str);
-		result2_ptr = chartsel.result2s[at2.day_at];
-/*
-		if (at2.day_at != MAX_HEALTH_DAYS - 1) {
-			time_t t = chartsel.rule.time_s[at2.day_at];
-			bool retbool = health_.load_health_data_4_report(t, result2_for_dyn);
-			VALIDATE(retbool, null_str);
-			result2_ptr = &result2_for_dyn;
+		VALIDATE(chartsel.workout_result2s[at2.day_at] != nullptr, null_str);
+		// result2_ptr = chartsel.result2s[at2.day_at];
+
+		if (mat2.type2 == type2_workout) {
+			// VALIDATE(at2.workout_at1 == mat2.at_in_result2, null_str);
+			// result.set(*chartsel.workout_result2s[at2.day_at], at2.workout_at);
+			result.set(*chartsel.workout_result2s[at2.day_at], mat2.at_in_result2);
 
 		} else {
-			int ii = 0;
+			VALIDATE(mat2.type2 == type2_wkocoach, null_str);
+			result.set(*chartsel.wkocoach_result2s[at2.day_at], mat2.at_in_result2);
 		}
-*/
+
+	} else {
+		// result2_ptr = &curr_day_result2_;
+		// workout_at_in_result2 = workout_at_in_page;
+
+		if (mat2.type2 == type2_workout) {
+			result.set(curr_day_result2_, mat2.at_in_result2);
+
+		} else {
+			VALIDATE(mat2.type2 == type2_wkocoach, null_str);
+			result.set(curr_day_wkocoaches_, mat2.at_in_result2);
+		}
 	}
-	return *result2_ptr;
+	// return *result2_ptr;
+	return result;
 }
 
 void health_controller::validate_landmarks_mat_are_nullptr() const
@@ -3398,11 +4659,13 @@ void health_controller::stop_player()
 		// int64_t t = day_chartsel_2_t(curr_chartsel_);
 		// const aplt::thealth::thealth_result2& result2 = curr_day_result2_;
 
-		int workout_at_in_result2 = nposm;
+		health_controller::tresult2_pair result2_pair = calc_result2_and_workout_at( 
+				player_.workout_at_in_page());
+		VALIDATE(result2_pair.workout_result2 != nullptr && result2_pair.workout_at_in_result2 != nposm, null_str);
 
-		const aplt::thealth::thealth_result2& result2 = calc_result2_and_workout_at( 
-				player_.workout_at_in_page(), workout_at_in_result2);
-			VALIDATE(workout_at_in_result2 >= 0 && workout_at_in_result2 < (int)result2.workouts.size(), null_str);
+		const aplt::thealth::thealth_result2& result2 = *result2_pair.workout_result2;
+		int workout_at_in_result2 = result2_pair.workout_at_in_result2;
+		VALIDATE(workout_at_in_result2 >= 0 && workout_at_in_result2 < (int)result2.workouts.size(), null_str);
 
 		const aplt::thealth::tworkout_result2& workout = result2.workouts[workout_at_in_result2];
 
@@ -3410,7 +4673,7 @@ void health_controller::stop_player()
 		int width = map_.w() * gui_->zoom();
 		VALIDATE(mat2.workout_mat->cols == width - map_margin_.x * 2, null_str);
 		cv::Mat mat;
-		draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, can_do_comment(),
+		draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
 				result2, workout_at_in_result2, mat2, mat2.btn_rects, &mat2.tip_rects, mat2.rep_steps, &mat2.chart_margin_lr, &mat);
 		VALIDATE(!mat.empty(), null_str);
 		*mat2.workout_mat = mat;
@@ -3976,6 +5239,1136 @@ void health_controller::tplayer::play_next()
 	did_landmarks_mat_changed(result);
 }
 
+void collect_col_aux_from_exs(const pb2::twkocoach& wkocoach, int phase, std::map<int64_t, std::vector<SDL_Point> >& sorted_by_record_times)
+{
+	int size = aplt::ex_size_from_phase(wkocoach, phase);
+	for (int ex_at = 0; ex_at < size; ex_at ++) {
+		const pb2::texercise& ex = aplt::ex_from_ex_at(wkocoach, phase, ex_at);
+		if (ex.actual_sets_size() == 0) {
+			continue;
+		}
+		const pb2::texercise_set& set = ex.actual_sets(0);
+		int64_t record_time = set.record_time();
+		std::map<int64_t, std::vector<SDL_Point> >::iterator hit_it;
+		if (sorted_by_record_times.count(record_time) == 0) {
+			std::pair<std::map<int64_t, std::vector<SDL_Point> >::iterator, bool> ins = 
+				sorted_by_record_times.insert(std::make_pair(record_time, std::vector<SDL_Point>()));
+			hit_it = ins.first;
+
+		} else {
+			hit_it = sorted_by_record_times.find(record_time);
+		}
+		hit_it->second.push_back(SDL_Point{phase, ex_at});
+	}
+}
+
+void push_wkocoach_col2_to_bar_4labels(const cairo::twkocoach_fields::tcol2_C& col2, 
+	cairo::twkocoach_fields& fields, int posture_small_font_size,
+	const pb2::twkocoach& wkocoach, int max_state_name_chars,
+	int& max_day_labels_height, SDL_Size& max_state_name_labels_size, bool& day_label_use_2line,
+	int& last_state_name_label_width, double column_width, const std::string& day_str, const std::string& state_name, 
+	const std::string& ex_note, int ex_note_maximum_width)
+{
+	VALIDATE(col2.type >= 0 && col2.type < cairo::wkocoach_coltype_count, null_str);
+
+	// bottom's day labels
+	bool time_sep = utils::timesep_unit;
+	fields.bar_4labels.push_back(cairo::twkocoach_fields::tbar_4label());
+	cairo::twkocoach_fields::tbar_4label& bar_4label = fields.bar_4labels.back();
+
+	// state duration
+	if (!ex_note.empty()) {
+		bar_4label.ex_note.set(null_str, ex_note,
+			posture_small_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0}, ex_note_maximum_width);
+	}
+
+	// satisfied duration
+	std::string metric_str = aplt::get_ex_set_metrics_str(col2.avg_weight_kg, col2.avg_reps, col2.avg_duration_sec);
+	if (col2.type != cairo::wkocoach_coltype_workout_ex && !metric_str.empty()) {
+		bar_4label.metrics.set(null_str, metric_str,
+			posture_small_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	}
+
+
+/*
+	// unsatisfied duration
+	if (col2.unsatisfied_duration_ms != nposm) {
+		bar_4label.unsatisfied.set(null_str, utils::format_mselapse_hm_or_ms_or_dotms(col2.unsatisfied_duration_ms, true, time_sep, false),
+			posture_small_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	}
+*/
+	// improper alert count
+	if (col2.improper_alert.x != nposm || col2.improper_alert.y > 0) {
+		char buf[32];
+		if (col2.improper_alert.y == nposm) {
+			SDL_snprintf(buf, sizeof(buf), "%i", col2.improper_alert.x);
+		} else {
+			SDL_snprintf(buf, sizeof(buf), "%i+%i", col2.improper_alert.x, col2.improper_alert.y);
+		}
+		bar_4label.improper_alert.set(null_str, buf,
+			posture_small_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	}
+/*		
+	// rep duration
+	if (col2.rep_duration_ms != nposm) {
+		bar_4label.rep_duration.set(null_str, utils::format_mselapse_hm_or_ms_or_dotms(col2.rep_duration_ms, true, time_sep, false),
+			posture_small_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0});
+	}
+*/
+	// day label
+	VALIDATE(!day_str.empty() && !state_name.empty(), null_str);
+
+	bar_4label.day.set(null_str, day_str, posture_small_font_size,
+		state_name, posture_small_font_size, SDL_Point{4, 0}, {4, 0});
+
+	max_day_labels_height = SDL_max(max_day_labels_height, bar_4label.day.name_text_size.y + bar_4label.day.val_text_size.y);
+
+	max_state_name_labels_size.w = SDL_max(max_state_name_labels_size.w, bar_4label.day.val_text_size.x);
+	max_state_name_labels_size.h = SDL_max(max_state_name_labels_size.h, bar_4label.day.val_text_size.y);
+
+	if (!day_label_use_2line && last_state_name_label_width != nposm) {
+		day_label_use_2line = (last_state_name_label_width + bar_4label.day.val_text_size.x) / 2 > column_width;
+	}
+	last_state_name_label_width = bar_4label.day.val_text_size.x;
+}
+
+void fill_cairo_wkocoach_col2_metrics(cairo::twkocoach_fields::tcol2_C& to_col2, const pb2::texercise& ex, int start_set_at, int set_count)
+{
+	float total_weight_kg = float_nposm;
+	int total_reps = nposm;
+	int total_duration_sec = nposm;
+	for (int set_at = start_set_at; set_at < start_set_at + set_count; set_at ++) {
+		const pb2::texercise_set& set = ex.actual_sets(set_at);
+		float weight_kg = set.weight_kg();
+		int reps = set.reps();
+		int duration_sec = set.duration_sec();
+
+		if (set_at == start_set_at) {
+			if (!is_float_nposm(weight_kg)) {
+				total_weight_kg = weight_kg;
+			}
+			if (reps != nposm) {
+				total_reps = reps;
+			}
+			if (duration_sec != nposm) {
+				total_duration_sec = duration_sec;
+			}
+		} else {
+			if (!is_float_nposm(total_weight_kg)) {
+				total_weight_kg += weight_kg;
+			}
+			if (total_reps != nposm) {
+				total_reps += reps;
+			}
+			if (total_duration_sec != nposm) {
+				total_duration_sec += duration_sec;
+			}
+		}
+	}
+
+	to_col2.avg_weight_kg = is_float_nposm(total_weight_kg)? float_nposm: total_weight_kg / set_count;
+	// to_col2.avg_reps = total_reps == nposm? nposm: total_reps / set_count;
+	// to_col2.avg_duration_sec = total_duration_sec == nposm? nposm: total_duration_sec / set_count;
+	to_col2.avg_reps = total_reps == nposm? nposm: total_reps;
+	to_col2.avg_duration_sec = total_duration_sec == nposm? nposm: total_duration_sec;
+}
+
+void fill_cairo_wkocoach_col2(cairo::twkocoach_fields::tcol2_C& to_col2, int phase, int ex_at, const pb2::texercise& ex, const std::map<int64_t, SDL_Point3>& start_times_map, int64_t& last_set_t)
+{
+	VALIDATE(to_col2.set_duration_count == 0, null_str);
+	VALIDATE(ex.actual_sets_size() > 0, null_str);
+
+	std::map<int64_t, SDL_Point3>::const_iterator begin_it = start_times_map.begin();
+
+	int total_s_exclude0 = 0;
+	int num_participants = 0;
+
+	float total_weight_kg = float_nposm;
+	int total_reps = nposm;
+	int total_duration_sec = nposm;
+
+	const int set_size = ex.actual_sets_size();
+	for (int at = 0; at < set_size; at ++) {
+		const pb2::texercise_set& set = ex.actual_sets(at);
+
+		int64_t this_set_t = set.record_time();
+		cairo::twkocoach_fields::tset_duration_C& duration = to_col2.set_duration_s[at];
+		duration.val = this_set_t - last_set_t;
+
+		if (duration.val < 0) {
+			duration.val = 0;
+			duration.estimated = true;
+
+		} else if (at != 0) {
+			std::map<int64_t, SDL_Point3>::const_iterator it = start_times_map.find(this_set_t);
+			VALIDATE(it != start_times_map.end(), null_str);
+			if (it != begin_it) {
+				std::advance(it, -1);
+				const SDL_Point3& pos = it->second;
+				duration.estimated = phase != pos.x && ex_at != pos.y && pos.y != at - 1;
+
+			} else {
+				// both 1th and 2nd set have same record_time(), so 2nd must be estimated.
+				duration.estimated = true;
+			}
+
+			if (!duration.estimated) {
+				total_s_exclude0 += duration.val;
+				num_participants ++;
+
+			} else {
+				int ii = 0;
+			}
+
+		} else {
+			duration.estimated = false;
+		}
+
+		last_set_t = this_set_t;
+	}
+	to_col2.set_duration_count = ex.actual_sets_size();
+/*
+	to_col2.avg_weight_kg = is_float_nposm(total_weight_kg)? float_nposm: total_weight_kg / ex.actual_sets_size();
+	to_col2.avg_reps = total_reps == nposm? nposm: total_reps / ex.actual_sets_size();
+	to_col2.avg_duration_sec = total_duration_sec == nposm? nposm: total_duration_sec / ex.actual_sets_size();
+*/
+	fill_cairo_wkocoach_col2_metrics(to_col2, ex, 0, ex.actual_sets_size());
+
+	int avg_s = nposm;
+	if (num_participants > 1) {
+		avg_s = total_s_exclude0 / num_participants;
+		if (avg_s == 0) {
+			avg_s = 1;
+		}
+	}
+
+	const int subjective_val = 10;
+	for (int at = 0; at < to_col2.set_duration_count; at ++) {
+		cairo::twkocoach_fields::tset_duration_C& d = to_col2.set_duration_s[at];
+		if (d.val == 0 || d.estimated) {
+			if (avg_s != nposm) {
+				d.val = avg_s;
+			} else {
+				d.val = subjective_val;
+			}
+			d.estimated = true;
+		}
+	}
+}
+
+void collect_start_times_map(const pb2::twkocoach& wkocoach, std::map<int64_t, SDL_Point3>& result)
+{
+	result.clear();
+	for (int phase = 0; phase < aplt::phase_count; phase ++) {
+		int ex_size = aplt::ex_size_from_phase(wkocoach, phase);
+		for (int ex_at = 0; ex_at < ex_size; ex_at ++) {
+			const pb2::texercise& ex = aplt::ex_from_ex_at(wkocoach, phase, ex_at);
+			int set_size = ex.actual_sets_size();
+			for (int set_at = 0; set_at < set_size; set_at ++) {
+				const pb2::texercise_set& set = ex.actual_sets(set_at);
+				result.insert(std::make_pair(set.record_time(), SDL_Point3{phase, ex_at, set_at}));
+			}
+		}
+	}
+}
+/*
+// Get the byte length of the next UTF-8 character
+int utf8_char_len(unsigned char c)
+{
+    if ((c & 0x80) == 0) return 1;        // 0xxxxxxx
+    if ((c & 0xE0) == 0xC0) return 2;     // 110xxxxx
+    if ((c & 0xF0) == 0xE0) return 3;     // 1110xxxx
+    if ((c & 0xF8) == 0xF0) return 4;     // 11110xxx
+
+	if ((c & 0xFC) == 0xF8) return 5;     // 11110xxx
+	if ((c & 0xFE) == 0xFC) return 6;     // 11110xxx
+    return 0; // For invalid bytes, return a length of 0 to avoid an infinite loop.
+}
+*/
+std::string mask_nickname(const std::string& nickname)
+{
+    if (nickname.empty()) {
+        return null_str;
+    }
+
+    // Find the starting positions of all UTF-8 characters.
+    std::vector<size_t> char_pos;
+    size_t i = 0;
+    size_t n = nickname.size();
+
+    while (i < n) {
+        char_pos.push_back(i);
+        int len = utils::utf8_char_len(static_cast<unsigned char>(nickname[i]));
+        if (len == 0 || i + len > n) {
+            // Truncated invalid UTF-8; stop immediately.
+            break;
+        }
+        i += len;
+    }
+
+    if (char_pos.empty()) {
+        return null_str;
+    }
+
+    const size_t char_count = char_pos.size();
+
+    // Get the first UTF-8 character
+    size_t first_start = char_pos[0];
+    size_t first_end = (char_count > 1) ? char_pos[1] : n;
+    std::string result = nickname.substr(first_start, first_end - first_start);
+
+    // Number of asterisks: 1 character -> 1 '*'; 
+	// 2 characters -> 1 '*';
+	// longer text -> up to 4 '*'.
+    size_t stars = 1;
+    if (char_count >= 3) {
+        stars = std::min<size_t>(char_count - 1, 4);
+    }
+
+    result.append(stars, '*');
+    return result;
+}
+
+SDL_Size draw_wkocoach_mat(const tchart_metrics& metrics, const aplt::thealth_pb& health_pb, int mat_type, const int mat_width, bool hide_cairo_share, bool draw_comment_btn,
+	const pb2::tday_wkocoaches& result2, int wkocoach_at, const health_controller::tworkout_mat2_C& workout_mat2,
+	SDL_Rect* btn_rects_result, trectdata_C* tip_rects_result, int* rep_steps_result, SDL_Point* chart_margin_lr_result, cv::Mat* result_mat)
+{
+	VALIDATE(IS_MULTIPLE_OF_4(mat_width), null_str);
+
+	const double radius = metrics.chart_radius_;
+	const SDL_Point& map_margin = metrics.map_margin_;
+	const SDL_Point& chart_margin = metrics.chart_margin_;
+	const int small_font_size = metrics.posture_small_font_size_;
+	// test_calculate_best_chinese_chars();
+
+	VALIDATE(wkocoach_at >= 0 && wkocoach_at < (int)result2.wkocoaches_size(), null_str);
+	const pb2::twkocoach& wkocoach = result2.wkocoaches(wkocoach_at);
+
+	SDL_Size max_state_name_labels_size{0, 0};
+	int last_state_name_label_width = nposm;
+	int max_day_labels_height = 0;
+	const time_t t = time(nullptr); // + ONE_DAY_SECONDS * 15
+	const int64_t desire_start_of_today = utils::calculate_0h0m0s_ts(t);
+
+	utils::string_map symbols;
+	const SDL_Range range_ms{nposm, nposm};
+	cairo::twkocoach_fields fields(wkocoach, range_ms);
+
+
+	VALIDATE(fields.cols == nullptr && fields.col_count == 0, null_str);
+
+	std::map<int64_t, std::vector<SDL_Point> > sorted_by_record_times;
+	for (int phase = 0; phase < aplt::phase_count; phase ++) {
+		collect_col_aux_from_exs(wkocoach, phase, sorted_by_record_times);
+	}
+
+	// cairo::tflow_ex_C 'simulate as' aplt::tflow_state_C
+	std::vector<cairo::tflow_ex_C> flow_exs2;
+	for (std::map<int64_t, std::vector<SDL_Point> >::const_iterator it = sorted_by_record_times.begin(); it != sorted_by_record_times.end(); ++ it) {
+		const std::vector<SDL_Point>& phase_and_ex = it->second;
+		for (int at = 0; at < (int)phase_and_ex.size(); at ++) {
+			int phase = phase_and_ex[at].x;
+			int ex_at = phase_and_ex[at].y;
+			const pb2::texercise& ex = aplt::ex_from_ex_at(wkocoach, phase, ex_at);
+
+			flow_exs2.push_back(cairo::tflow_ex_C());
+			cairo::tflow_ex_C& flow_ex = flow_exs2.back();
+			flow_ex.at = flow_exs2.size() - 1;
+			flow_ex.phase = phase;
+			flow_ex.ex_at = ex_at;
+
+			flow_ex.rep_step = MIN_REP_STEP;
+			if (phase == aplt::phase_workout) {
+				fields.has_rep = true;
+				flow_ex.rep_count = ex.actual_sets_size();
+
+			} else {
+				flow_ex.rep_count = 0;
+			}
+		}
+	}
+
+	// notice: rep_step in workout.flow_states always is 1. below update only in fields.flow_states.
+	const int max_reps_must_step1 = 2;
+	const int min_reps_must_step2 = 20; // 20
+	std::map<int, int> may_step2_states;
+	int rep_steps_tmp[WORKOUT_MAX_FLOW_STATES];
+
+	for (int at = 0; at < flow_exs2.size(); at ++) {
+        cairo::tflow_ex_C& flow_ex = flow_exs2[at];
+
+		VALIDATE(flow_ex.rep_step == MIN_REP_STEP, null_str);
+		fields.col_count ++;
+        if (flow_ex.rep_count != 0) {
+			if (flow_ex.rep_count >= min_reps_must_step2) {
+				flow_ex.rep_step = 2;
+			} else if (flow_ex.rep_count >= max_reps_must_step1) {
+				may_step2_states.insert(std::make_pair(at, flow_ex.rep_count));
+			}
+			fields.col_count += cairo::calc_flow_ex_rep_cols(flow_ex);
+        }
+		rep_steps_tmp[at] = flow_ex.rep_step;
+	}
+
+	const int desire_max_col_count = 24;
+	while (fields.col_count > desire_max_col_count && !may_step2_states.empty()) {
+		SDL_Point max_rep_count{nposm, nposm};
+		for (std::map<int, int>::const_iterator it = may_step2_states.begin(); it != may_step2_states.end(); ++ it) {
+			int rep_count = it->second;
+			if (rep_count > max_rep_count.y) {
+				max_rep_count.x = it->first;
+				max_rep_count.y = rep_count;
+			}
+		}
+		cairo::tflow_ex_C& state = flow_exs2[max_rep_count.x];
+		VALIDATE(state.rep_step == MIN_REP_STEP, null_str);
+		fields.col_count -= cairo::calc_flow_ex_rep_cols(state);
+		state.rep_step = 2;
+		fields.col_count += cairo::calc_flow_ex_rep_cols(state);
+		may_step2_states.erase(may_step2_states.find(max_rep_count.x));
+
+		rep_steps_tmp[max_rep_count.x] = state.rep_step;
+	}
+	if (rep_steps_result != nullptr) {
+		memcpy(rep_steps_result, rep_steps_tmp, fields.flow_ex_count * sizeof(int));
+	}
+
+	VALIDATE(fields.col_count >= (int)flow_exs2.size(), null_str);
+
+	fields.has_pose_state = fields.has_rep;
+
+	fields.flow_ex_count = flow_exs2.size();
+	memcpy(fields.flow_exs, flow_exs2.data(), fields.flow_ex_count * sizeof(cairo::tflow_ex_C));
+
+	fields.cols = (cairo::twkocoach_fields::tcol2_C*)malloc(fields.col_count * sizeof(cairo::twkocoach_fields::tcol2_C));
+	memset(fields.cols, 0, fields.col_count * sizeof(cairo::twkocoach_fields::tcol2_C));
+
+	const int chart2_margin_left = chart_margin.x + fields.Y_axis_label_width + fields.Y_axis_label_chart_gap;
+	const int chart2_margin_right = chart2_margin_left;
+    // const int chart2_margin_top = chart_margin.y + fields.title_height + fields.legend_height;
+    // const int chart2_margin_bottom = fields.day_labels_height + chart_margin.y;
+	const int chart2_width = mat_width - chart2_margin_left - chart2_margin_right;
+
+	// double column_width = (double)chart2_width / workout.flow_state_count;
+	double column_width = (double)chart2_width / fields.col_count;
+    double gap = column_width * 0.2;
+    double bar_width = column_width - gap;
+    double bar_width_by_2 = bar_width / 2;
+
+	if (chart_margin_lr_result != nullptr) {
+		chart_margin_lr_result->x = chart2_margin_left;
+		chart_margin_lr_result->y = chart2_margin_right;
+	}
+
+	int max_state_name_chars = font::calculate_best_chinese_chars(column_width * 2, metrics.posture_small_font_size_) - 1;
+	// const bool day_label_use_2line = max_state_name_labels_size.w + 0 > column_width;
+	bool day_label_use_2line = false;
+
+	// The final std::stringstream that stores the multi-line descriptions of unsatisfied reasons.
+	std::stringstream unsatisfied_reason_str_ss;
+	// The line of text currently being concatenated but not yet saved into the final result.
+	std::string unsatisfied_one_line_msg;
+	const int ex_note_maximum_width = font::calculate_chinese_chars_size(metrics.posture_small_font_size_, 15).x;
+
+	const int64_t wkocoach_start_time = wkocoach.start_time();
+	const int64_t start_of_today = utils::calculate_0h0m0s_ts(wkocoach_start_time);
+
+	std::map<int64_t, SDL_Point3> start_times_map;
+	collect_start_times_map(wkocoach, start_times_map);
+	int64_t last_set_t = nposm;
+	int col_at = 0;
+	for (int at = 0; at < fields.flow_ex_count; at ++) {
+        cairo::tflow_ex_C& flow_ex = fields.flow_exs[at];
+
+		int phase = flow_ex.phase;
+		int ex_at = flow_ex.ex_at;
+		const pb2::texercise& ex = aplt::ex_from_ex_at(wkocoach, phase, ex_at);
+		VALIDATE(ex.actual_sets_size() > 0, null_str);
+
+		if (last_set_t == nposm) {
+			last_set_t = ex.actual_sets(0).record_time();
+		}
+
+		cairo::twkocoach_fields::tcol2_C& to_col2 = fields.cols[col_at];
+
+		to_col2.phase = phase;
+		to_col2.ex_at = ex_at;
+		to_col2.t = ex.actual_sets(0).record_time();
+
+		if (phase == aplt::phase_prep) {
+			to_col2.type = cairo::wkocoach_coltype_prep_ex;
+
+		} else if (phase == aplt::phase_workout) {
+			to_col2.type = cairo::wkocoach_coltype_workout_ex;
+
+		} else if (phase == aplt::phase_summary) {
+			to_col2.type = cairo::wkocoach_coltype_summary_ex;
+
+		} else {
+			VALIDATE(false, null_str);
+		}
+
+		fill_cairo_wkocoach_col2(to_col2, phase, ex_at, ex, start_times_map, last_set_t);
+
+
+		std::string state_name = ex.exercise_name();
+		state_name = utils::truncate_to_max_chars2(state_name, max_state_name_chars, true);
+
+		std::string ex_note;
+		if (to_col2.type == cairo::wkocoach_coltype_workout_ex) {
+			ex_note = ex.ex_note();
+		}
+
+		// int time_sep = utils::timesep_unit;
+		int time_sep2 = utils::timesep_colon;
+		to_col2.improper_alert = SDL_Point{nposm, nposm};
+		std::string day_str = utils::format_elapse_hm_or_ms(to_col2.t - wkocoach_start_time, true, time_sep2, false);
+
+		push_wkocoach_col2_to_bar_4labels(to_col2, fields, metrics.posture_small_font_size_, wkocoach,
+			max_state_name_chars, max_day_labels_height, max_state_name_labels_size,
+			day_label_use_2line, last_state_name_label_width, column_width, day_str, state_name, 
+			ex_note, ex_note_maximum_width);
+
+		col_at ++;
+		if (flow_ex.rep_count != 0) {
+			VALIDATE(phase == aplt::phase_workout, null_str);
+
+			std::string number_msgstr;
+			const cairo::twkocoach_fields::tcol2_C& src_col2 = to_col2;
+			for (int rep_at = 0; rep_at < flow_ex.rep_count; rep_at += flow_ex.rep_step) {
+				cairo::twkocoach_fields::tcol2_C& to_set_col2 = fields.cols[col_at];
+				to_set_col2.type = cairo::wkocoach_coltype_workout_set;
+				to_set_col2.phase = phase;
+				to_set_col2.ex_at = ex_at;
+				to_set_col2.t = ex.actual_sets(rep_at).record_time();
+
+				int from = rep_at;
+				int count = flow_ex.rep_step;
+				if (rep_at + count > flow_ex.rep_count) {
+					count = flow_ex.rep_count - rep_at;
+				}
+
+				fill_cairo_wkocoach_col2_metrics(to_set_col2, ex, rep_at, count);
+
+				memcpy(to_set_col2.set_duration_s, src_col2.set_duration_s + rep_at,
+					count * sizeof(src_col2.set_duration_s[0]));
+				to_set_col2.set_duration_count = count;
+
+				number_msgstr.clear();
+				for (int set_at = rep_at; set_at < rep_at + count; set_at ++) {
+					if (!number_msgstr.empty()) {
+						number_msgstr.append(metrics.dunhao_msgstr_);
+					}
+					number_msgstr.append(str_cast(set_at + 1));
+				}
+			
+
+				to_set_col2.improper_alert = SDL_Point{nposm, nposm};
+				day_str = utils::format_elapse_hm_or_ms(to_set_col2.t - wkocoach_start_time, true, time_sep2, false);
+
+				const bool short_name = true;
+				std::string fake_state_name;
+				if (short_name) {
+					fake_state_name.append("#").append(number_msgstr);
+
+				} else {
+					symbols["number"] = number_msgstr;
+					fake_state_name = vgettext2("$number|-th", symbols);
+				}
+
+				state_name = fake_state_name;
+
+				ex_note.clear();
+				push_wkocoach_col2_to_bar_4labels(to_set_col2, fields, metrics.posture_small_font_size_, wkocoach,
+					max_state_name_chars, max_day_labels_height, max_state_name_labels_size,
+					day_label_use_2line, last_state_name_label_width, column_width, day_str, state_name,
+					ex_note, ex_note_maximum_width);
+
+				col_at ++;
+			}
+		}
+	}
+	VALIDATE(col_at == fields.col_count, null_str);
+
+	VALIDATE((int)fields.bar_4labels.size() == fields.col_count, null_str);
+	if (!unsatisfied_one_line_msg.empty()) {
+		if (!unsatisfied_reason_str_ss.str().empty()) {
+			unsatisfied_reason_str_ss << "\n";
+		}
+		unsatisfied_reason_str_ss << unsatisfied_one_line_msg;
+	}
+
+	// fill 'fields.fid_chart_remark', require known below data.
+	for (int at = 0; at < fields.fid_count; at ++) {
+		cairo::tsdl_field* field = fields.arrays[at];
+		std::string icon;
+		std::string name;
+		int name_font_size = 0;
+		int maximum_width = nposm;
+		SDL_DColor cairo_color{0.0, 0.0, 0.0, 0.0};
+		if (at == fields.fid_title) {
+			icon = "misc/coach48.png";
+			name = aplt::wkocoach_user_cgfield_join_repeated(wkocoach, user_cgid_training_goals);
+			if (name.empty()) {
+				// old protobuf version.
+				name = _("Unset training goal");
+				// name = truser::get_field_str(truser::typeid_wkostudent, truser::fid_training_goals);
+			}
+			name = utils::truncate_to_max_chars2(name, 15, true);
+			
+			name_font_size = metrics.chart_title_font_size_;
+
+		} else if (at == fields.fid_this_days) {
+			std::stringstream ss;
+			ss << utils::format_elapse_hms(wkocoach.end_time() - wkocoach_start_time);
+			ss << "(";
+			// if (to_image) {
+				ss << utils::format_time_ymd4(start_of_today, true, true, true);
+				ss << " ";
+			// }
+			ss << utils::format_elapse_hms2(wkocoach_start_time - start_of_today);
+			ss << "-";
+			ss << utils::format_elapse_hms2(wkocoach.end_time() - start_of_today);
+			ss << ")";
+			name = ss.str();
+			name_font_size = font::SIZE_DEFAULT;
+			cairo_color = SDL_DColor{232 / 255.0, 241 / 255.0, 250 / 255.0, 1.0};
+
+		} else if (at == fields.fid_left_y_axis) {
+			name = _("workout^left_y_axis title");
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_right_y_axis) {
+			name = _("Score");
+/*
+			bool always_unnsatisfied_count = true;
+			if (fields.has_rep || always_unnsatisfied_count) {
+				name = _("workout^Unsatisfied count");
+			} else {
+				name = std::string(_("workout^Change to unsatisfied count")) + "/" + _("workout^Unsatisfied count");
+			}
+*/
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_user) {
+			name = truser::role_name_from_role(truser::role_wkostudent) + ": ";
+			std::string nickname;
+			if (is_valid_uid(wkocoach.student_uid())) {
+				nickname = wkocoach.student_nickname();
+				if (!nickname.empty()) {
+					if (mat_type == cairo::wkomattype_image) {
+						nickname = mask_nickname(nickname);
+					}
+					nickname = ht::generate_format(nickname, font::BLACK_COLOR);
+				}
+
+			} else {
+				nickname = ht::generate_format(_("zd^Unset"), font::BAD_COLOR);
+			}
+			name += nickname;
+			name += " | " + truser::role_name_from_role(truser::role_wkocoach) + ": ";
+
+			nickname.clear();
+			if (is_valid_uid(wkocoach.coach_uid())) {
+				nickname = wkocoach.coach_nickname();
+				if (!nickname.empty()) {
+					if (mat_type == cairo::wkomattype_image) {
+						nickname = mask_nickname(nickname);
+					}
+					nickname = ht::generate_format(nickname, font::BLACK_COLOR);
+				}
+
+			} else {
+				nickname = ht::generate_format(_("zd^Unset"), font::BAD_COLOR);
+			}
+			name += nickname;
+
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_course) {
+			name = _("Course") + std::string(": ");
+			bool valid = false;
+			SDL_Color abscent_color = font::WARN_COLOR;
+			std::string course_title = aplt::get_wkocoach_course_title2(wkocoach, &valid);
+			if (valid) {
+				if (!course_title.empty()) {
+					course_title = ht::generate_format(course_title, font::BLUE_COLOR);
+				}
+
+			} else {
+				course_title = ht::generate_format(course_title, abscent_color);
+			}
+			name += course_title;
+
+			int lesson = wkocoach.lesson();
+			const SDL_Color& lesson_color = lesson == nposm? abscent_color: font::BLUE_COLOR;
+			name += " . " + ht::generate_format(aplt::get_wkocoach_lesson_str(lesson), lesson_color);
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_last_modified) {
+			name = _("Last modified") + std::string(": ");
+			name += utils::format_time_date(wkocoach.last_write_time());
+
+			// cairo_color = SDL_DColor{59 / 255.0, 130 / 255.0, 246 / 255.0, 1.0};
+			name_font_size = small_font_size;
+
+			int alert_threshold_s = health_pb.health_overwrite_confirm_s();
+			if (wkocoach.last_write_time() - wkocoach.end_time() >= alert_threshold_s) {
+				cairo_color = font::SDL_Color_to_SDL_DColor(font::WARN_BG_COLOR);
+
+			} else {
+				cairo_color = SDL_DColor{232 / 255.0, 241 / 255.0, 250 / 255.0, 1.0};
+			}
+
+		} else if (at == fields.fid_status) {
+			name = _("Sleep Quality");
+			name.append(": ");
+			name.append(ht::generate_format(wkocoach.sleep_quality(), font::BLACK_COLOR));
+			name.append(" | ");
+			name.append(_("Muscle/Joint Pain"));
+			name.append(": ");
+			name.append(ht::generate_format(wkocoach.pain(), font::BLACK_COLOR));
+
+			name.append(" | ").append(_("Body parts")).append(": ");
+			name.append(ht::generate_format(aplt::wkocoach_join_repeated(wkocoach, kcoach_cgid_body_parts), font::BLACK_COLOR));
+			name.append(" | ").append(_("Target Muscle Groups")).append(": ");
+			name.append(ht::generate_format(aplt::wkocoach_join_repeated(wkocoach, kcoach_cgid_target_muscles), font::BLACK_COLOR));
+
+			name_font_size = small_font_size;
+			maximum_width = mat_width - 2 * chart_margin.x;
+
+		} else if (at == fields.fid_legend_prep_phase) {
+			name = _("Warm-up & Activation");
+			name_font_size = small_font_size;
+			cairo_color = SDL_DColor{154 / 255.0, 205 / 255.0, 0 / 255.0, 1.0};
+			// cairo_color = SDL_DColor{45 / 255.0, 212 / 255.0, 191 / 255.0, 1.0};
+
+		} else if (at == fields.fid_legend_workout_phase) {
+			name = _("kcoach^workout_layer");
+			name_font_size = small_font_size;
+			// cairo_color = SDL_DColor{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+			cairo_color = metrics.pose_state_duration_color_;
+
+			// const SDL_DColor sit_duration_color{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+
+		} else if (at == fields.fid_legend_summary_phase) {
+			name = _("Cardio & Stretch");
+			name_font_size = small_font_size;
+			// cairo_color = SDL_DColor{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+			cairo_color = metrics.nonpose_state_duration_color_;
+
+			// const SDL_DColor sit_duration_color{78 / 255.0, 175 / 255.0, 80 / 255.0, 1.0};
+
+		} else if (at == fields.fid_legend_workout_ex_set) {
+			name = _("wko^Exercise set");
+			name_font_size = small_font_size;
+			cairo_color = SDL_DColor{65 / 255.0, 105 / 255.0, 225 / 255.0, 1.0};
+			// cairo_color = SDL_DColor{45 / 255.0, 212 / 255.0, 191 / 255.0, 1.0};
+
+		} else if (at == fields.fid_legend_improper_alert) {
+			if (fields.has_seg || fields.has_rep) {
+				name = _("workout^Unsatisfied count");
+			} else {
+				name = _("workout^Change to unsatisfied count");
+			}
+			name_font_size = small_font_size;
+			// cairo_color = SDL_DColor{1.0, 195 / 255.0, 4 / 255.0, 1.0};
+			// cairo_color = SDL_DColor{1.0, 195 / 255.0, 0 / 255.0, 1.0};
+
+			// cairo_color = SDL_DColor{1.0, 165 / 255.0, 0 / 255.0, 1.0};
+			cairo_color = metrics.improper_alert_color_;
+
+		} else if (at == fields.fid_legend_cooldown_period) {
+			name = _("workout^Cooldown period");
+			name_font_size = small_font_size;
+			cairo_color = SDL_DColor{192 / 255.0, 192 / 255.0, 192 / 255.0, 1.0};
+			// cairo_color = SDL_DColor{249 / 115.0, 192 / 255.0, 22 / 255.0, 1.0};
+
+		} else if (at == fields.fid_unsatisfied_msg) {
+			if (!unsatisfied_reason_str_ss.str().empty()) {
+				name = unsatisfied_reason_str_ss.str();
+			}
+			if (name.empty()) {
+				continue;
+			}
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_chart_remark) {
+			name = _("wko^wkocoach chart remark");
+			name_font_size = small_font_size;
+
+		} else if (at == fields.fid_summary_note) {
+			std::string summary_note2 = health_pb.get_wkocoach_summary_note2(wkocoach);
+			if (summary_note2.empty()) {
+			 	continue;
+			}
+			name = summary_note2;
+
+			if (game_config::os == os_windows) {
+				if (utils::utf8str_len(name) > 70) {
+					name = utils::truncate_to_max_chars2(name, 20, false);
+				}
+				int ii = 0;
+			}
+/*
+			{
+				const aplt::twkonote_example& note2 = aplt::wkonote_examples.begin()->second;
+				name = note2.summary_note;
+			}
+*/
+			name_font_size = small_font_size;
+			maximum_width = mat_width - 2 * chart_margin.x - metrics.summary_note_icon_size_;
+
+		} else if (at == fields.fid_copy_to_plans) {
+			name = health_pb.copy_to_plans_msgstr();
+			name_font_size = font::SIZE_DEFAULT;
+
+		} else {
+			VALIDATE(false, null_str);
+		}
+		field->set(icon, name, name_font_size, null_str, 0, SDL_Point{0, 0}, SDL_Point{0, 0}, maximum_width);
+		field->cairo_color = cairo_color;
+		field->desire_size.x = field->name_text_size.x;
+		field->desire_size.y = field->margin.y * 2 + field->name_text_size.y + field->gap.y + field->val_text_size.y;
+	}
+
+	// tpoint one_time_label_size = font::get_rendered_text_size("23:20 - 23:59", INT_MAX, posture_small_font_size_);
+	// const bool day_label_use_2line = max_state_name_labels_size.w + 0 > column_width;
+
+	//
+	// calculate misc 'height'
+	//
+	fields.title_height = chart_margin.y + fields.title.name_text_size.y - 5;
+	fields.title_height += 2 * fields.user_u_b_gap_y + fields.user.name_text_size.y;
+	fields.title_height += fields.status.name_text_size.y;
+	fields.legend_height = fields.legend_improper_alert.name_text_size.y * 2 
+		+ 12 + fields.y_axis_title_gap_y;
+	fields.day_labels_height = max_day_labels_height;
+	if (day_label_use_2line) {
+		fields.day_labels_height += max_state_name_labels_size.h;
+	}
+	if (fields.unsatisfied_msg.name_text_size.y != 0) {
+		fields.day_labels_height += fields.unsatisfied_msg.name_text_size.y;
+		fields.day_labels_height += fields.unsatisfied_msg_to_chart_remark_gap_y;
+	}
+	fields.day_labels_height += fields.chart_remark.name_text_size.y;
+	fields.day_labels_height += fields.summary_note.name_text_size.y;
+
+	const int chart_height = metrics.chart_height_;
+	const int mat_height = metrics.chart_margin_.y + fields.title_height + fields.legend_height +
+		chart_height + fields.day_labels_height + metrics.chart_margin_.y;
+
+	fields.draw_start_btn = false;
+	fields.draw_copy_to_plans_btn = workout_mat2.share == bool_set_none;
+
+	fields.share = hide_cairo_share? bool_set_none: workout_mat2.share;
+	SDL_Rect btn_rects_tmp[pl_btn_count];
+	fields.pl_btn_rects = btn_rects_tmp;
+
+	SDL_Rect* tip_rects_tmp = (SDL_Rect*)malloc(sizeof(SDL_Rect) * fields.col_count);
+	fields.tip_rects = tip_rects_tmp;
+
+	const SDL_Size result{mat_width, mat_height};
+	if (result_mat == nullptr) {
+		return result;
+	}
+
+	*result_mat = cairo::draw_wkocoach_mat(mat_type, mat_width, mat_height, radius, chart_margin, fields);
+	VALIDATE(result.w == result_mat->cols && result.h == result_mat->rows, null_str);
+	if (btn_rects_result != nullptr) {
+		memcpy(btn_rects_result, btn_rects_tmp, sizeof(btn_rects_tmp));
+	}
+	if (tip_rects_result != nullptr) {
+		if (tip_rects_result->count >= fields.col_count) {
+			VALIDATE(tip_rects_result->ptr != nullptr, null_str);
+		} else {
+			if (tip_rects_result->ptr != nullptr) {
+				free(tip_rects_result->ptr);
+			}
+			tip_rects_result->ptr = (SDL_Rect*)malloc(sizeof(SDL_Rect) * fields.col_count);
+		}
+		memcpy(tip_rects_result->ptr, tip_rects_tmp, sizeof(SDL_Rect) * fields.col_count);
+		tip_rects_result->count = fields.col_count;
+	}
+	free(tip_rects_tmp);
+
+	surface text_surf;
+	SDL_Rect dst_rect;
+	{
+		surface surf(*result_mat);
+		for (int at = 0; at < fields.fid_count; at ++) {
+			const cairo::tsdl_field& field = *fields.arrays[at];
+
+			SDL_Color font_color = font::GRAY_COLOR;
+			int maximum_width = INT32_MAX;
+			int x_start = field.offset.x;
+			if (at == fields.fid_title) {
+				surface img_surf = image::get_image(field.icon);
+				VALIDATE(img_surf.get() != nullptr, null_str);
+				img_surf = scale_surface(img_surf, field.name_text_size.y, field.name_text_size.y);
+				dst_rect = ::create_rect(x_start, field.offset.y, img_surf->w, img_surf->h);
+				sdl_blit(img_surf, nullptr, surf, &dst_rect);
+
+				x_start += img_surf->w;
+				if (wkocoach.training_goals_size() != 0) {
+					font_color = font::BLACK_COLOR;
+				} else {
+					font_color = font::WARN_COLOR;
+				}
+
+			} else if (at == fields.fid_user) {
+				font_color = font::GRAY_COLOR;
+
+			} else if (at == fields.fid_course) {
+				font_color = font::GRAY_COLOR;
+
+			} else if (at == fields.fid_last_modified) {
+				int alert_threshold_s = health_pb.health_overwrite_confirm_s();
+				if (wkocoach.last_write_time() - wkocoach.end_time() >= alert_threshold_s) {
+					font_color = font::WARN_COLOR;
+
+				} else {
+					font_color = font::BLACK_COLOR;
+				}
+
+			} else if (at == fields.fid_status) {
+				maximum_width = field.maximum_width;
+				font_color = font::GRAY_COLOR;
+
+			} else if (at == fields.fid_left_y_axis) {
+				font_color = font::BLACK_COLOR;
+
+			} else if (at == fields.fid_right_y_axis) {
+				const SDL_DColor& dcolor = fields.legend_improper_alert.cairo_color;
+				font_color = SDL_Color{(uint8_t)(int)(dcolor.r * 255), (uint8_t)(int)(dcolor.g * 255), (uint8_t)(int)(dcolor.b * 255), 255};
+
+			} else if (at == fields.fid_unsatisfied_msg) {
+				font_color = font::BLACK_COLOR;
+
+			} else if (at == fields.fid_summary_note) {
+				if (field.name.empty()) {
+					continue;
+				}
+				surface img_surf = image::get_image("misc/comment.png");
+				VALIDATE(img_surf.get() != nullptr, null_str);
+				int icon_s = metrics.summary_note_icon_size_; // field.name_text_size.y
+				img_surf = scale_surface(img_surf, icon_s, icon_s);
+				dst_rect = ::create_rect(x_start, field.offset.y, img_surf->w, img_surf->h);
+				sdl_blit(img_surf, nullptr, surf, &dst_rect);
+
+				x_start += img_surf->w;
+
+
+				maximum_width = field.maximum_width;
+				// font_color = SDL_Color{43, 108, 176, 255}; // 2B6CB0
+				font_color = font::BAD_COLOR; // 2B6CB0
+
+			} else if (at == fields.fid_copy_to_plans) {
+				if (!fields.draw_copy_to_plans_btn) {
+					continue;
+				}
+
+				font_color = font::LINK_COLOR;
+			}
+
+			const int invisbile_legends[] = {
+				fields.fid_legend_improper_alert,
+				fields.fid_legend_cooldown_period
+			};
+			int NUM = sizeof(invisbile_legends) / sizeof(invisbile_legends[0]);
+			bool invisbile = false;
+			for (int fid_legend = 0; fid_legend < NUM; fid_legend ++) {
+				int fid = invisbile_legends[fid_legend];
+				if (at == fid) {
+					invisbile = true;
+					break;
+				}
+			}
+			if (invisbile) {
+				continue;
+			}
+
+			if (field.name.empty()) {
+				continue;
+			}
+
+			if (field.offset.x == 0 && field.offset.y == 0) {
+				SDL_Log("wkocoach_at: %i, field.name: %s", wkocoach_at, field.name.c_str());
+			}
+
+			VALIDATE(maximum_width > 0, null_str);
+			text_surf = font::get_rendered_text(field.name, maximum_width, field.name_font_size, font_color);
+			dst_rect = ::create_rect(x_start, field.offset.y, text_surf->w, text_surf->h);
+			sdl_blit(text_surf, nullptr, surf, &dst_rect);
+		}
+
+		const SDL_Color period_color[] = {
+			font::SDL_DColor_to_SDL_Color(fields.legend_workout_phase.cairo_color),
+			{100, 149, 237, 255},
+		};
+
+		std::vector<SDL_Rect> existed_ex_note_rects;
+
+		int col_at = 0;
+		for (std::vector<cairo::twkocoach_fields::tbar_4label>::const_iterator it = fields.bar_4labels.begin(); it != fields.bar_4labels.end(); ++ it, col_at ++) {
+			const cairo::twkocoach_fields::tbar_4label& bar_3label = *it;
+			const cairo::twkocoach_fields::tcol2_C& col2 = fields.cols[col_at];
+
+			int x_start;
+			int y_start;
+			
+			// metrics
+			SDL_Color font_color = font::BLACK_COLOR;
+			const cairo::tsdl_field* field = &bar_3label.metrics;
+
+			if (!field->name.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+				SDL_Rect metrics_rect = calc_no_overlap_xy_by_y(field->offset, SDL_Size{text_surf->w, text_surf->h}, existed_ex_note_rects, -1);
+				existed_ex_note_rects.push_back(metrics_rect);
+
+				x_start = metrics_rect.x;
+				y_start = metrics_rect.y;
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+
+			// state duration
+			const bool is_pose_state = fields.cols[col_at].type == cairo::coltype_pose_state;
+			const SDL_DColor& state_color = is_pose_state? fields.legend_workout_phase.cairo_color: fields.legend_summary_phase.cairo_color;
+			font_color = font::SDL_DColor_to_SDL_Color(state_color);
+			field = &bar_3label.ex_note;
+			if (!field->name.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				int maximum_width = field->maximum_width;
+				text_surf = font::get_rendered_text(field->name, maximum_width, field->name_font_size, font_color);
+				if (col2.type == cairo::wkocoach_coltype_workout_ex) {
+					SDL_Point offset2 = field->offset;
+					if (offset2.x < chart2_margin_left) {
+						offset2.x = chart2_margin_left;
+
+					} else if (offset2.x + text_surf->w > mat_width - chart2_margin_right) {
+						offset2.x = mat_width - chart2_margin_right - text_surf->w;
+					}
+
+					SDL_Rect ex_note_rect = calc_no_overlap_xy_by_y(offset2, SDL_Size{text_surf->w, text_surf->h}, existed_ex_note_rects, -1);
+					existed_ex_note_rects.push_back(ex_note_rect);
+
+					x_start = ex_note_rect.x;
+					y_start = ex_note_rect.y;
+
+				} else {
+					x_start = field->offset.x;
+					y_start = field->offset.y;
+				}
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+
+			// unsatisfied duration
+			// font_color = font::SDL_DColor_to_SDL_Color(fields.legend_unsatisfied_duration.cairo_color);
+			field = &bar_3label.unsatisfied;
+			if (!field->name.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+				x_start = field->offset.x;
+				y_start = field->offset.y;
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+
+			// improper alert
+			// font_color = font::SDL_DColor_to_SDL_Color(fields.legend_improper_alert.cairo_color);
+			// font_color = font::GRAY_COLOR;
+			font_color = font::BLACK_COLOR;
+			field = &bar_3label.improper_alert;
+			if (!field->name.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+				x_start = field->offset.x;
+				y_start = field->offset.y;
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+
+			// rep duration
+			font_color = font::SDL_DColor_to_SDL_Color(fields.legend_workout_ex_set.cairo_color);
+			field = &bar_3label.rep_duration;
+			if (!field->name.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+				x_start = field->offset.x;
+				y_start = field->offset.y;
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+
+			// day label
+			bool odd = col_at & 1;
+			const SDL_Color& color = period_color[odd? 1: 0];
+
+			field = &bar_3label.day;
+			// font_color = font::GRAY_COLOR;
+			font_color = !field->val.empty() && odd? color: font::GRAY_COLOR;
+			text_surf = font::get_rendered_text(field->name, INT_MAX, field->name_font_size, font_color);
+			x_start = field->offset.x - field->name_text_size.x / 2;
+			y_start = field->offset.y + field->margin.y;
+			dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+			sdl_blit(text_surf, nullptr, surf, &dst_rect);
+
+			if (!field->val.empty()) {
+				if (field->offset.x == 0 && field->offset.y == 0) {
+					int ii = 0;
+				}
+				text_surf = font::get_rendered_text(field->val, INT_MAX, field->val_font_size, font_color);
+				x_start = field->offset.x - field->val_text_size.x / 2;
+				y_start += text_surf->h + field->gap.y;
+				if (odd && day_label_use_2line) {
+					y_start += max_state_name_labels_size.h;
+				}
+				dst_rect = ::create_rect(x_start, y_start, text_surf->w, text_surf->h);
+				sdl_blit(text_surf, nullptr, surf, &dst_rect);
+			}
+		}
+	}
+
+	return result;
+}
+
+SDL_Size draw_wkocoach_mat2(const tchart_metrics& metrics, const aplt::thealth_pb& health_pb, int mat_type, const int mat_width, bool hide_cairo_share, bool draw_comment_btn,
+	const pb2::tday_wkocoaches& result2, int wkocoach_at, health_controller::tworkout_mat2_C& workout_mat2, cv::Mat* mat_result)
+{
+	VALIDATE(IS_MULTIPLE_OF_4(mat_width), null_str);
+
+	VALIDATE(wkocoach_at >= 0 && wkocoach_at < (int)result2.wkocoaches_size(), null_str);
+	VALIDATE(is_type2_nposm(workout_mat2.type2), null_str);
+	const pb2::twkocoach& wkocoach = result2.wkocoaches(wkocoach_at);
+
+	health_controller::set_workout_mat2_data_4wkocoach(workout_mat2, wkocoach_at);
+	// workout_mat2.range_ms = workout.range_ms;
+
+	// cv::Mat mat;
+	SDL_Size mat_size = draw_wkocoach_mat(metrics, health_pb, mat_type, mat_width, hide_cairo_share, draw_comment_btn,
+		result2, wkocoach_at, workout_mat2, workout_mat2.btn_rects, 
+		&workout_mat2.tip_rects, workout_mat2.rep_steps, &workout_mat2.chart_margin_lr, mat_result);
+/*
+	if (workout_mat2.zip_workout.len == 0) {
+		VALIDATE(workout_mat2.btn_rects[pl_btn_play] == empty_rect, null_str);
+	}
+*/
+	return mat_size;
+}
+
 int join_unsatisfied_reason_str(const std::string& state_name, const std::map<int, SDL_Point>& reasons, const std::vector<std::string>& unsatisfied_legend_names, 
 	int chart2_width, int small_font_size, std::string& unsatisfied_one_line_msg, std::stringstream& unsatisfied_reason_str_ss)
 {
@@ -4116,7 +6509,7 @@ void push_col2_to_bar_4labels(const cairo::tworkout_fields::tcol2_C& col2,
 	last_state_name_label_width = bar_4label.day.val_text_size.x;
 }
 
-SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int mat_width, bool hide_cairo_share, bool draw_comment_btn,
+SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int mat_width, bool hide_cairo_share, bool is_question_or_comment,
 	const aplt::thealth::thealth_result2& result2, int workout_at, const health_controller::tworkout_mat2_C& workout_mat2, 
 	SDL_Rect* btn_rects_result, trectdata_C* tip_rects_result, int* rep_steps_result, SDL_Point* chart_margin_lr_result, cv::Mat* result_mat)
 {
@@ -4153,7 +6546,7 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 	VALIDATE(fields.cols == nullptr && fields.col_count == 0, null_str);
 
 	// notice: rep_step in workout.flow_states always is 1. below update only in fields.flow_states.
-	const int max_reps_must_step1 = 3;
+	const int max_reps_must_step1 = 4;
 	const int min_reps_must_step2 = 20; // 20
 	std::map<int, int> may_step2_states;
 	int rep_steps_tmp[WORKOUT_MAX_FLOW_STATES];
@@ -4165,27 +6558,13 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 			VALIDATE(flow_state.seg_count == 0, null_str);
 			if (flow_state.rep_count >= min_reps_must_step2) {
 				flow_state.rep_step = 2;
-			} else if (flow_state.rep_count > max_reps_must_step1) {
+			} else if (flow_state.rep_count >= max_reps_must_step1) {
 				may_step2_states.insert(std::make_pair(at, flow_state.rep_count));
 			}
 			fields.col_count += calc_flow_state_rep_cols(flow_state);
         }
 		if (flow_state.seg_count != 0) {
 			VALIDATE(flow_state.rep_count == 0, null_str);
-/*
-			bool is_time_counter = false;
-			const config* state2_cfg = nullptr;
-			if (flow_state.state >= 0 && wkoscript_cfg.has_child("state2")) {
-				const config& cfg2 = wkoscript_cfg.child("state2", flow_state.state);
-				if (cfg2 && cfg2.has_child("task")) {
-					const config& cfg3 = cfg2.child("task", 0);
-					is_time_counter = cfg3["type"].str() == "time_counter";
-				}
-			}
-			if (!is_time_counter) {
-				flow_state.seg_count = 0;
-			}
-*/
 			fields.col_count += flow_state.seg_count;
 		}
 		rep_steps_tmp[at] = flow_state.rep_step;
@@ -4651,6 +7030,13 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 			name = name_ss.str();
 			name_font_size = small_font_size;
 
+		} else if (at == fields.fid_question) {
+			if (workout.question.empty()) {
+				continue;
+			}
+			name = workout.question;
+			name_font_size = small_font_size;
+
 		} else if (at == fields.fid_comment) {
 			if (workout.comment.empty()) {
 				continue;
@@ -4695,6 +7081,7 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 		fields.day_labels_height += fields.unsatisfied_msg_to_chart_remark_gap_y;
 	}
 	fields.day_labels_height += fields.chart_remark.name_text_size.y;
+	fields.day_labels_height += fields.question.name_text_size.y;
 	fields.day_labels_height += fields.comment.name_text_size.y;
 
 	const int chart_height = metrics.chart_height_;
@@ -4702,7 +7089,10 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 		chart_height + fields.day_labels_height + metrics.chart_margin_.y;
 
 	fields.draw_start_btn = workout_mat2.zip_workout.len != 0;
-	fields.draw_comment_btn = draw_comment_btn && (workout_mat2.share == bool_set_none);
+	fields.draw_comment_btn = bool_set_none;
+	if (workout_mat2.share == bool_set_none) {
+		fields.draw_comment_btn = is_question_or_comment? bool_set_false: bool_set_true;
+	}
 	// fields.draw_comment_btn = workout_mat2.share == bool_set_none;
 
 	fields.share = hide_cairo_share? bool_set_none: workout_mat2.share;
@@ -4716,7 +7106,7 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 	if (result_mat == nullptr) {
 		return result;
 	}
-	*result_mat = cairo::draw_workout_bar_chart(mat_type, mat_width, mat_height, radius, chart_margin, fields);
+	*result_mat = cairo::draw_workout_mat(mat_type, mat_width, mat_height, radius, chart_margin, fields);
 	VALIDATE(result.w == result_mat->cols && result.h == result_mat->rows, null_str);
 	if (btn_rects_result != nullptr) {
 		memcpy(btn_rects_result, btn_rects_tmp, sizeof(btn_rects_tmp));
@@ -4773,28 +7163,30 @@ SDL_Size draw_workout_mat(const tchart_metrics& metrics, int mat_type, const int
 			} else if (at == fields.fid_unsatisfied_msg) {
 				font_color = font::BLACK_COLOR;
 
-			} else if (at == fields.fid_comment) {
+			} else if (at == fields.fid_question || at == fields.fid_comment) {
 				if (field.name.empty()) {
 					continue;
 				}
-				surface img_surf = image::get_image("misc/comment.png");
+				bool is_question = at == fields.fid_question;
+				surface img_surf = is_question? metrics.do_question_surf: metrics.do_comment_surf;
 				VALIDATE(img_surf.get() != nullptr, null_str);
 				img_surf = scale_surface(img_surf, field.name_text_size.y, field.name_text_size.y);
 				dst_rect = ::create_rect(x_start, field.offset.y, img_surf->w, img_surf->h);
 				sdl_blit(img_surf, nullptr, surf, &dst_rect);
 
 				x_start += img_surf->w;
-
+	
 				// font_color = SDL_Color{58, 110, 165, 255}; // 3A6EA5
-				font_color = SDL_Color{43, 108, 176, 255}; // 2B6CB0
+				font_color = is_question? SDL_Color{43, 108, 176, 255}: font::DANGER_COLOR; // 2B6CB0
 
 			} else if (at == fields.fid_do_comment) {
-				if (!fields.draw_comment_btn) {
+				if (fields.draw_comment_btn == bool_set_none) {
 					continue;
 				}
 
+				bool is_question = fields.draw_comment_btn == bool_set_false;
 				SDL_Size btn_size{(int)(36 * gui2::twidget::hdpi_scale), (int)(36 * gui2::twidget::hdpi_scale)};
-				surface img_surf = image::get_image("misc/comment.png");
+				surface img_surf = is_question? metrics.do_question_surf: metrics.do_comment_surf;
 				VALIDATE(img_surf.get() != nullptr, null_str);
 				img_surf = scale_surface(img_surf, btn_size.w, btn_size.h);
 				dst_rect = ::create_rect(x_start, field.offset.y, img_surf->w, img_surf->h);
@@ -4965,6 +7357,7 @@ SDL_Size draw_workout_mat2(const tchart_metrics& metrics, int mat_type, int mat_
 	VALIDATE(IS_MULTIPLE_OF_4(mat_width), null_str);
 
 	VALIDATE(workout_at >= 0 && workout_at < (int)result2.workouts.size(), null_str);
+	VALIDATE(is_type2_nposm(workout_mat2.type2), null_str);
 	const aplt::thealth::tworkout_result2& workout = result2.workouts[workout_at];
 
 	std::string wkoscript_cfg_str;
@@ -4975,7 +7368,7 @@ SDL_Size draw_workout_mat2(const tchart_metrics& metrics, int mat_type, int mat_
 	VALIDATE(workout_mat2.wkon32_event_items == nullptr, null_str);
 
 	tuint8cdata_C zip_workout = result2.find_zip_workout(workout.start_s);
-	health_controller::set_workout_mat2_data(workout_mat2, zip_workout.ptr, zip_workout.len, 
+	health_controller::set_workout_mat2_data_4workout(workout_mat2, workout_at, zip_workout.ptr, zip_workout.len, 
 		wkoscript_cfg_str.c_str(), wkoscript_cfg_str.size(), workout.wkon32_event_items, workout.wkon32_event_item_count());
 	workout_mat2.range_ms = workout.range_ms;
 
@@ -5036,12 +7429,22 @@ void health_controller::draw_workout_mat_from_cache(int item_at)
 
 	const int small_font_size = posture_small_font_size_;
 
-	VALIDATE(dyn_chartsel.result2s[at2.day_at] != nullptr, null_str);
-	const aplt::thealth::thealth_result2& result2 = *dyn_chartsel.result2s[at2.day_at];
+	VALIDATE(dyn_chartsel.workout_result2s[at2.day_at] != nullptr, null_str);
+	const aplt::thealth::thealth_result2& result2 = *dyn_chartsel.workout_result2s[at2.day_at];
+	const pb2::tday_wkocoaches& wkocoaches = *dyn_chartsel.wkocoach_result2s[at2.day_at];
 	cv::Mat mat;
 
-	SDL_Size mat_size = draw_workout_mat(*this, cairo::wkomattype_health, mat2.cache_mat_size.w, hide_cairo_share_, can_do_comment(),
-		result2, at2.workout_at, mat2, mat2.btn_rects, &mat2.tip_rects, mat2.rep_steps, &mat2.chart_margin_lr, &mat);
+	// VALIDATE(at2.workout_at1 == mat2.at_in_result2, null_str);
+	SDL_Size mat_size = {nposm, nposm};
+	if (mat2.type2 == type2_workout) {
+		mat_size = draw_workout_mat(*this, cairo::wkomattype_health, mat2.cache_mat_size.w, hide_cairo_share_, is_question_or_comment(),
+			result2, mat2.at_in_result2, mat2, mat2.btn_rects, &mat2.tip_rects, mat2.rep_steps, &mat2.chart_margin_lr, &mat);
+
+	} else {
+		VALIDATE(mat2.type2 == type2_wkocoach, null_str);
+		mat_size = draw_wkocoach_mat(*this, health_pb_, cairo::wkomattype_health, mat2.cache_mat_size.w, hide_cairo_share_, is_question_or_comment(),
+			wkocoaches, mat2.at_in_result2, mat2, mat2.btn_rects, &mat2.tip_rects, mat2.rep_steps, &mat2.chart_margin_lr, &mat);
+	}
 	VALIDATE(mat_size.w == mat.cols && mat_size.h == mat.rows, null_str);
 
 	// 1. evaludate to mat2.workout_mat
@@ -5187,6 +7590,7 @@ void health_controller::adjust_rects_after_draw_workout_mat(const SDL_Point& off
 	adjust_rects[count ++] = mat2.btn_rects + pl_btn_play;
 	adjust_rects[count ++] = mat2.btn_rects + misc_btn_open_url;
 	adjust_rects[count ++] = mat2.btn_rects + misc_btn_do_comment;
+	adjust_rects[count ++] = mat2.btn_rects + misc_btn_copy_to_plans;
 	if (is_sharing_) {
 		adjust_rects[count ++] = mat2.btn_rects + pl_btn_share;
 	}
@@ -5228,8 +7632,10 @@ void health_controller::adjust_rects_after_draw_workout_mat(const SDL_Point& off
 void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_Point& redraw_which_chart)
 {
 	aplt::thealth::thealth_result2& result2 = curr_day_result2_;
+	pb2::tday_wkocoaches& wkocoaches = curr_day_wkocoaches_;
 	if (!redraw_only) {
-		bool retbool = health_.load_health_data_4_report(t, result2);
+		health_.load_health_data_4_report(t, result2);
+		health_pb_.load_health_pb_4_report(t, wkocoaches);
 	} else {
 	}
 
@@ -5242,8 +7648,12 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 		lru_cache_.clear();
 
 	} else {
-		VALIDATE(workout_mat2s_.vsize == (int)result2.workouts.size(), null_str);
-		VALIDATE(1 + 1 + workout_mat2s_.vsize + 1 == draw_items_.vsize, null_str);
+		VALIDATE(workout_mat2s_.vsize == (int)result2.workouts.size() + wkocoaches.wkocoaches_size(), null_str);
+		int fake_mats = 1;
+		if (chartsel_has_sit_mat(curr_chartsel_)) {
+			fake_mats ++;
+		}
+		VALIDATE(fake_mats + workout_mat2s_.vsize + 1 == draw_items_.vsize, null_str);
 	}
 
 	std::vector<bool_set_t> workout_shares;
@@ -5251,7 +7661,7 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 	if (!redraw_only) {
 		if (is_sharing_) {
 			// for example: change screen size.
-			VALIDATE(workout_mat2s_.vsize == (int)result2.workouts.size(), null_str);
+			VALIDATE(workout_mat2s_.vsize == (int)result2.workouts.size() + wkocoaches.wkocoaches_size(), null_str);
 			tworkout_mat2_C* mat2s = (tworkout_mat2_C*)workout_mat2s_.data;
 			for (int at = 0; at < workout_mat2s_.vsize; at ++) {
 				tworkout_mat2_C& mat2 = mat2s[at];
@@ -5286,30 +7696,55 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 	//
 	// sit chart
 	//
-	tmp_mat = sit_mat_.mat;
-	sit_mat_.mat = draw_sit_mat(false, width - map_margin_.x * 2, chart_radius_, map_margin_, chart_margin_, small_font_size, result2);
-	if (!redraw_only) {
-		item = (tdraw_item*)draw_items_.append_1();
-		item->type = mattype_day_sit;
-		item->at = 0;
-		item->offset.x = map_margin_.x;
-		item->offset.y = offset_y;
-		item->mat = &sit_mat_.mat;
-		item->mat_size = SDL_Size{item->mat->cols, item->mat->rows};
-		sit_mat_.draw_item_at = draw_items_.vsize - 1;
+	if (chartsel_has_sit_mat(curr_chartsel_)) {
+		tmp_mat = sit_mat_.mat;
+		sit_mat_.mat = draw_sit_mat(false, width - map_margin_.x * 2, chart_radius_, map_margin_, chart_margin_, small_font_size, result2);
+		if (!redraw_only) {
+			item = (tdraw_item*)draw_items_.append_1();
+			item->type = mattype_day_sit;
+			item->at = 0;
+			item->offset.x = map_margin_.x;
+			item->offset.y = offset_y;
+			item->mat = &sit_mat_.mat;
+			item->mat_size = SDL_Size{item->mat->cols, item->mat->rows};
+			sit_mat_.draw_item_at = draw_items_.vsize - 1;
+		} else {
+			VALIDATE(sit_mat_.mat.cols == tmp_mat.cols && sit_mat_.mat.rows == tmp_mat.rows, null_str);
+		}
+
+		offset_y += sit_mat_.mat.rows + charts_gap_y_;
+
 	} else {
-		VALIDATE(sit_mat_.mat.cols == tmp_mat.cols && sit_mat_.mat.rows == tmp_mat.rows, null_str);
+		VALIDATE(sit_mat_.mat.cols == 0, null_str);
+		VALIDATE(sit_mat_.mat.rows == 0, null_str);
 	}
 
 	adjust_rects_after_draw_fake_workout_mats();
 
-	offset_y += sit_mat_.mat.rows + charts_gap_y_;
+/*
+	std::map<int, int> wkocoach_start_times;
+	int wkocoach_count = wkocoaches.wkocoaches_size();
+	for (int at = 0; at < wkocoach_count; at ++) {
+		int64_t start_time = wkocoaches.wkocoaches(at).start_time();
+		VALIDATE(start_time != nposm, null_str);
+		wkocoach_start_times.insert(std::make_pair(utils::calculate_hour24_time(start_time), at));
+	}
+*/
 	//
 	// workout chart
 	//
 	int workout_count = result2.workouts.size();
 	int workout_at = 0;
-	for (; workout_at < workout_count; workout_at ++) {
+
+	int wkocoach_count = wkocoaches.wkocoaches_size();
+	int wkocoach_at = 0;
+	int type2 = type2_nposm;
+	for (; workout_at < workout_count || wkocoach_at < wkocoach_count; type2 == type2_workout? workout_at ++: wkocoach_at ++) {
+
+		type2 = calc_mat2_type2(workout_at, workout_count, result2, wkocoach_at, wkocoach_count, wkocoaches);
+		VALIDATE(is_valid_type2(type2), null_str);
+
+		const int mat2_at = workout_at + wkocoach_at;
 		tworkout_mat2_C* mat2 = nullptr;
 		bool is_workout_mat = false;
 		if (!redraw_only) {
@@ -5319,13 +7754,13 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 
 		} else {
 			tworkout_mat2_C* mat2s = (tworkout_mat2_C*)workout_mat2s_.data;
-			mat2 = mat2s + workout_at;
-			if (redraw_which_chart.x != nposm && (redraw_which_chart.x != mattype_day_workout || redraw_which_chart.y != workout_at)) {
+			mat2 = mat2s + mat2_at;
+			if (redraw_which_chart.x != nposm && (redraw_which_chart.x != mattype_day_workout || redraw_which_chart.y != mat2_at)) {
 				offset_y += mat2->workout_mat->rows + charts_gap_y_;
 				continue;
 			}
 
-			is_workout_mat = !player_.is_ing() || player_.workout_at_in_page() != workout_at;
+			is_workout_mat = !player_.is_ing() || player_.workout_at_in_page() != mat2_at;
 
 			if (is_workout_mat) {
 				tmp_mat = *mat2->workout_mat;
@@ -5338,17 +7773,29 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 
 			if (!redraw_only) {
 				if (is_sharing_) {
-					mat2->share = workout_shares[workout_at];
+					mat2->share = workout_shares[mat2_at];
 				}
-				draw_workout_mat2(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, can_do_comment(),
-					result2, workout_at, *mat2, &mat);
+				if (type2 == type2_workout) {
+					draw_workout_mat2(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+						result2, workout_at, *mat2, &mat);
+
+				} else if (type2 == type2_wkocoach) {
+					draw_wkocoach_mat2(*this, health_pb_, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+						wkocoaches, wkocoach_at, *mat2, &mat);
+				}
 				VALIDATE(!mat.empty(), null_str);
 
 				mat2->workout_mat = new cv::Mat(mat);
 
 			} else {
-				draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, can_do_comment(),
-					result2, workout_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, &mat);
+				if (type2 == type2_workout) {
+					draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+						result2, workout_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, &mat);
+
+				} else {
+					draw_wkocoach_mat(*this, health_pb_, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+						wkocoaches, wkocoach_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, &mat);
+				}
 				VALIDATE(!mat.empty(), null_str);
 
 				*mat2->workout_mat = mat;
@@ -5368,7 +7815,7 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 		if (!redraw_only) {
 			item = (tdraw_item*)draw_items_.append_1();
 			item->type = mattype_day_workout;
-			item->at = workout_at;
+			item->at = mat2_at;
 			item->offset.x = map_margin_.x;
 			item->offset.y = offset_y;
 			item->mat = mat2->workout_mat;
@@ -5376,13 +7823,13 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 			VALIDATE(!player_.is_ing(), null_str);
 
 		} else {
-			if (player_.is_ing() && player_.workout_at_in_page() == workout_at) {
+			if (player_.is_ing() && player_.workout_at_in_page() == mat2_at) {
 				player_.update_landmarks_mat_for_redraw();
 
 			} else {
 				VALIDATE(tmp_mat.cols == mat2->workout_mat->cols && tmp_mat.rows == mat2->workout_mat->rows, null_str);
 
-				tdraw_item& item = find_draw_item(mattype_day_workout, workout_at);
+				tdraw_item& item = find_draw_item(mattype_day_workout, mat2_at);
 				// item.mat = mat2->workout_mat;
 				VALIDATE(item.mat == mat2->workout_mat, null_str);
 			}
@@ -5393,7 +7840,7 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 
 		offset_y += mat2->workout_mat->rows + charts_gap_y_;
 	}
-	VALIDATE(workout_at == workout_mat2s_.vsize, null_str);
+	VALIDATE(workout_at + wkocoach_at == workout_mat2s_.vsize, null_str);
 
 	tmp_mat = tip_mat_;
 	if (!redraw_only) {
@@ -5425,7 +7872,11 @@ void health_controller::refresh_day_chart(time_t t, bool redraw_only, const SDL_
 	} else {
 		// VALIDATE(tip_mat_.cols == tmp_mat.cols && tip_mat_.rows == tmp_mat.rows, null_str);
 	}
-	VALIDATE(2 + workout_mat2s_.vsize + 1 == draw_items_.vsize, null_str);
+	int fake_mats = 1;
+	if (chartsel_has_sit_mat(curr_chartsel_)) {
+		fake_mats ++;
+	}
+	VALIDATE(fake_mats + workout_mat2s_.vsize + 1 == draw_items_.vsize, null_str);
 }
 
 void health_controller::refresh_days_chart(int days)
@@ -5539,11 +7990,44 @@ cv::Mat health_controller::draw_miss_days_course_summary_mat(const tdyn_chartsel
 	return result_mat;
 }
 
+int health_controller::calc_mat2_type2(int workout_at, int workout_count, const aplt::thealth::thealth_result2& result2, 
+	int wkocoach_at, int wkocoach_count, const pb2::tday_wkocoaches& wkocoaches) const
+{
+	int type2 = type2_nposm;
+
+	if (wkocoach_at < wkocoach_count) {
+		bool use_wkocoach = false;
+		if (workout_at == workout_count) {
+			use_wkocoach = true;
+
+		} else {
+			int64_t start_time = wkocoaches.wkocoaches(wkocoach_at).start_time();
+			int start_time_since0 = utils::calculate_hour24_time(start_time);
+			if (start_time_since0 <= result2.workouts[workout_at].start_s) {
+				use_wkocoach = true;	
+			}
+		}
+		if (use_wkocoach) {
+			type2 = type2_wkocoach;
+		}
+	}
+
+	if (type2 == type2_nposm) {
+		VALIDATE(workout_at < workout_count, null_str);
+		type2 = type2_workout;
+	}
+	VALIDATE(is_valid_type2(type2), null_str);
+	return type2;
+}
+
 void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, bool redraw_only, const SDL_Point& redraw_which_chart)
 {
-	VALIDATE(dyn_chartsel.type == dyncharttype_idcontain || dyn_chartsel.type == dyncharttype_course, null_str);
+	VALIDATE(dyn_chartsel.type == dyncharttype_idcontain || dyn_chartsel.type == dyncharttype_course || dyn_chartsel.type == dyncharttype_coach, null_str);
 	const std::string& key_id = dyn_chartsel.key;
-	VALIDATE(!key_id.empty(), null_str);
+	if (dyn_chartsel_use_only_key(dyn_chartsel.type)) {
+		VALIDATE(!key_id.empty(), null_str);
+	}
+	const int64_t key_uid = dyn_chartsel.i64key;
 
 	int zoom = gui_->zoom();
 	const int width = calc_should_map_w() * zoom;
@@ -5627,6 +8111,11 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 			dyn_chartsel.chart_title(*this), is_sharing_, summary_mat_.btn_rects, summary_mat_.tip_rects, summary_mat_.share, 
 			dyn_chartsel);
 
+	} else if (dyn_chartsel.type == dyncharttype_coach) {
+		summary_mat_.mat = draw_days_coach_summary_mat(false, width - map_margin_.x * 2, chart_radius_, map_margin_, chart_margin_, small_font_size, days,
+			dyn_chartsel.chart_title(*this), is_sharing_, summary_mat_.btn_rects, summary_mat_.tip_rects, summary_mat_.share, 
+			dyn_chartsel);
+
 	} else {
 		VALIDATE(dyn_chartsel.type == dyncharttype_course, null_str);
 
@@ -5671,7 +8160,7 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 	//
 	// workout chart
 	//
-	const std::string actual_bundleid = "aplt.leagor.khomelua";
+	// const std::string actual_bundleid = "aplt.leagor.khomelua";
 
 	const time_t t = time(nullptr); // + ONE_DAY_SECONDS * 15
 	const int64_t desire_start_of_today = utils::calculate_0h0m0s_ts(t);
@@ -5687,16 +8176,21 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 		// Today's 'result2' uses fixed data(curr_day_result2_) to prevent users from appending additional data to it during look.
 		bool is_last_day = day == days - 1;
 		if (!redraw_only && summary_mat_.draw_item_at == nposm) {
-			VALIDATE(dyn_chartsel.result2s[day] == nullptr, null_str);
-			dyn_chartsel.result2s[day] = new aplt::thealth::thealth_result2;
+			// now, draw 'summary_mat_.mat' always.
+			VALIDATE(false, null_str);
+			VALIDATE(dyn_chartsel.workout_result2s[day] == nullptr, null_str);
+			dyn_chartsel.workout_result2s[day] = new aplt::thealth::thealth_result2;
 			const time_t this_t = t - (days - 1 - day) * ONE_DAY_SECONDS;
-			health_.load_health_data_4_report(this_t, *dyn_chartsel.result2s[day]);
+			health_.load_health_data_4_report(this_t, *dyn_chartsel.workout_result2s[day]);
 
 		} else {
-			VALIDATE(dyn_chartsel.result2s[day] != nullptr, null_str);
+			VALIDATE(dyn_chartsel.workout_result2s[day] != nullptr, null_str);
+			VALIDATE(dyn_chartsel.wkocoach_result2s[day] != nullptr, null_str);
 		}
-		aplt::thealth::thealth_result2& result2 = *dyn_chartsel.result2s[day];
-		bool retbool = result2.valid();
+		aplt::thealth::thealth_result2& result2 = *dyn_chartsel.workout_result2s[day];
+		bool result2_valid = result2.valid();
+		const pb2::tday_wkocoaches& wkocoaches = *dyn_chartsel.wkocoach_result2s[day];
+		bool wkocoaches_valid = wkocoaches.wkocoaches_size() > 0;
 
 		const int64_t desire_start_of_this_day = desire_start_of_today - (days - 1 - day) * ONE_DAY_SECONDS;
 		if (!redraw_only) {
@@ -5707,17 +8201,18 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 			VALIDATE(dyn_chartsel.time_s[day] == desire_start_of_this_day, null_str);
 			VALIDATE(dyn_chartsel.day_offset_ys[day] == offset_y, null_str);
 		}
-		if (retbool) {
-			retbool = result2.start_of_today == desire_start_of_this_day;
-			if (!retbool) {
+		if (result2_valid) {
+			result2_valid = result2.start_of_today == desire_start_of_this_day;
+			if (!result2_valid) {
 				result2.clear();
 			}
 		}
-		if (!retbool) {
+		if (!result2_valid && !wkocoaches_valid) {
 			continue;
 		}
 
 		std::map<std::string, int> plan_workout_id2s;
+		std::string course_id2;
 		if (wkocourse != nullptr) {
 			int course_day_at = nposm;
 			if (wkocourse_enroll->active != nposm) {
@@ -5726,33 +8221,65 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 			if (course_day_at >= 0 && course_day_at < wkocourse->total_days) {
 				wkocourse->get_day_workout_id2s(course_day_at, course_bundleid, plan_workout_id2s);
 			}
+			course_id2 = wkocourse_enroll->id2;
 		}
 
+		/////
+		int workout_count = result2.workouts.size();
 		int workout_at = 0;
-		for (std::vector<aplt::thealth::tworkout_result2>::const_iterator it = result2.workouts.begin(); it != result2.workouts.end(); ++ it, workout_at ++) {
-			const aplt::thealth::tworkout_result2& workout_result2 = *it;
-			VALIDATE(workout_result2.start_of_today == result2.start_of_today, null_str);
+
+		int wkocoach_count = wkocoaches.wkocoaches_size();
+		if (!dyn_chartsel_has_wkocoach(dyn_chartsel.type)) {
+			wkocoach_count = 0;
+		}
+		int wkocoach_at = 0;
+		int type2 = type2_nposm;
+		for (; workout_at < workout_count || wkocoach_at < wkocoach_count; type2 == type2_workout? workout_at ++: wkocoach_at ++) {
+			type2 = calc_mat2_type2(workout_at, workout_count, result2, wkocoach_at, wkocoach_count, wkocoaches);
+
+			const aplt::thealth::tworkout_result2* workout_result2 = nullptr;
+			if (type2 == type2_wkocoach) {
+				VALIDATE(dyn_chartsel_has_wkocoach(dyn_chartsel.type), null_str);
+
+			} else {
+				VALIDATE(type2 = type2_workout, null_str);
+				workout_result2 = &result2.workouts[workout_at];
+				VALIDATE(workout_result2->start_of_today == result2.start_of_today, null_str);
+			}
 
 			bool skip = true;
 			std::string id;
 			std::string id2;
-/*
-			if (result2.workout_cfgs.count(workout_result2.wkoscript_index) != 0) {
-				const std::string& wkoscript_cfg_str = result2.workout_cfgs.find(workout_result2.wkoscript_index)->second;
-				id = aplt::wkoscript_extract_id(wkoscript_cfg_str, &id2);
-				// id2 = utils::join_app_prefix_id(actual_bundleid, id);
-			}
-*/
-			id = workout_result2.id;
-			id2 = utils::join_app_prefix_id(workout_result2.aplt, id);
 
-			if (dyn_chartsel.type == dyncharttype_idcontain) {
-				skip = id.find(dyn_chartsel.key) == std::string::npos;
+			if (type2 == type2_workout) {
+				id = workout_result2->id;
+				id2 = utils::join_app_prefix_id(workout_result2->aplt, id);
+
+				if (dyn_chartsel.type == dyncharttype_idcontain) {
+					skip = id.find(dyn_chartsel.key) == std::string::npos;
+
+				} else if (dyn_chartsel.type == dyncharttype_coach) {
+					skip = true;
+
+				} else {
+					VALIDATE(dyn_chartsel.type == dyncharttype_course, null_str);
+					VALIDATE(wkocourse != nullptr, null_str);
+					skip = plan_workout_id2s.count(id2) == 0;
+				}
 
 			} else {
-				VALIDATE(dyn_chartsel.type == dyncharttype_course, null_str);
-				VALIDATE(wkocourse != nullptr, null_str);
-				skip = plan_workout_id2s.count(id2) == 0;
+				VALIDATE(type2 == type2_wkocoach, null_str);
+				const pb2::twkocoach& wkocoach = wkocoaches.wkocoaches(wkocoach_at);
+				if (dyn_chartsel.type == dyncharttype_coach) {
+					// if (dyn_chartsel.i64key == nposm || wkocoach.student_uid() == dyn_chartsel.i64key) {
+					if (dyn_chartsel.is_type_coach_match(wkocoach)) {
+						skip = false;
+					}
+
+				} else {
+					id2 = utils::join_app_prefix_id(wkocoach.aplt(), wkocoach.course_id());
+					skip = id2 != course_id2;
+				}
 			}
 			
 			if (skip) {
@@ -5763,13 +8290,13 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 			if (!redraw_only) {
 				tdyn_chartsel::tworkout_at2* at2 = (tdyn_chartsel::tworkout_at2*)dyn_chartsel.workout_at2s.append_1();
 				at2->day_at = day;
-				at2->workout_at = workout_at;
+				// at2->workout_at1 = workout_at;
 
 				// dyn_chartsel.workout_durations[day] += workout_result2.range_ms.max - workout_result2.range_ms.min;
 
 			} else {
 				VALIDATE(at2s[workout_at_in_page].day_at == day, null_str);
-				VALIDATE(at2s[workout_at_in_page].workout_at == workout_at, null_str);
+				// VALIDATE(at2s[workout_at_in_page].workout_at1 == workout_at, null_str);
 			}
 
 			tworkout_mat2_C* mat2 = nullptr;
@@ -5782,6 +8309,10 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 			} else {
 				tworkout_mat2_C* mat2s = (tworkout_mat2_C*)workout_mat2s_.data;
 				mat2 = mat2s + workout_at_in_page;
+
+				VALIDATE(type2 == mat2->type2, null_str);
+
+				// VALIDATE(at2s[workout_at_in_page].workout_at1 == mat2->at_in_result2, null_str);
 
 				if (redraw_which_chart.x != nposm && (redraw_which_chart.x != mattype_day_workout || redraw_which_chart.y != workout_at_in_page)) {
 					// offset_y += mat2->workout_mat->rows + charts_gap_y_;
@@ -5805,8 +8336,15 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 					if (is_sharing_) {
 						mat2->share = workout_shares[workout_at_in_page];
 					}
-					mat_size = draw_workout_mat2(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, can_do_comment(),
-						result2, workout_at, *mat2, nullptr);
+					if (type2 == type2_workout) {
+						mat_size = draw_workout_mat2(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+							result2, workout_at, *mat2, nullptr);
+
+					} else {
+						VALIDATE(type2 == type2_wkocoach, null_str);
+						mat_size = draw_wkocoach_mat2(*this, health_pb_, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+							wkocoaches, wkocoach_at, *mat2, nullptr);
+					}
 					// VALIDATE(!mat.empty(), null_str);
 					VALIDATE(mat_size.w > 0 && mat_size.h > 0, null_str);
 
@@ -5815,8 +8353,14 @@ void health_controller::refresh_idcontain_chart(tdyn_chartsel& dyn_chartsel, boo
 					mat2->cache_mat_size = mat_size;
 
 				} else {
-					mat_size = draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, can_do_comment(),
-						result2, workout_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, nullptr);
+					if (mat2->type2 == type2_workout) {
+						mat_size = draw_workout_mat(*this, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+							result2, workout_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, nullptr);
+					} else {
+						VALIDATE(mat2->type2 == type2_wkocoach, null_str);
+						mat_size = draw_wkocoach_mat(*this, health_pb_, cairo::wkomattype_health, width - map_margin_.x * 2, hide_cairo_share_, is_question_or_comment(),
+							wkocoaches, wkocoach_at, *mat2, mat2->btn_rects, &mat2->tip_rects, mat2->rep_steps, &mat2->chart_margin_lr, nullptr);
+					}
 					// VALIDATE(!mat.empty(), null_str);
 					VALIDATE(mat_size.w == mat2->cache_mat_size.w && mat_size.h == mat2->cache_mat_size.h, null_str);
 
@@ -6025,12 +8569,16 @@ void health_controller::do_save_workout_mat2s_and_tip(int bg_width, const tdyn_c
 	SDL_Rect dst_rect;
 	cv::Mat rgb_mat;
 	for (int mat2_at = 0; mat2_at < workout_mat2s_.vsize; mat2_at ++) {
-		tdyn_chartsel::tworkout_at2 at2 = {nposm, mat2_at};
+		tdyn_chartsel::tworkout_at2 at2 = {nposm};
 		if (dyn_chartsel != nullptr) {
 			at2 = at2s[mat2_at];
 		}
-		const aplt::thealth::thealth_result2& result2 = dyn_chartsel == nullptr? curr_day_result2_: 
-			*dyn_chartsel->result2s[at2.day_at];
+		const aplt::thealth::thealth_result2& workout_result2 = dyn_chartsel == nullptr? curr_day_result2_: 
+			*dyn_chartsel->workout_result2s[at2.day_at];
+
+		const pb2::tday_wkocoaches& wkocoach_result2 = dyn_chartsel == nullptr? curr_day_wkocoaches_: 
+			*dyn_chartsel->wkocoach_result2s[at2.day_at];
+
 		if (mat2_at == max_workout_charts_) {
 			break;
 		}
@@ -6047,8 +8595,15 @@ void health_controller::do_save_workout_mat2s_and_tip(int bg_width, const tdyn_c
 			mat = *mat2.landmarks_mat;
 
 		} else {
-			draw_workout_mat(*this, cairo::wkomattype_image, bg_width, hide_cairo_share_, can_do_comment(),
-					result2, at2.workout_at, mat2, nullptr, nullptr, nullptr, nullptr, &mat);
+			if (mat2.type2 == type2_workout) {
+				draw_workout_mat(*this, cairo::wkomattype_image, bg_width, hide_cairo_share_, is_question_or_comment(),
+					workout_result2, mat2.at_in_result2, mat2, nullptr, nullptr, nullptr, nullptr, &mat);
+
+			} else {
+				VALIDATE(mat2.type2 == type2_wkocoach, null_str);
+				draw_wkocoach_mat(*this, health_pb_, cairo::wkomattype_image, bg_width, hide_cairo_share_, is_question_or_comment(),
+					wkocoach_result2, mat2.at_in_result2, mat2, nullptr, nullptr, nullptr, nullptr, &mat);
+			}
 			VALIDATE(!mat.empty(), null_str);
 		}
 
@@ -6077,15 +8632,17 @@ void health_controller::do_save_workout_mat2s_and_tip(int bg_width, const tdyn_c
 		show_tip_mat = mat2s[curr_tip6_.workout_at_in_page].share != bool_set_false;
 	}
 	if (show_tip_mat) {
-		tdyn_chartsel::tworkout_at2 at2 = {nposm, curr_tip6_.workout_at_in_page};
+		tdyn_chartsel::tworkout_at2 at2 = {nposm};
 		if (dyn_chartsel != nullptr) {
 			at2 = at2s[curr_tip6_.workout_at_in_page];
 		}
-		const aplt::thealth::thealth_result2& result2 = dyn_chartsel == nullptr? curr_day_result2_: 
-			*dyn_chartsel->result2s[at2.day_at];
+		const aplt::thealth::thealth_result2& workout_result2 = dyn_chartsel == nullptr? curr_day_result2_: 
+			*dyn_chartsel->workout_result2s[at2.day_at];
 
 		SDL_Point top_left;
-		cv::Mat mat = draw_tip_mat2(true, curr_tip6_, result2, at2.workout_at, &top_left);
+		// VALIDATE(at2.workout_at1 == mat2s[curr_tip6_.workout_at_in_page].at_in_result2, null_str);
+		cv::Mat mat = draw_tip_mat2(true, curr_tip6_, workout_result2, 
+			mat2s[curr_tip6_.workout_at_in_page].at_in_result2, &top_left);
 
 		int hide_height = header_hide_height;
 
@@ -6225,6 +8782,88 @@ void fill_rgb24_surface(surface& surf, uint32_t argb_color)
 	}
 }
 
+void SDL_NotifyMediaFileAdded2(const surface& bg_surf, const std::string& filename, const std::string& file_type)
+{
+	VALIDATE(bg_surf.get() != nullptr, null_str);
+	VALIDATE(!filename.empty(), null_str);
+	VALIDATE(!file_type.empty(), null_str);
+	std::string full_filename;
+
+	utils::string_map symbols;
+	bool save_album_ok = false;
+    bool no_album_dir = false;
+	std::string fail_reason = _("Please check permissions");
+	// Why do both if branches have 'game_config::os == os_windows'? 
+	// This is to allow debugging of SDL_xxx APIs in both entry points.
+	if (game_config::os == os_windows || game_config::os == os_android) {
+	// if (game_config::os == os_android) {
+		char path_buf[256];
+		int len = SDL_GetPublicDirectory(SDL_PDirPictures, path_buf, sizeof(path_buf));
+		if (path_buf[0] != '\0') {
+			full_filename = path_buf;
+			if (game_config::os == os_windows || game_config::os == os_android) {
+				full_filename.append("/Screenshots");
+				SDL_MakeDirectory(full_filename.c_str());
+			}
+			full_filename.append("/" + filename);
+			SDL_Log("{do_save_image[android]}save 1th filename: %s", full_filename.c_str());
+			imwrite(bg_surf, full_filename);
+			save_album_ok = SDL_IsFile(full_filename.c_str());
+			if (save_album_ok) {
+				SDL_NotifyMediaFileAdded(full_filename.c_str());
+
+			} else {
+				symbols["dir"] = utils::extract_file(path_buf);
+				fail_reason = vgettext2("Failed to save to \"$dir\"", symbols);
+			}
+		} else if (game_config::os == os_windows) {
+			no_album_dir = true;
+		}
+	
+		if (!save_album_ok) {
+			full_filename = game_config::preferences_dir + "/saves/" + filename;
+			SDL_Log("{do_save_image[android]}save 2th filename: %s", full_filename.c_str());
+			imwrite(bg_surf, full_filename);
+		}
+
+	} else if (game_config::os == os_windows || game_config::os == os_ios) {
+		full_filename = game_config::preferences_dir + "/saves/" + filename;
+		SDL_Log("{do_save_image[ios]}save tmp filename: %s", full_filename.c_str());
+		imwrite(bg_surf, full_filename);
+		if (SDL_NotifyMediaFileAdded(full_filename.c_str())) {
+			SDL_Log("{do_save_image[ios]}to album ok, delete tmp filename: %s", full_filename.c_str());
+			SDL_DeleteFiles(full_filename.c_str());
+			save_album_ok = true;
+
+		} else {
+			SDL_Log("{do_save_image[ios]}to album fail, keep tmp filename: %s", full_filename.c_str());
+		}
+
+	} else {
+		VALIDATE(false, null_str);
+	}
+/*
+	if (pixel_data != nullptr) {
+		VALIDATE(cvt_code != nposm, null_str);
+		free(pixel_data);
+	}
+*/
+	std::string msg = _("Saved to Photos");
+	if (!save_album_ok) {
+		symbols["file"] = full_filename;
+		if (no_album_dir) {
+			VALIDATE(game_config::os == os_windows, null_str);
+			symbols["type"] = file_type; // _("Image")
+			msg = vgettext2("$type file has been generated.\nPath: $file", symbols);
+
+		} else {
+			symbols["reason"] = fail_reason;
+			msg = vgettext2("Failed to save to Photos. $reason. The image is saved in the app's private directory.\nPath: $file", symbols);
+		}
+	}
+	gui2::show_message(null_str, msg);
+}
+
 void health_controller::do_save_image(const std::string& watermark_msg)
 {
 	VALIDATE(curr_chartsel_ != nposm, null_str);
@@ -6257,6 +8896,9 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 		int _days = MAX_HEALTH_DAYS;
 		if (dyn_chartsel.type == dyncharttype_idcontain) {
 			filename_prfix = "share_idcontain_";
+
+		} else if (dyn_chartsel.type == dyncharttype_coach) {
+			filename_prfix = "share_coach_";
 
 		} else {
 			VALIDATE(dyn_chartsel.type == dyncharttype_course, null_str);
@@ -6337,7 +8979,7 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 		if (header_mat_.share == bool_set_false) {
 			header_hide_height += header_mat_.mat.rows;
 		}
-		if (sit_mat_.share == bool_set_false) {
+		if (sit_mat_.share == bool_set_false && chartsel_has_sit_mat(sel)) {
 			header_hide_height += charts_gap_y_ + sit_mat_.mat.rows;
 		}
 
@@ -6364,7 +9006,25 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 		VALIDATE(sel >= chartsel_dyn_min, null_str);
 		tdyn_chartsel& dyn_chartsel = *dyn_chartsels_[sel - chartsel_dyn_min];
 
-		filename_prfix = filename_prfix + dyn_chartsel.key + "-";
+		if (dyn_chartsel_use_only_key(dyn_chartsel.type)) {
+			filename_prfix = filename_prfix + dyn_chartsel.key + "-";
+
+		} else if (dyn_chartsel.type == dyncharttype_coach) {
+			VALIDATE(is_valid_dyn_chart_coach_fields(dyn_chartsel.i64key, dyn_chartsel.key), null_str);
+			if (dyn_chartsel.i64key == nposm) {
+				if (dyn_chartsel.key.empty()) {
+					filename_prfix = filename_prfix + "all" + "-";
+				} else {
+					filename_prfix = filename_prfix + dyn_chartsel.key + "-";
+				}
+
+			} else {
+				std::string uid = str_cast(dyn_chartsel.i64key);
+				filename_prfix = filename_prfix + uid + "-";
+			}
+		} else {
+			VALIDATE(false, null_str);
+		}
 
 		if (summary_mat_.share != bool_set_false) {
 			bool is_sharing = true; // is_sharing_
@@ -6373,6 +9033,11 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 			cv::Mat summary_mat;
 			if (dyn_chartsel.type == dyncharttype_idcontain) {
 				summary_mat = draw_days_idcontain_summary_mat(true, bg_width, chart_radius_, map_margin_, chart_margin_, small_font_size, days,
+					dyn_chartsel.chart_title(*this), is_sharing, summary_mat_.btn_rects, summary_mat_.tip_rects, summary_mat_.share, 
+					dyn_chartsel);
+
+			} else if (dyn_chartsel.type == dyncharttype_coach) {
+				summary_mat = draw_days_coach_summary_mat(true, bg_width, chart_radius_, map_margin_, chart_margin_, small_font_size, days,
 					dyn_chartsel.chart_title(*this), is_sharing, summary_mat_.btn_rects, summary_mat_.tip_rects, summary_mat_.share, 
 					dyn_chartsel);
 
@@ -6425,6 +9090,13 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 	}
 
 	const std::string filename = filename_prfix + utils::format_time_ymdhms2(time(nullptr)) + ".png";
+	SDL_NotifyMediaFileAdded2(bg_surf, filename, _("Image"));
+
+	if (pixel_data != nullptr) {
+		VALIDATE(cvt_code != nposm, null_str);
+		free(pixel_data);
+	}
+/*
 	std::string full_filename;
 
 	utils::string_map symbols;
@@ -6500,6 +9172,7 @@ void health_controller::do_save_image(const std::string& watermark_msg)
 		}
 	}
 	gui2::show_message(null_str, msg);
+*/
 }
 
 bool is_app_prefix_id(const std::string& id2, bool app_is_uid)
@@ -6560,7 +9233,7 @@ void health_controller::click_switch_user(gui2::tbutton& widget)
 	const std::string& me_health_dir = health_.me_health_dir();
 	const std::string& slash_health = health_.slash_health();
 
-	std::string fans_dir = launcher_user_dir_ + "/__fans";
+	const std::string& fans_dir = fans_dir_;
 	std::set<std::string> dirs;
 
 	collect_curr_dir_uid_dirs(fans_dir, dirs, true);
@@ -6619,6 +9292,106 @@ void health_controller::click_switch_user(gui2::tbutton& widget)
 	switch_user_data(false);
 }
 
+int64_t health_controller::dyn_chart_select_special_student_uid() const
+{
+	std::vector<gui2::tmenu::titem> items;
+	int initial_sel = nposm;
+
+	const pb2::tusers& users_pb = instance->users_pb();
+
+	int user_size = users_pb.users_size();
+	for (int user_at = 0; user_at < user_size; user_at ++) {
+		const pb2::tuser& pb_user = users_pb.users(user_at);
+		uint32_t rose_flags = pb_user.role_flags();
+		if ((rose_flags & truser::role_wkostudent) == 0) {
+			continue;
+		}
+
+		std::string desc = pb_user.nickname();
+		std::string goal_label = aplt::get_pb_user_training_goals_str(pb_user, INT_MAX);
+		desc += "\n" + goal_label;
+
+		// desc += ht::generate_format(goal_label, font::GRAY_COLOR, font::SIZE_SMALL);
+
+		if (!items.empty()) {
+			items.back().separator = true;
+		}
+		items.push_back(gui2::tmenu::titem(desc, user_at));
+	}
+
+	if (items.empty()) {
+		utils::string_map symbols;
+
+		int role = truser::role_wkostudent;
+		symbols["role"] = truser::role_name_from_role(role);
+		std::string msg = vgettext2("No $role available. Please add a $role or enable the $role role in Profiles.", symbols);
+		gui2::show_message(null_str, msg);
+		return nposm;
+	}
+
+	gui2::tmenu dlg(items, initial_sel, nullptr, true);
+	// dlg.show(widget.get_x(), widget.get_y() + widget.get_height() + 16 * gui2::twidget::hdpi_scale);
+	dlg.show();
+	if (dlg.get_retval() != gui2::twindow::OK) {
+		return nposm;
+	}
+
+	int cursel = dlg.selected_val();
+
+	const pb2::tuser& pb_user = users_pb.users(cursel);
+	return pb_user.uid();
+}
+
+std::string health_controller::dyn_chart_select_special_training_goal() const
+{
+	std::vector<gui2::tmenu::titem> items;
+	int initial_sel = nposm;
+
+	std::vector<SDL_Point> item_ats;
+	for (int at = 0; at < aplt::wkotrain_goals_vec.size(); ++ at) {
+		const std::string& id = aplt::wkotrain_goals_vec[at];
+		const aplt::twkotrain_goal& goals = aplt::wkotrain_goals.find(id)->second;
+
+		for (int at2 = 0; at2 < goals.vec.size(); at2 ++) {
+			const std::string& goal = goals.vec[at2];
+			if (!items.empty()) {
+				items.back().separator = true;
+			}
+			// std::string name = goals.name + " . " + goal;
+			std::string name = goal + " . " + goals.name;
+			items.push_back(gui2::tmenu::titem(name, items.size()));
+
+			item_ats.push_back(SDL_Point{at, at2});
+		}
+	}
+
+	if (items.empty()) {
+		utils::string_map symbols;
+
+		int role = truser::role_wkostudent;
+		symbols["role"] = truser::role_name_from_role(role);
+		std::string msg = vgettext2("No $role available. Please add a $role or enable the $role role in Profiles.", symbols);
+		gui2::show_message(null_str, msg);
+		return null_str;
+	}
+
+	gui2::tmenu dlg(items, initial_sel, nullptr, true);
+	// dlg.show(widget.get_x(), widget.get_y() + widget.get_height() + 16 * gui2::twidget::hdpi_scale);
+	dlg.show();
+	if (dlg.get_retval() != gui2::twindow::OK) {
+		return null_str;
+	}
+
+	int cursel = dlg.selected_val();
+
+	SDL_Point p = item_ats[cursel];
+
+	const std::string& id = aplt::wkotrain_goals_vec[p.x];
+	const aplt::twkotrain_goal& goals = aplt::wkotrain_goals.find(id)->second;
+
+	return goals.vec[p.y];
+}
+
 #define WKO_MIN_ID_CHARS		5
 
 bool health_controller::verify_dyn_chart_inc_id(const std::string& label) const
@@ -6635,7 +9408,7 @@ bool health_controller::verify_dyn_chart_inc_id(const std::string& label) const
 
 void health_controller::click_insert_dyn_chart(gui2::tbutton& widget)
 {
-	enum {sel_idcontain = 100};
+	enum {sel_coach_all = 100, sel_coach_specific, sel_coach_goal, sel_idcontain = 150};
 	int cursel = nposm;
 	{
 		std::vector<gui2::tmenu::titem> items;
@@ -6659,6 +9432,14 @@ void health_controller::click_insert_dyn_chart(gui2::tbutton& widget)
 			items.back().separator = true;
 		}
 
+		std::vector<gui2::tmenu::titem> sub_items;
+		sub_items.push_back(gui2::tmenu::titem(_("wko^All student"), sel_coach_all));
+		sub_items.push_back(gui2::tmenu::titem(_("wko^Specific student"), sel_coach_specific));
+		sub_items.push_back(gui2::tmenu::titem(_("wko^Specific training goal"), sel_coach_goal));
+
+		items.push_back(gui2::tmenu::titem(_("wko^Offline Coaching"), sub_items));
+
+		items.back().separator = true;
 		items.push_back(gui2::tmenu::titem(_("ID contain"), sel_idcontain));
 
 		if (items.empty()) {
@@ -6673,10 +9454,12 @@ void health_controller::click_insert_dyn_chart(gui2::tbutton& widget)
 
 		cursel = dlg.selected_val();
 	}
-	VALIDATE(cursel >= 0 && cursel < (int)wkocourse_enrolls_.size() || cursel == sel_idcontain, null_str);
+	VALIDATE(cursel >= 0 && cursel < (int)wkocourse_enrolls_.size() 
+		|| cursel == sel_coach_all || cursel == sel_coach_specific || cursel == sel_coach_goal
+		|| cursel == sel_idcontain, null_str);
 
-	int type = dyncharttype_idcontain;
-	VALIDATE(type == dyncharttype_idcontain || type == dyncharttype_course, null_str);
+	// int type = dyncharttype_idcontain;
+	// VALIDATE(type == dyncharttype_idcontain || type == dyncharttype_course || dyncharttype_coach, null_str);
 
 	if (cursel == sel_idcontain) {
 		utils::string_map symbols;
@@ -6727,6 +9510,28 @@ void health_controller::click_insert_dyn_chart(gui2::tbutton& widget)
 		dyn_chartsels_.push_back(new_chart);
 		tdyn_chartsel& new_charsel = *dyn_chartsels_.back();
 		new_charsel.set_idcontain_rule(id_key);
+
+	} else if (cursel == sel_coach_all || cursel == sel_coach_specific || cursel == sel_coach_goal) {
+		int64_t uid = nposm;
+		std::string goal;
+		if (cursel == sel_coach_specific) {
+			uid = dyn_chart_select_special_student_uid();
+			if (uid == nposm) {
+				return;
+			}
+		} else if (cursel == sel_coach_goal) {
+			goal = dyn_chart_select_special_training_goal();
+			if (goal.empty()) {
+				return;
+			}
+		} else {
+			VALIDATE(cursel == sel_coach_all, null_str);
+		}
+
+		tdyn_chartsel* new_chart = new tdyn_chartsel();
+		dyn_chartsels_.push_back(new_chart);
+		tdyn_chartsel& new_charsel = *dyn_chartsels_.back();
+		new_charsel.set_coach(uid, goal);
 
 	} else {
 		VALIDATE(cursel >= 0 && cursel < (int)wkocourse_enrolls_.size(), null_str);
@@ -6834,7 +9639,7 @@ void health_controller::click_test_lrn_cache()
 void health_controller::click_flt_upload(gui2::tbutton& widget)
 {
 	utils::string_map symbols;
-	if (!current_user_.valid()) {
+	if (!curr_user_.valid()) {
 		std::string msg = i18n::freq_msgstr_1str(i18n::msgid_not_logged_in, _("Upload healthxx.dat"));
 		gui2::show_message(null_str, msg);
 		return;
@@ -6851,14 +9656,14 @@ void health_controller::click_flt_upload(gui2::tbutton& widget)
 		VALIDATE(false, null_str);
 	}
 
-	const std::string warning_msg = i18n::freq_msgstr_1str(i18n::sent_xx_not_undone, _("wko^healthxx.dat"));
+	const std::string warning_msg = i18n::freq_msgstr_1str(i18n::msgid_sent_xx_not_undone, _("wko^healthxx.dat"));
 	if (gui2::show_message2(null_str, warning_msg, gui2::tmessage::yes_no_buttons) != gui2::twindow::OK) {
 		return;
 	}
 
 	aplt::twkorevise revise;
 	int64_t evt_ts = time(nullptr);
-	revise.set_upload_health_dat(evt_ts, current_user_.uid, ts);
+	revise.set_upload_health_dat(evt_ts, curr_user_.uid, curr_user_.username, curr_user_.deviceid, ts);
 
 	// 11259: cwa_133696802123
 	// 11112: ancientcc
@@ -6875,7 +9680,7 @@ void health_controller::click_flt_upload(gui2::tbutton& widget)
 		VALIDATE(fsize > 0, null_str);
 		images.push_back(timage_pair(revise.msg, (const uint8_t* )file.data, fsize));
 	}
-	bool ret = net::cswamp_addevent2(current_user_, evt_ts, net::cswamp_evttype_courseup_to_fan, receiver_uid, json_event, image_format, images, false);
+	bool ret = net::cswamp_addevent2(curr_user_, evt_ts, net::cswamp_evttype_courseup_to_fan, receiver_uid, json_event, image_format, images, false);
 	if (!ret) {
 		return;
 	}
@@ -6927,10 +9732,10 @@ void health_controller::click_flt_erase(gui2::tbutton& widget)
 
 #define WKO_MIN_COMMENT_CHARS	2
 
-bool health_controller::verify_comment(const std::string& label, const std::string& initial) const
+bool health_controller::verify_question_or_comment(const std::string& label, const std::string& initial, int maxbytes) const
 {
 	int s = label.size();
-	if (s == 0 || s > WKO_MAX_COMMENTBYTES) {
+	if (s == 0 || s > maxbytes) {
 		return false;
 	}
 
@@ -6955,23 +9760,33 @@ bool health_controller::verify_comment(const std::string& label, const std::stri
 
 void health_controller::do_comment(int mat2_at) const
 {
-	VALIDATE(can_do_comment(), null_str);
+	bool is_question = is_question_or_comment();
 
 	utils::string_map symbols;
-	if (!current_user_.valid()) {
-		std::string msg = i18n::freq_msgstr_1str(i18n::msgid_not_logged_in, _("Do comment"));
-		gui2::show_message(null_str, msg);
-		return;
+	if (!is_question) {
+		if (!curr_user_.valid()) {
+			std::string msg = i18n::freq_msgstr_1str(i18n::msgid_not_logged_in, _("Do comment"));
+			gui2::show_message(null_str, msg);
+			return;
+		}
 	}
 
 	const tworkout_mat2_C* mat2 = (const tworkout_mat2_C*)workout_mat2s_.elem(mat2_at);
 
-	int workout_at_in_result2 = nposm;
-	const aplt::thealth::thealth_result2& result2 = calc_result2_and_workout_at( 
-			mat2_at, workout_at_in_result2);
+	const tresult2_pair result2_pair = calc_result2_and_workout_at(mat2_at);
+	VALIDATE(result2_pair.workout_result2 != nullptr && result2_pair.workout_at_in_result2 != nposm, null_str);
+
+	const aplt::thealth::thealth_result2& result2 = *result2_pair.workout_result2;
+	int workout_at_in_result2 = result2_pair.workout_at_in_result2;
 
 	VALIDATE(workout_at_in_result2 >= 0 && workout_at_in_result2 < (int)result2.workouts.size(), null_str);
 	const aplt::thealth::tworkout_result2& workout = result2.workouts[workout_at_in_result2];
+	if (!is_bundleid(workout.aplt) || workout.id.empty()) {
+		symbols["action"] = is_question? _("wko^Do question"): _("Do comment");
+		std::string msg = vgettext2("Unable to $action: the TLV format of the current health data is invalid.", symbols);
+		gui2::show_message(null_str, msg);
+		return;
+	}
 
 	// std::string title = _("wko^Do comment");
 
@@ -6979,32 +9794,47 @@ void health_controller::do_comment(int mat2_at) const
 	const config& wkoscript_cfg = *mat2->wkoscript_cfg;
 	const std::string title = wkoscript_cfg["title"].str();
 	symbols["wko_title"] = title;
-
 	std::string start = utils::format_time_ymd4(result2.start_of_today, true, true, true);
 	start.append(" " + utils::format_elapse_hms2(workout.range_ms.min / 1000));
 	symbols["wko_start"] = start;
 	std::string dlg_title = vgettext2("wko^do comment title, $wko_title, $wko_start", symbols);
+	if (is_question) {
+		dlg_title = vgettext2("wko^do question title, $wko_title, $wko_start", symbols);
+	}
 	std::string prefix;
 	std::string placeholder = _("wko^Comment");
-	const std::string initial = workout.comment;
+	if (is_question) {
+		placeholder = _("wko^Question");
+	}
+	const std::string initial = is_question? workout.question: workout.comment;
 
-	int max_chars = WKO_MAX_COMMENTBYTES;
+	const int maxbytes = is_question? WKO_MAX_QUESTIONBYTES: WKO_MAX_COMMENTBYTES;
+	int max_chars = maxbytes;
 	symbols["min_chars"] = str_cast(WKO_MIN_COMMENT_CHARS);
-	symbols["max_chars"] = str_cast(WKO_MAX_COMMENTBYTES / 3);
-	symbols["bytes"] = str_cast(WKO_MAX_COMMENTBYTES);
+	symbols["max_chars"] = str_cast(maxbytes / 3);
+	symbols["bytes"] = str_cast(maxbytes);
 	std::string remark = vgettext2("wko^do comment remrk, $wko_title, $wko_start, $min_charts, $max_chars, $bytes", symbols);
+	if (is_question) {
+		remark = vgettext2("wko^do question remrk, $wko_title, $wko_start, $min_charts, $max_chars, $bytes", symbols);
+	}
 
 	std::vector<std::pair<std::string, std::string> > freq_vals;
-	freq_vals.push_back(std::make_pair(_("wko^comment sample1"), null_str));
-	freq_vals.push_back(std::make_pair(_("wko^comment sample2"), null_str));
-	freq_vals.push_back(std::make_pair(_("wko^comment sample3"), null_str));
-	freq_vals.push_back(std::make_pair(_("wko^comment sample4"), null_str));
+	if (!is_question) {
+		freq_vals.push_back(std::make_pair(_("wko^comment sample1"), null_str));
+		freq_vals.push_back(std::make_pair(_("wko^comment sample2"), null_str));
+		freq_vals.push_back(std::make_pair(_("wko^comment sample3"), null_str));
+		freq_vals.push_back(std::make_pair(_("wko^comment sample4"), null_str));
+
+	} else {
+		freq_vals.push_back(std::make_pair(_("wko^question sample1"), null_str));
+		freq_vals.push_back(std::make_pair(_("wko^question sample2"), null_str));
+	}
 
 	std::string msg;
 	{
 		gui2::tedit_box_param param(dlg_title, prefix, placeholder, initial, remark, null_str, _("OK"), max_chars, gui2::tedit_box_param::show_cancel, true);
 		param.freq_vals = freq_vals;
-		param.did_text_changed = std::bind(&health_controller::verify_comment, this, _1, std::ref(workout.comment));
+		param.did_text_changed = std::bind(&health_controller::verify_question_or_comment, this, _1, std::ref(initial), maxbytes);
 		{
 			gui2::tedit_box dlg(param);
 			// it is in landscape, on android/ios, soft-keyboard is almost height.
@@ -7017,14 +9847,23 @@ void health_controller::do_comment(int mat2_at) const
 		msg = param.result;
 	}
 
-	const std::string warning_msg = i18n::freq_msgstr_1str(i18n::sent_xx_not_undone, _("wko^Comment"));
+	int64_t revise_ts = result2.start_of_today + workout.start_s;
+	if (is_question) {
+		std::string revise_id2 = utils::join_app_prefix_id(workout.aplt, workout.id);
+		std::string err_msg = health_.do_question_or_comment(true, revise_ts, revise_id2, msg);
+		VALIDATE(err_msg.empty(), null_str);
+		dlg_->get_window()->toast().start(SDL_Point{nposm, nposm}, nposm, _("wko^do question complete warning"));
+		return;
+	}
+
+	const std::string warning_msg = i18n::freq_msgstr_1str(i18n::msgid_sent_xx_not_undone, _("wko^Comment"));
 	if (gui2::show_message2(null_str, warning_msg, gui2::tmessage::yes_no_buttons) != gui2::twindow::OK) {
 		return;
 	}
 
 	aplt::twkorevise wkorevise;
 	int64_t evt_ts = time(nullptr);
-	wkorevise.set_comment(evt_ts, current_user_.uid, workout.aplt, workout.id, result2.start_of_today + workout.start_s, title, workout.range_ms, msg);
+	wkorevise.set_comment(evt_ts, curr_user_.uid, curr_user_.username, curr_user_.deviceid, workout.aplt, workout.id, result2.start_of_today + workout.start_s, title, workout.range_ms, msg);
 
 	std::string node = utils::extract_directory(health_.curr_health_dir());
 	node = utils::extract_file(node);
@@ -7038,7 +9877,7 @@ void health_controller::do_comment(int mat2_at) const
 	wkorevise.to_json(json_event);
 	int image_format = nposm;
 	std::vector<timage_pair> images;
-	bool ret = net::cswamp_addevent2(current_user_, evt_ts, net::cswamp_evttype_courseup_to_fan, receiver_uid, json_event, image_format, images, false);
+	bool ret = net::cswamp_addevent2(curr_user_, evt_ts, net::cswamp_evttype_courseup_to_fan, receiver_uid, json_event, image_format, images, false);
 	if (!ret) {
 		return;
 	}
@@ -7055,13 +9894,42 @@ void health_controller::do_comment(int mat2_at) const
 	gui2::show_message(null_str, _("Sent"));
 }
 
+void health_controller::do_copy_to_plans(int mat2_at) const
+{
+	utils::string_map symbols;
+/*
+	if (!curr_user_.valid()) {
+		std::string msg = i18n::freq_msgstr_1str(i18n::msgid_not_logged_in, _("Do comment"));
+		gui2::show_message(null_str, msg);
+		return;
+	}
+*/
+	const tworkout_mat2_C* mat2 = (const tworkout_mat2_C*)workout_mat2s_.elem(mat2_at);
+
+	const tresult2_pair result2_pair = calc_result2_and_workout_at(mat2_at);
+	VALIDATE(result2_pair.wkocoach_result2 != nullptr && result2_pair.wkocoach_at_in_result2 != nposm, null_str);
+
+	const pb2::tday_wkocoaches& result2 = *result2_pair.wkocoach_result2;
+	int wkocoach_at_in_result2 = result2_pair.wkocoach_at_in_result2;
+
+	VALIDATE(wkocoach_at_in_result2 >= 0 && wkocoach_at_in_result2 < (int)result2.wkocoaches_size(), null_str);
+	const pb2::twkocoach& wkocoach = result2.wkocoaches(wkocoach_at_in_result2);
+
+	health_pb_.copy_health_wkocoach_to_plans(wkocoach); 
+}
+
 SDL_Size health_controller::calculate_snapshot_size(bool conside_share) const
 {
 	tworkout_mat2_C* mat2s = (tworkout_mat2_C*)workout_mat2s_.data;
 	int bg_width = nposm;
 	int bg_height = nposm;
 	if (is_day_chartsel(curr_chartsel_)) {
-		bg_width = sit_mat_.mat.cols;
+		if (chartsel_has_sit_mat(curr_chartsel_)) {
+			bg_width = sit_mat_.mat.cols;
+
+		} else {
+			bg_width = header_mat_.mat.cols;
+		}
 		
 		if (conside_share && header_mat_.share == bool_set_false) {
 			bg_height = 0;
@@ -7069,7 +9937,8 @@ SDL_Size health_controller::calculate_snapshot_size(bool conside_share) const
 			bg_height = header_mat_.mat.rows;
 		}
 		if (conside_share && sit_mat_.share == bool_set_false) {
-		} else {
+
+		} else if (chartsel_has_sit_mat(curr_chartsel_)) {
 			bg_height += charts_gap_y_ + sit_mat_.mat.rows;
 		}
 		
@@ -7162,6 +10031,9 @@ void health_controller::enter_share()
 	const int sel = curr_chartsel_;
 	if (is_day_chartsel(sel)) {
 		set_day_mats_share(bool_set_true);
+		if (!chartsel_has_sit_mat(sel)) {
+			sit_mat_.share = bool_set_false;
+		}
 		refresh_day_chart(day_chartsel_2_t(sel), true);
 
 	} else if (is_days_chartsel(sel)) {
@@ -7232,7 +10104,13 @@ void health_controller::update_which_charts_label()
 	if (is_day_chartsel(sel)) {
 		int count0 = header_mat_.share == bool_set_false? 0: 1;
 		int count1 = sit_mat_.share == bool_set_false? 0: 1;
-		SDL_snprintf(buf, sizeof(buf), "%i + %i + %i", count0, count1, share_workouts);
+		if (chartsel_has_sit_mat(sel)) {
+			SDL_snprintf(buf, sizeof(buf), "%i + %i + %i", count0, count1, share_workouts);
+
+		} else {
+			VALIDATE(count1 == 0, null_str);
+			SDL_snprintf(buf, sizeof(buf), "%i + %i", count0, share_workouts);
+		}
 
 		total = count0 + count1 + share_workouts;
 
@@ -7359,18 +10237,33 @@ void health_controller::dyn_charts_from_pref(std::vector<tdyn_chartsel*>& dyn_ch
 		const std::string type_str = dynchart_cfg["type"].str();
 		int type = dynchart_type_from_str(type_str);
 		if (type == nposm) {
-			break;
+			continue;
 		}
 
 		const std::string key = dynchart_cfg["key"];
-		if (key.empty()) {
-			break;
+		if (dyn_chartsel_use_only_key(type)) {
+			if (key.empty()) {
+				continue;
+			}
 		}
+		int64_t i64key = dynchart_cfg["i64key"].to_int64(nposm);
+		if (type == dyncharttype_coach) {
+			if (!is_valid_dyn_chart_coach_fields(i64key, key)) {
+				continue;
+			}
+			if (i64key != nposm && !is_valid_uid(i64key)) {
+				continue;
+			}
+		}
+
 		// dyn_chartsels.push_back(tdyn_chartsel());
 		tdyn_chartsel* new_chart = new tdyn_chartsel();
 		dyn_chartsels.push_back(new_chart);
 		if (type == dyncharttype_idcontain) {
 			dyn_chartsels.back()->set_idcontain_rule(key);
+
+		} else if (type == dyncharttype_coach) {
+			dyn_chartsels.back()->set_coach(i64key, key);
 
 		} else {
 			VALIDATE(type == dyncharttype_course, null_str);
@@ -7399,7 +10292,7 @@ void wkocourse_enrolls_to_pref(const std::map<std::string, aplt::twkocourse_enro
 }
 
 void wkocourse_enrolls_from_pref(std::map<std::string, aplt::twkocourse_enroll>& enrolls,
-	std::map<std::string, aplt::twkocourse>* p_wkocourses)
+	std::map<std::string, aplt::twkocourse>& wkocourses)
 {
 	std::string wkocourses_str = preferences::wkocourses();
 
@@ -7429,13 +10322,14 @@ void wkocourse_enrolls_from_pref(std::map<std::string, aplt::twkocourse_enroll>&
 		}
 		VALIDATE(id2 == enroll.id2, null_str);
 	}
-
+/*
 	if (p_wkocourses == nullptr) {
 		return;
 	}
-	wkocourse_enrolls_to_courses(enrolls, *p_wkocourses);
+*/
+	wkocourse_enrolls_to_courses(instance->applets(), enrolls, wkocourses);
 }
-
+/*
 void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_enroll>& enrolls,
 	std::map<std::string, aplt::twkocourse>& wkocourses)
 {
@@ -7483,7 +10377,7 @@ void wkocourse_enrolls_to_courses(const std::map<std::string, aplt::twkocourse_e
 		}
 	}
 }
-
+*/
 void health_controller::reload_map(int w, int h)
 {
 	// VALIDATE(filled_units_ == 0, null_str);

@@ -24,6 +24,7 @@
 #include "rose_sdl_utils.hpp"
 
 #include <angles/angles.h>
+#include <inttypes.h>
 
 #include <boost/foreach.hpp>
 
@@ -3079,14 +3080,18 @@ void twkoscript::init_wkoscript()
 	//
 	// wkorevise
 	//
+/*
 	VALIDATE(wko_revise_obj_types.empty(), null_str);
 	wko_revise_obj_types.insert(std::make_pair(twkorevise::objtype_wkoscript, tcode3(twkorevise::objtype_wkoscript, "wkoscript", "wko^revise obj, wkoscript")));	
-	wko_revise_obj_types.insert(std::make_pair(twkorevise::objtype_health_dat, tcode3(twkorevise::objtype_health_dat, "health_dat", "wko^revise obj, health_dat")));	
+	wko_revise_obj_types.insert(std::make_pair(twkorevise::objtype_health_dat, tcode3(twkorevise::objtype_health_dat, "health_dat", "wko^revise obj, health_dat")));
+	wko_revise_obj_types.insert(std::make_pair(twkorevise::objtype_msg, tcode3(twkorevise::objtype_msg, "msg", "wko^revise obj, msg")));	
 	VALIDATE((int)wko_revise_obj_types.size() == twkorevise::objtype_count, null_str);
-
+*/
 	VALIDATE(wko_revise_op_types.empty(), null_str);
 	wko_revise_op_types.insert(std::make_pair(twkorevise::optype_comment, tcode3(twkorevise::optype_comment, "comment", "wko^revise op, comment")));
-	wko_revise_op_types.insert(std::make_pair(twkorevise::optype_upload, tcode3(twkorevise::optype_upload, "upload", "wko^revise op, upload")));
+	wko_revise_op_types.insert(std::make_pair(twkorevise::optype_upload_health_dat, tcode3(twkorevise::optype_upload_health_dat, "upload_health_dat", "wko^revise op, upload_health_dat")));
+	wko_revise_op_types.insert(std::make_pair(twkorevise::optype_mass_send, tcode3(twkorevise::optype_mass_send, "mass_send", "wko^revise op, mass_send")));
+	wko_revise_op_types.insert(std::make_pair(twkorevise::optype_upload_user, tcode3(twkorevise::optype_upload_user, "upload_user", "wko^revise op, upload_user")));
 	VALIDATE((int)wko_revise_op_types.size() == twkorevise::optype_count, null_str);
 }
 
@@ -5263,9 +5268,9 @@ void list_wkoscript_files_by_type(const std::string& wkoscript_dir2, int type, s
 //
 // twkorevise
 //
-std::map<int, tcode3> wko_revise_obj_types;
+// std::map<int, tcode3> wko_revise_obj_types;
 std::map<int, tcode3> wko_revise_op_types;
-
+/*
 int wko_revise_obj_type_from_str(const std::string& str)
 {
 	for (std::map<int, tcode3>::const_iterator it = wko_revise_obj_types.begin(); it != wko_revise_obj_types.end(); ++ it) {
@@ -5276,7 +5281,7 @@ int wko_revise_obj_type_from_str(const std::string& str)
 	}
 	return nposm;
 }
-
+*/
 int wko_revise_op_type_from_str(const std::string& str)
 {
 	for (std::map<int, tcode3>::const_iterator it = wko_revise_op_types.begin(); it != wko_revise_op_types.end(); ++ it) {
@@ -5306,11 +5311,13 @@ bool twkorevise::is_may_valid_string(const std::string& str)
 	return true;
 }
 
-void twkorevise::set_comment(int64_t _evt_ts, int64_t _uid, const std::string& _aplt, const std::string& _id, int64_t _ts, 
+void twkorevise::set_comment(int64_t _evt_ts, int64_t _uid, const std::string& _username, const std::string& _deviceid, const std::string& _aplt, const std::string& _id, int64_t _ts, 
 	const std::string& _title, const SDL_Range& _range_ms, const std::string& _msg)
 {
 	VALIDATE(_evt_ts != nposm, null_str);
 	VALIDATE(is_valid_uid(_uid), null_str);
+	VALIDATE(!_username.empty(), null_str);
+	VALIDATE(!_deviceid.empty(), null_str);
 	VALIDATE(is_bundleid(_aplt), null_str);
 	VALIDATE(!_id.empty(), null_str);
 
@@ -5318,7 +5325,8 @@ void twkorevise::set_comment(int64_t _evt_ts, int64_t _uid, const std::string& _
 
 	evt_ts = _evt_ts;
 	uid = _uid;
-	obj_type = objtype_wkoscript;
+	username = _username;
+	deviceid = _deviceid;
 	op_type = optype_comment;
 
 	aplt = _aplt;
@@ -5330,21 +5338,62 @@ void twkorevise::set_comment(int64_t _evt_ts, int64_t _uid, const std::string& _
 	msg = _msg;
 }
 
-void twkorevise::set_upload_health_dat(int64_t _evt_ts, int64_t _uid, int64_t _ts)
+void twkorevise::set_upload_health_dat(int64_t _evt_ts, int64_t _uid, const std::string& _username, const std::string& _deviceid, int64_t _ts)
 {
 	VALIDATE(_evt_ts != nposm, null_str);
 	VALIDATE(is_valid_uid(_uid), null_str);
+	VALIDATE(!_username.empty(), null_str);
+	VALIDATE(!_deviceid.empty(), null_str);
 	VALIDATE(_ts != 0, null_str);
 
 	clear();
 
 	evt_ts = _evt_ts;
 	uid = _uid;
-	obj_type = objtype_health_dat;
-	op_type = optype_upload;
+	username = _username;
+	deviceid = _deviceid;
+	op_type = optype_upload_health_dat;
 
 	ts = _ts;
 	msg = health_dat_filename_from_ts(ts);
+}
+
+void twkorevise::set_mass_send(int64_t _evt_ts, int64_t _uid, const std::string& _username, const std::string& _deviceid, const std::string& _msg)
+{
+	VALIDATE(_evt_ts != nposm, null_str);
+	VALIDATE(is_valid_uid(_uid), null_str);
+	VALIDATE(!_username.empty(), null_str);
+	VALIDATE(!_deviceid.empty(), null_str);
+	VALIDATE(!_msg.empty(), null_str);
+
+	clear();
+
+	evt_ts = _evt_ts;
+	uid = _uid;
+	username = _username;
+	deviceid = _deviceid;
+	op_type = optype_mass_send;
+
+	msg = _msg;
+}
+
+void twkorevise::set_upload_user(int64_t _evt_ts, int64_t _uid, const std::string& _username, const std::string& _deviceid, const std::vector<std::string>& _nicks)
+{
+	VALIDATE(_evt_ts != nposm, null_str);
+	VALIDATE(is_valid_uid(_uid), null_str);
+	VALIDATE(!_username.empty(), null_str);
+	VALIDATE(!_deviceid.empty(), null_str);
+	VALIDATE(!_nicks.empty(), null_str);
+
+	clear();
+
+	evt_ts = _evt_ts;
+	uid = _uid;
+	username = _username;
+	deviceid = _deviceid;
+	op_type = optype_upload_user;
+
+	msg = utils::join(_nicks);
 }
 
 int json_cpp_asIntOrDefault(const Json::Value& root, const std::string& key, int def)
@@ -5374,32 +5423,49 @@ bool twkorevise::from_cfg_or_json(const config* pcfg, const Json::Value* pjson_r
 	clear();
 
 	tauto_destruct_executor destruct_executor(std::bind(&twkorevise::clear, this));
-
+/*
 	std::string object_str;
 	if (is_cfg) {
 		object_str = cfg["object"].str();
 	} else {
 		object_str = json_root["object"].asString();
 	}
+
 	obj_type = wko_revise_obj_type_from_str(object_str);
 	if (obj_type < 0 || obj_type >= objtype_count) {
+		return false;
+	}
+*/
+	std::string op_str;
+	if (is_cfg) {
+		op_str = cfg["op"].str();
+	} else {
+		op_str = json_root["op"].asString();
+	}
+
+	op_type = wko_revise_op_type_from_str(op_str);
+	if (op_type < 0 || op_type >= optype_count) {
 		return false;
 	}
 
 	if (is_cfg) {
 		evt_ts = cfg["evt_ts"].to_int64(uid_nposm);
 		uid = cfg["uid"].to_int64(uid_nposm);
+		username = cfg["username"].str();
+		deviceid = cfg["deviceid"].str();
 
 	} else {
 		evt_ts = json_cpp_asInt64OrDefault(json_root, "evt_ts", uid_nposm);
 		uid = json_cpp_asInt64OrDefault(json_root, "uid", uid_nposm);
+		username = json_root["username"].asString();
+		deviceid = json_root["deviceid"].asString();
 	}
-	if (evt_ts == nposm || !is_valid_uid(uid)) {
+	if (evt_ts == nposm || !is_valid_uid(uid) || username.empty() || deviceid.empty()) {
 		return false;
 	}
 
 	bool has_ts = false;
-	if (obj_type == objtype_wkoscript) {
+	if (op_type == optype_comment) {
 		if (is_cfg) {
 			aplt = cfg["aplt"].str();
 		} else {
@@ -5430,8 +5496,13 @@ bool twkorevise::from_cfg_or_json(const config* pcfg, const Json::Value* pjson_r
 			range_ms.max = json_cpp_asIntOrDefault(json_root, "range_ms_max", nposm);
 		}
 
-	} else if (obj_type == objtype_health_dat) {
+	} else if (op_type == optype_upload_health_dat) {
 		has_ts = true;
+
+	} else if (op_type == optype_mass_send) {
+
+	} else if (op_type == optype_upload_user) {
+
 	}
 
 	if (has_ts) {
@@ -5446,39 +5517,89 @@ bool twkorevise::from_cfg_or_json(const config* pcfg, const Json::Value* pjson_r
 	}
 
 	if (is_cfg) {
-		if (cfg.has_child("comment")) {
+		if (op_type == optype_comment) {
+			if (!cfg.has_child("comment")) {
+				return false;
+			}
 			const config& comment_cfg = cfg.child("comment");
 			msg = comment_cfg["msg"].str();
 			if (msg.empty()) {
 				return false;
 			}
-			op_type = optype_comment;
 
-		} else if (cfg.has_child("upload")) {
-			const config& upload_cfg = cfg.child("upload");
+		} else if (op_type == optype_upload_health_dat) {
+			if (!cfg.has_child("upload_health_dat")) {
+				return false;
+			}
+			const config& upload_cfg = cfg.child("upload_health_dat");
 			msg = upload_cfg["msg"].str();
 			if (msg.empty()) {
 				return false;
 			}
-			op_type = optype_upload;
-		}
+
+		} else if (op_type == optype_mass_send) {
+			if (!cfg.has_child("mass_send")) {
+				return false;
+			}
+			const config& mass_send_cfg = cfg.child("mass_send");
+			msg = mass_send_cfg["msg"].str();
+			if (msg.empty()) {
+				return false;
+			}
+
+		} else if (op_type == optype_upload_user) {
+			if (!cfg.has_child("upload_user")) {
+				return false;
+			}
+			const config& upload_cfg = cfg.child("upload_user");
+			msg = upload_cfg["msg"].str();
+			if (msg.empty()) {
+				return false;
+			}
+
+		} 
 	} else {
-		if (json_root.isMember("comment")) {
+		if (op_type == optype_comment) {
+			if (!json_root.isMember("comment")) {
+				return false;
+			}
 			const Json::Value& json_comment = json_root["comment"];
 			msg = json_comment["msg"].asString();
 			if (msg.empty()) {
 				return false;
 			}
-			op_type = optype_comment;
 
-		} else if (json_root.isMember("upload")) {
-			const Json::Value& json_upload = json_root["upload"];
+		} else if (op_type == optype_upload_health_dat) {
+			if (!json_root.isMember("upload_health_dat")) {
+				return false;
+			}
+			const Json::Value& json_upload = json_root["upload_health_dat"];
 			msg = json_upload["msg"].asString();
 			if (msg.empty()) {
 				return false;
 			}
-			op_type = optype_upload;
-		}
+
+		} else if (op_type == optype_mass_send) {
+			if (!json_root.isMember("mass_send")) {
+				return false;
+			}
+			const Json::Value& json_mass_send = json_root["mass_send"];
+			msg = json_mass_send["msg"].asString();
+			if (msg.empty()) {
+				return false;
+			}
+
+		} else if (op_type == optype_upload_user) {
+			if (!json_root.isMember("upload_user")) {
+				return false;
+			}
+			const Json::Value& json_upload = json_root["upload_user"];
+			msg = json_upload["msg"].asString();
+			if (msg.empty()) {
+				return false;
+			}
+
+		} 
 	}
 
 	if (op_type == nposm) {
@@ -5548,19 +5669,25 @@ void twkorevise::to_cfg_or_json(config* pcfg, Json::Value* pjson_root) const
 
 	if (is_cfg) {
 		cfg.clear();
-		cfg["object"] = wko_revise_obj_types[obj_type].id;
+		// cfg["object"] = wko_revise_obj_types[obj_type].id;
+		cfg["op"] = wko_revise_op_types[op_type].id;
 		cfg["evt_ts"].from_int64(evt_ts);
 		cfg["uid"].from_int64(uid);
+		cfg["username"].from_string(username, true);
+		cfg["deviceid"].from_string(deviceid, true);
 
 	} else {
 		json_root.clear();
-		json_root["object"] = wko_revise_obj_types[obj_type].id;
+		// json_root["object"] = wko_revise_obj_types[obj_type].id;
+		json_root["op"] = wko_revise_op_types[op_type].id;
 		json_root["evt_ts"] = evt_ts;
 		json_root["uid"] = uid;
+		json_root["username"] = username;
+		json_root["deviceid"] = deviceid;
 	}
 
 	bool has_ts = false;
-	if (obj_type == objtype_wkoscript) {
+	if (op_type == optype_comment) {
 		if (is_cfg) {
 			cfg["aplt"] = aplt;
 			cfg["id"] = id;
@@ -5578,15 +5705,18 @@ void twkorevise::to_cfg_or_json(config* pcfg, Json::Value* pjson_root) const
 			cfg["range_ms_max"].from_int(range_ms.max);
 
 		} else {
-			// int ii = 0;
 			json_root["title"] = title;
 
 			json_root["range_ms_min"] = range_ms.min;
 			json_root["range_ms_max"] = range_ms.max;
 		}
 
-	} else if (obj_type == objtype_health_dat) {
+	} else if (op_type == optype_upload_health_dat) {
 		has_ts = true;
+
+	} else if (op_type == optype_mass_send) {
+
+	} else if (op_type == optype_upload_user) {
 
 	} else {
 		VALIDATE(false, null_str);
@@ -5611,15 +5741,35 @@ void twkorevise::to_cfg_or_json(config* pcfg, Json::Value* pjson_root) const
 			json_root["comment"] = json_sub;
 		}
 
-	} else if (op_type == optype_upload) {
+	} else if (op_type == optype_upload_health_dat) {
 		if (is_cfg) {
-			config& sub_cfg = cfg.add_child("upload");
+			config& sub_cfg = cfg.add_child("upload_health_dat");
 			sub_cfg["msg"] = msg;
 		} else {
 			json_sub["msg"] = msg;
-			json_root["upload"] = json_sub;
+			json_root["upload_health_dat"] = json_sub;
 		}
-	}
+
+	} else if (op_type == optype_mass_send) {
+		if (is_cfg) {
+			config& sub_cfg = cfg.add_child("mass_send");
+			sub_cfg["msg"] = msg;
+
+		} else {
+			json_sub["msg"] = msg;
+			json_root["mass_send"] = json_sub;
+		}
+
+	} else if (op_type == optype_upload_user) {
+		if (is_cfg) {
+			config& sub_cfg = cfg.add_child("upload_user");
+			sub_cfg["msg"] = msg;
+		} else {
+			json_sub["msg"] = msg;
+			json_root["upload_user"] = json_sub;
+		}
+
+	} 
 }
 
 void twkorevise::to_cfg(config& cfg) const
@@ -5666,7 +5816,8 @@ std::string twkorevise::log_readable_msg(int result) const
 	utils::string_map symbols;
 
 	symbols["evt_ts"] = utils::format_time_ymdhms3(evt_ts);
-	if (obj_type == objtype_wkoscript) {
+	symbols["username"] = username;
+	if (op_type == optype_comment) {
 		symbols["wko_title"] = title;
 
 		int64_t start_of_day = utils::calculate_0h0m0s_ts(ts);
@@ -5676,42 +5827,59 @@ std::string twkorevise::log_readable_msg(int result) const
 		symbols["wko_start"] = start;
 		symbols["comment"] = msg;
 
-		return vgettext2("wko^wkorevise readable log, <wkoscript, comment>, $evt_ts, $wko_title, $wko_start, $comment", symbols);
-	}
+		return vgettext2("wko^wkorevise readable log, <wkoscript, comment>, $username, $evt_ts, $wko_title, $wko_start, $comment", symbols);
 
-	VALIDATE(obj_type == objtype_health_dat, null_str);
-	symbols["filename"] = msg;
+	} else if (op_type == optype_upload_health_dat) {
+		symbols["filename"] = msg;
 
-	return vgettext2("wko^wkorevise readable log, <health_dat, upload>, $evt_ts, $filename", symbols);
+		return vgettext2("wko^wkorevise readable log, <health_dat, upload>, $username, $evt_ts, $filename", symbols);
+
+	} else if (op_type == optype_mass_send) {
+		symbols["msg"] = msg;
+		return vgettext2("wko^wkorevise readable log, <msg, mass_send>, $username, $evt_ts, $msg", symbols);
+
+	} else if (op_type == optype_upload_user) {
+		symbols["nicknames"] = msg;
+		std::vector<std::string> v_str = utils::split(msg);
+		symbols["count"] = str_cast(v_str.size());
+
+		return vgettext2("wko^wkorevise readable log, <upload_user>, $username, $evt_ts, $nicknames, $count", symbols);
+	} 
+
+	VALIDATE(false, null_str);
+	return null_str;
 }
 
 std::string twkorevise::log_action_label(int result) const
 {
 	VALIDATE(valid(), null_str);
 
-	if (obj_type == objtype_wkoscript) {
-		if (op_type == optype_comment) {
-			if (result == nposm) {
-				return _("wko^Integrate into chart");
-			} else {
-				return _("wko^Integrated into chart");
-			}
-
+	if (op_type == optype_comment) {
+		if (result == nposm) {
+			return _("wko^Integrate into chart");
 		} else {
-			VALIDATE(false, null_str);
+			return _("wko^Integrated into chart");
 		}
 
-	} else if (obj_type == objtype_health_dat) {
-		if (op_type == objtype_health_dat) {
-			if (result == nposm) {
-				return _("Download");
-			} else {
-				return _("Downloaded");
-			}
 
+	} else if (op_type == optype_upload_health_dat) {
+		if (result == nposm) {
+			return _("Download");
 		} else {
-			VALIDATE(false, null_str);
+			return _("Downloaded");
 		}
+
+	} else if (op_type == optype_mass_send) {
+		return null_str;
+
+	} else if (op_type == optype_upload_user) {
+		if (result == nposm) {
+			return _("wko^Integrate into personal profile");
+		} else {
+			return _("wko^Integrated into personal profile");
+		}
+
+
 	}
 
 	VALIDATE(false, null_str);
@@ -5731,17 +5899,32 @@ std::string twkorevise::log_error_msg(const std::string& reason) const
 	if (op_type == optype_comment) {
 		return vgettext2("wko^Integrate fail. $reason", symbols);
 
-	} else if (op_type == optype_upload) {
+	} else if (op_type == optype_upload_health_dat) {
 		return vgettext2("wko^Download fail. $reason", symbols);
-	}
+
+	} else if (op_type == optype_mass_send) {
+		return vgettext2("wko^Received fail. $reason", symbols);
+
+	} else if (op_type == optype_upload_user) {
+		return vgettext2("wko^Integrate fail. $reason", symbols);
+	} 
 
 	VALIDATE(false, null_str);
 	return null_str;
+}
+
+std::string twkorevise::filename_for_upload_user(int at) const
+{
+	char filename[512];
+	SDL_snprintf(filename, sizeof(filename), "%s/evt0%" PRId64 "_%" PRId64 "_user%i.pb", 
+		get_saves_health_tmp_dir().c_str(), evt_ts, uid, at);
+	return filename;
 }
 
 std::string twkoevent::to_log_msg() const
 {
 	return revise.to_string();
 }
+
 
 }

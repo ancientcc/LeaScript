@@ -53,6 +53,7 @@ public:
 	public:
 		tgrid2(tstack& stack)
 			: stack_(stack)
+			, visible_area_(empty_rect)
 		{}
 
 		tpoint calculate_best_size() const override;
@@ -70,6 +71,7 @@ public:
 
 	private:
 		tstack& stack_;
+		SDL_Rect visible_area_;
 	};
 
 	class tgrid3: public tgrid

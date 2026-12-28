@@ -180,7 +180,7 @@ extern DECLSPEC SDL_bool SDLCALL SDL_MakeDirectory(const char* dir);
 extern DECLSPEC SDL_bool SDLCALL SDL_DeleteFiles(const char* name);
 // SDL_DeleteFilesFast is for special use. app doesn't call it directly.
 extern DECLSPEC SDL_bool SDLCALL SDL_DeleteFilesFast(const char* name, SDL_bool file);
-extern DECLSPEC SDL_bool SDLCALL SDL_CopyFiles(const char* src, const char* dst);
+extern DECLSPEC SDL_bool SDLCALL SDL_CopyFiles(const char* src, const char* dst, SDL_bool sync_data);
 extern DECLSPEC SDL_bool SDLCALL SDL_RenameFile(const char* oldname, const char* newname);
 extern DECLSPEC SDL_bool SDLCALL SDL_MoveFile(const char* src_name, const char* dest_name);
 extern DECLSPEC SDL_bool SDLCALL SDL_SetTimes(const char* name, time_t creation_time, time_t last_access_time, time_t last_write_time);

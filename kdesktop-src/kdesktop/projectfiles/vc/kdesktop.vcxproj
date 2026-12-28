@@ -617,6 +617,13 @@ copy $(SolutionDir)..\..\..\linker\windows\dll\x64\SDL2_image.dll $(TargetDir)\S
     <ClCompile Include="..\..\kdesktop\gui\dialogs\ethernetip.cpp">
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)gui\dialogs\</ObjectFileName>
     </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoach.cpp" />
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoachc.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)gui\dialogs\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoachp.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)gui\dialogs\</ObjectFileName>
+    </ClCompile>
     <ClCompile Include="..\..\kdesktop\gui\dialogs\keepalive.cpp">
       <ExcludedFromBuild Condition="'$(Configuration)|$(Platform)'=='Release|x64'">
       </ExcludedFromBuild>
@@ -624,6 +631,9 @@ copy $(SolutionDir)..\..\..\linker\windows\dll\x64\SDL2_image.dll $(TargetDir)\S
     </ClCompile>
     <ClCompile Include="..\..\kdesktop\gui\dialogs\klink.cpp" />
     <ClCompile Include="..\..\kdesktop\gui\dialogs\rdcamera.cpp">
+      <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)gui\dialogs\</ObjectFileName>
+    </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\usermgr.cpp">
       <ObjectFileName Condition="'$(Configuration)|$(Platform)'=='Release|x64'">$(IntDir)gui\dialogs\</ObjectFileName>
     </ClCompile>
     <ClCompile Include="..\..\kdesktop\main.cpp" />
@@ -774,10 +784,14 @@ copy $(SolutionDir)..\..\..\linker\windows\dll\x64\SDL2_image.dll $(TargetDir)\S
     <ClInclude Include="..\..\kdesktop\ble2.hpp" />
     <ClInclude Include="..\..\kdesktop\game_config.hpp" />
     <ClInclude Include="..\..\kdesktop\gui\dialogs\ethernetip.hpp" />
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoach.hpp" />
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoachc.hpp" />
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoachp.hpp" />
     <ClInclude Include="..\..\kdesktop\gui\dialogs\keepalive.hpp" />
     <ClInclude Include="..\..\kdesktop\gui\dialogs\klink.hpp" />
     <ClInclude Include="..\..\kdesktop\gui\dialogs\rdcamera.hpp" />
     <ClInclude Include="..\..\kdesktop\gui\dialogs\scan.hpp" />
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\usermgr.hpp" />
     <ClInclude Include="..\..\kdesktop\net.hpp" />
     <ClInclude Include="..\..\kdesktop\random.h" />
     <ClInclude Include="..\..\kdesktop\rdp_client.h" />

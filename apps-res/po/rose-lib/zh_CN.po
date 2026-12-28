@@ -8,8 +8,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: rose-lib\n"
 "Report-Msgid-Bugs-To: http://bugs.wesnoth.org/\n"
-"POT-Creation-Date: 2026-10-29 13:50+0800\n"
-"PO-Revision-Date: 2026-10-29 13:51+0800\n"
+"POT-Creation-Date: 2026-12-28 10:34+0800\n"
+"PO-Revision-Date: 2026-12-28 10:35+0800\n"
 "Last-Translator: ancientcc <ancientcc@leagor.com>\n"
 "Language-Team: Chinese/Simplified <i18n-translation@lists.linux.net.cn>\n"
 "Language: zh_CN\n"
@@ -1566,7 +1566,7 @@ msgstr ""
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:11
 #: apps-src/apps/librose/gui/dialogs/chat.cpp:1948
 #: apps-src/apps/librose/gui/dialogs/edit_box.cpp:44
-#: apps-src/apps/librose/gui/dialogs/messagefs.cpp:40
+#: apps-src/apps/librose/gui/dialogs/messagefs.cpp:41
 msgid "Cancel"
 msgstr "取消"
 
@@ -1575,7 +1575,7 @@ msgid "Change language"
 msgstr "改变语言"
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:15
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:402
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:403
 #: apps-src/apps/librose/lobby.cpp:978
 msgid "Chat"
 msgstr "聊天"
@@ -1593,7 +1593,7 @@ msgid "Clear"
 msgstr "清空"
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:23
-#: apps-src/apps/librose/base_instance.cpp:1532
+#: apps-src/apps/librose/base_instance.cpp:1731
 msgid "Close"
 msgstr "关闭"
 
@@ -1640,12 +1640,13 @@ msgid "Done"
 msgstr "完成"
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:45
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5707
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5867
 msgid "Download"
 msgstr "下载"
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:47
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:194
+#: apps-src/apps/librose/ruser.cpp:163
 msgid "Edit"
 msgstr "编辑"
 
@@ -1693,429 +1694,454 @@ msgid "Follow"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:69
-#: apps-src/apps/librose/gui/dialogs/register.cpp:65
-msgid "Forgot password"
-msgstr "忘记密码"
-
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:71
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:375
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:390
 msgid "Forgot password?"
 msgstr "忘记密码？"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:73
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:71
 msgid "Formula debugger"
 msgstr "公式调试器"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:75
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:73
 #: apps-src/apps/librose/gui/dialogs/register.cpp:75
-#: apps-src/apps/librose/gui/dialogs/register.cpp:277
+#: apps-src/apps/librose/gui/dialogs/register.cpp:278
 msgid "Get"
 msgstr "获取"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:77
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:408
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:75
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:409
 msgid "Help"
 msgstr "帮助"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:79
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:77
 msgid "Hero"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:81
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:79
 msgid "I have read and agreed to Sesame User Agreement"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:83
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:81
 msgid "I have read and agreed to agreement"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:85
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:83
 msgid "Install development"
 msgstr "安装内测版"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:87
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:85
 msgid "Join"
 msgstr "加入"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:89
-#: apps-src/apps/librose/base_instance.cpp:1489
-#: apps-src/apps/librose/base_instance.cpp:1498
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:87
+#: apps-src/apps/librose/base_instance.cpp:1688
+#: apps-src/apps/librose/base_instance.cpp:1697
 msgid "Language"
 msgstr "语言"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:91
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:89
 msgid "Left1"
 msgstr "左移1"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:93
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:91
 msgid "Limit followed"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:95
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:93
 msgid "Locate block"
 msgstr "定位区块"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:97
-#: apps-src/apps/librose/aplt_net.cpp:1589
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:95
+#: apps-src/apps/librose/aplt_net.cpp:1671
 msgid "Login"
 msgstr "登录"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:99
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:97
 msgid "Login:"
 msgstr "账号："
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:101
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:299
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:470
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:99
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:306
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:486
 msgid "Logout"
 msgstr "退出登录"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:103
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:101
 msgid "Look over"
 msgstr "查看"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:105
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2300
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:103
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2301
 msgid "Maximum value"
 msgstr "最大值"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:107
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:105
 msgid "Min users"
 msgstr "最小成员数"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:109
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2298
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:107
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2299
 msgid "Minimum value"
 msgstr "最小值"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:111
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:109
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:105
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:815
 msgid "Model"
 msgstr "模型"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:113
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:111
 msgid "Multi select"
 msgstr "多选"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:115
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:113
 msgid "NPC"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:117
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:115
 msgid "Netowork diagnosis"
 msgstr "网络诊断"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:119
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:117
 msgid "New folder"
 msgstr "新建文件夹"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:121
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:119
 msgid "Next"
 msgstr "下一步"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:123
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:121
 msgid "Next operation"
 msgstr "下一个操作"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:125
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:123
 msgid "Nick when chat"
 msgstr "聊天时昵称"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:127
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:125
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:279
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:805
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:1009
 #: apps-src/apps/librose/gui/dialogs/message.cpp:251
-#: apps-src/apps/librose/gui/dialogs/messagefs.cpp:39
 #: apps-src/apps/librose/gui/dialogs/rexplorer.cpp:705
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:500
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:516
 #: apps-src/apps/librose/gui/dialogs/rstore.cpp:1132
 #: apps-src/apps/librose/gui/dialogs/rvar_editor.cpp:192
 #: apps-src/apps/librose/gui/dialogs/rvar_editor.cpp:334
-#: apps-src/apps/librose/health_controller.cpp:6711
-#: apps-src/apps/librose/health_controller.cpp:7005
+#: apps-src/apps/librose/health_controller.cpp:9494
+#: apps-src/apps/librose/health_controller.cpp:9835
 msgid "OK"
 msgstr "确定"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:129
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:127
 msgid "Open"
 msgstr "打开"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:131
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:129
 msgid "Ownership"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:133
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:131
 msgid "Password:"
 msgstr "密码："
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:135
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:133
 #, fuzzy
 #| msgid "Player"
 msgid "Players"
 msgstr "玩家"
 
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:135
+msgid "Quick Copy"
+msgstr "一键复制"
+
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:137
+msgid "Quick Paste"
+msgstr "一键粘贴"
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:139
 msgid "Quit"
 msgstr "退出"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:139
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:141
 #: apps-src/apps/librose/gui/dialogs/ocr_scene.cpp:33
 msgid "Recognize"
 msgstr "识别"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:141
-#: apps-src/apps/librose/aplt_net.cpp:1454
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:143
+#: apps-src/apps/librose/aplt_net.cpp:1528
 #: apps-src/apps/librose/gui/dialogs/register.cpp:86
 msgid "Register"
 msgstr "注册"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:143
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:217
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:145
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:220
 msgid "Register now"
 msgstr "立即注册"
 
 #
 # register, config account
 #
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:145
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:147
 #: apps-src/apps/librose/lobby.cpp:1458
 msgid "Register, config account"
 msgstr "注册、设置账号"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:147
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:149
 msgid "Relay"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:149
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:151
 msgid "Repair"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:151
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:153
 msgid "Require test"
 msgstr "设为测试"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:153
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:155
 msgid "Return"
 msgstr "返回"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:155
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:157
 msgid "Right1"
 msgstr "右移1"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:157
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:159
 msgid "Save"
 msgstr "保存"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:159
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:161
 msgid "Save password to preferences (clear text)"
 msgstr "保存密码（明文）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:161
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:163
 msgid "Select item"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:163
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:165
 msgid "Send"
 msgstr "发送"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:165
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:167
 #: apps-src/apps/librose/gui/widgets/keyboard.cpp:685
 msgid "Space"
 msgstr "空格"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:167
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:239
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:169
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:240
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:609
 msgid "Start"
 msgstr "开始"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:169
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:171
 msgid "Step operation"
 msgstr "步进操作"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:171
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:173
 msgid "Step out"
 msgstr "步出"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:173
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:175
+msgid "Tap blank area to collapse"
+msgstr "点击空白处折叠"
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:177
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:107
 msgid "Test"
 msgstr "测试"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:175
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:179
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:404
+#: apps-src/apps/librose/gui/widgets/chip_group.cpp:795
+msgid "Undo"
+msgstr "撤销"
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:181
 #: apps-src/apps/librose/gui/dialogs/rstore.cpp:181
 msgid "Upgrade"
 msgstr "升级"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:177
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:183
 msgid "Upload"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:179
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:185
 msgid "Validate password"
 msgstr "确认密码"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:181
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:187
 msgid "Welcome"
 msgstr "欢迎"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:183
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:189
 msgid "file^Size"
 msgstr "大小"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:185
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:191
 #: apps-src/apps/librose/gui/widgets/keyboard.cpp:669
 #: apps-src/apps/librose/gui/widgets/keyboard.cpp:671
 msgid "ime^fullwidth"
 msgstr "全角"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:187
-#: apps-src/apps/librose/aplt_net.cpp:1864
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:193
+#: apps-src/apps/librose/aplt_net.cpp:2049
 #: apps-src/apps/librose/gui/dialogs/register.cpp:68
 #: apps-src/apps/librose/gui/dialogs/register.cpp:92
 #: apps-src/apps/librose/gui/dialogs/register.cpp:223
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:285
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:288
 msgid "login^Erase user"
 msgstr "注销"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:189
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:195
 msgid "misc/arrow_left.png"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:191
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2224
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2288
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:197
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2225
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2289
 #: apps-src/apps/librose/gui/dialogs/rstore.cpp:306
 msgid "object^Name"
 msgstr "名称"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:193
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:199
 msgid "rose__aplt template"
 msgstr ""
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:195
-msgid "rose__chat template"
-msgstr ""
-
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:197
-msgid "rose__chat_list template"
-msgstr ""
-
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:199
-msgid "rose__cswamp_login template"
-msgstr ""
-
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:201
-msgid "rose__input_view template"
+msgid "rose__cgfield template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:203
-msgid "rose__keyboard template"
+msgid "rose__chat template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:205
-msgid "rose__klink_base_scene template"
+msgid "rose__chat_list template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:207
-msgid "rose__klink_env_var template"
+msgid "rose__coach_exs template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:209
-msgid "rose__progress_bar template"
+msgid "rose__cswamp_login template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:211
-msgid "rose__statusbar template"
+msgid "rose__input_view template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:213
-msgid "rose__text_box2 template"
+msgid "rose__keyboard template"
 msgstr ""
 
 #: apps-res/po/cfg-cpp/rose-lib/gui.cpp:215
+msgid "rose__klink_base_scene template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:217
+msgid "rose__klink_env_var template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:219
+msgid "rose__progress_bar template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:221
+msgid "rose__ruser template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:223
+msgid "rose__statusbar template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:225
+msgid "rose__text_box2 template"
+msgstr ""
+
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:227
 msgid "state"
 msgstr "状态"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:217
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:229
 msgid "text^Reset"
 msgstr "重置"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:219
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2226
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:231
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2227
 msgid "wko^action_tpl2_id label"
 msgstr "动作模板ID"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:221
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2272
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:233
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2273
 msgid "wko^phase, action_msg label"
 msgstr "动作提示"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:223
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2276
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:235
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2277
 msgid "wko^phase, cooldowned_ms label"
 msgstr "冷却时长（毫秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:225
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2274
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:237
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2275
 msgid "wko^phase, min_duration_ms label"
 msgstr "最小满足时长（毫秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:227
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2262
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:239
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2263
 msgid "wko^rep_counter, max_count label"
 msgstr "最大计数（次）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:229
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2248
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:241
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2249
 msgid "wko^satisfied_threshold_s label"
 msgstr "满足提醒延迟（秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:231
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2269
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:243
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2270
 msgid "wko^task_speak, min_state_duration_s label"
 msgstr "最小状态时长（秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:233
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2265
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:245
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2266
 msgid "wko^task_speak, msgstr label"
 msgstr "语音提示"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:235
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2267
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:247
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2268
 msgid "wko^task_speak, repeat_s label"
 msgstr "重复间隔（秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:237
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2259
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:249
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2260
 msgid "wko^time_counter, max_count label"
 msgstr "最大计时（秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:239
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2234
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:251
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2235
 msgid "wko^unsatisfied_2th_threshold_s label"
 msgstr "不满足再次提醒延迟（秒）"
 
-#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:241
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2232
+#: apps-res/po/cfg-cpp/rose-lib/gui.cpp:253
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2233
 msgid "wko^unsatisfied_threshold_ms label"
 msgstr "满足到不满足延迟（毫秒）"
 
-#: apps-src/apps/external/3rdparty/aplt2.cpp:169
+#: apps-src/apps/external/3rdparty/aplt2.cpp:171
 msgid "Non-preemptive"
 msgstr "不可抢占"
 
-#: apps-src/apps/external/3rdparty/aplt2.cpp:172
+#: apps-src/apps/external/3rdparty/aplt2.cpp:174
 msgid "Recoverable"
 msgstr "可恢复"
 
-#: apps-src/apps/external/3rdparty/aplt2.cpp:494
+#: apps-src/apps/external/3rdparty/aplt2.cpp:496
 msgid "[Task absent]"
 msgstr "[任务不存在]"
 
-#: apps-src/apps/external/3rdparty/aplt2.cpp:498
-#: apps-src/apps/librose/base_instance.cpp:2591
+#: apps-src/apps/external/3rdparty/aplt2.cpp:500
+#: apps-src/apps/librose/base_instance.cpp:2790
 msgid "[Unloaded]"
 msgstr "[已卸载]"
 
@@ -2135,396 +2161,414 @@ msgstr "没有可挂起场景。"
 msgid "No scenes available to resume."
 msgstr "没有可恢复运行场景。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1622
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1731
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1755
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2090
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2199
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2223
 msgid "%b %d %y"
 msgstr "%Y年%m月%d日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1683
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2151
 msgid "$yearY$monM$dayD"
 msgstr "$year年$mon月$day日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1686
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2154
 msgid "$monM$dayD"
 msgstr "$mon月$day日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1689
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2157
 msgid "$dayD"
 msgstr "$day日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1698
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1738
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2166
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2206
 msgid "%H:%M:%S"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1708
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2176
 msgid "%H:%M"
 msgstr "%H:%M"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1741
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2209
 msgid "YDAY %H:%M"
 msgstr "昨天 %H:%M"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1744
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2212
 msgid "DBY %H:%M"
 msgstr "前天 %H:%M"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1747
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1751
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2215
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2219
 msgid "%A, %H:%M"
 msgstr "%m月%d日 %H:%M"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1765
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2233
 msgid "%a %b %d %H:%M %Y"
 msgstr "%Y年%m月%d日，%H时%M分"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1819
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2287
 msgid "number $mday hour $hour min $min"
 msgstr "$mday日$hour时$min分"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1858
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2098
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2326
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2566
 msgid "$d days"
 msgstr "$d天"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1872
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1971
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2111
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2340
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2439
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2579
 msgid "time^h"
 msgstr "小时"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1888
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2126
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2356
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2594
 msgid "time^m2"
 msgstr "分钟"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1891
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1972
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2129
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2359
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2440
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2597
 msgid "time^m"
 msgstr "分"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:1908
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2036
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2165
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2376
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2504
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2633
 #: apps-src/apps/librose/gui/dialogs/action_lib2.cpp:160
 msgid "time^s"
 msgstr "秒"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2187
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2655
 msgid "week^Mon"
 msgstr "周一"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2187
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2655
 msgid "Monday"
 msgstr "星期一"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2190
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2658
 msgid "week^Tues"
 msgstr "周二"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2190
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2658
 msgid "Tuesday"
 msgstr "星期二"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2193
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2661
 msgid "week^Wed"
 msgstr "周三"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2193
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2661
 msgid "Wednesday"
 msgstr "星期三"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2196
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2664
 msgid "week^Thurs"
 msgstr "周四"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2196
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2664
 msgid "Thursday"
 msgstr "星期四"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2199
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2667
 msgid "week^Fri"
 msgstr "周五"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2199
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2667
 msgid "Friday"
 msgstr "星期五"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2202
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2670
 msgid "week^Sat"
 msgstr "周六"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2202
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2670
 msgid "Saturday"
 msgstr "星期六"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2204
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2672
 msgid "week^Sun"
 msgstr "周日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2204
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2672
 msgid "Sunday"
 msgstr "星期日"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2771
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:1906
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:4032
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3239
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:1907
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:4037
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:421
 msgid "Untitle"
 msgstr "未命名"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2797
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3288
 msgid "lmk^nose"
 msgstr "鼻子"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2798
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3289
 msgid "lmk^left_eye_inner"
 msgstr "左眼内侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2799
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3290
 msgid "lmk^left_eye"
 msgstr "左眼"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2800
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3291
 msgid "lmk^left_eye_outer"
 msgstr "左眼外侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2801
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3292
 msgid "lmk^right_eye_inner"
 msgstr "右眼内侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2802
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3293
 msgid "lmk^right_eye"
 msgstr "右眼"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2803
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3294
 msgid "lmk^right_eye_outer"
 msgstr "右眼外侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2804
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3295
 msgid "lmk^left_ear"
 msgstr "左耳"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2805
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3296
 msgid "lmk^right_ear"
 msgstr "右耳"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2806
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3297
 msgid "lmk^mouth_left"
 msgstr "嘴角左侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2807
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3298
 msgid "lmk^mouth_right"
 msgstr "嘴角右侧"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2808
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3299
 msgid "lmk^left_shoulder"
 msgstr "左肩"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2809
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3300
 msgid "lmk^right_shoulder"
 msgstr "右肩"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2810
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3301
 msgid "lmk^left_elbow"
 msgstr "左肘"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2811
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3302
 msgid "lmk^right_elbow"
 msgstr "右肘"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2812
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3303
 msgid "lmk^left_wrist"
 msgstr "左腕"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2813
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3304
 msgid "lmk^right_wrist"
 msgstr "右腕"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2814
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3305
 msgid "lmk^left_pinky"
 msgstr "左手小指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2815
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3306
 msgid "lmk^right_pinky"
 msgstr "右手小指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2816
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3307
 msgid "lmk^left_index"
 msgstr "左食指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2817
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3308
 msgid "lmk^right_index"
 msgstr "右食指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2818
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3309
 msgid "lmk^left_thumb"
 msgstr "左拇指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2819
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3310
 msgid "lmk^right_thumb"
 msgstr "右拇指"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2820
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3311
 msgid "lmk^left_hip"
 msgstr "左髋"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2821
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3312
 msgid "lmk^right_hip"
 msgstr "右髋"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2822
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3313
 msgid "lmk^left_knee"
 msgstr "左膝"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2823
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3314
 msgid "lmk^right_knee"
 msgstr "右膝"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2824
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3315
 msgid "lmk^left_ankle"
 msgstr "左踝"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2825
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3316
 msgid "lmk^right_ankle"
 msgstr "右踝"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2826
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3317
 msgid "lmk^left_heel"
 msgstr "左脚跟"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2827
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3318
 msgid "lmk^right_heel"
 msgstr "右脚跟"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2828
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3319
 msgid "lmk^left_foot_index"
 msgstr "左脚趾"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2829
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3320
 msgid "lmk^right_foot_index"
 msgstr "右脚趾"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2832
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3323
 msgid "lmk^fake_center"
 msgstr "中心"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2833
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3324
 msgid "lmk^fake_tl"
 msgstr "左上角"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2834
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3325
 msgid "lmk^fake_tr"
 msgstr "右上角"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2835
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3326
 msgid "lmk^fake_br"
 msgstr "右下角"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:2836
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3327
 msgid "lmk^fake_bl"
 msgstr "左下角"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3002
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3493
 msgid "Can not empty!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3009
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3500
 msgid "At least $min characters!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3014
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3505
 msgid "Can not be larger than $max characters!"
 msgstr "不能够超过$max个字符！"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3020
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3511
 msgid "First character can not empty!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3024
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3515
 msgid "First character must be alpha!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3029
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3520
 msgid "$str is reserved string!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3036
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3527
 #: apps-src/apps/librose/serialization/string_utils.cpp:1281
 msgid "Contains invalid characters!"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3080
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3579
 msgid "Value must not be empty, and utf-8 format string."
 msgstr "值不能为空，且必须为UTF-8格式的字符串。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3082
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3581
 msgid "Value is empty, or utf-8 format string."
 msgstr "值或为空，或UTF-8格式字符串。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3084
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3583
 msgid "Value must be greater than 0."
 msgstr "值需要大于0。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3086
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3585
 msgid "Value must be greater than or equal to 0."
 msgstr "值需要大于等于0。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3088
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3587
 msgid "Value is empty, or greater than 0."
 msgstr "值或为空，或大于0。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3090
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3589
 msgid ""
 "Cannot be empty. Can only contain letters, numbers, and underscores, and "
 "must start with a letter."
 msgstr "不能为空。只能包含英文字母、数字和下划线，且必须以英文字母开头。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3092
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3591
 msgid "Open File"
 msgstr "打开文件"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3094
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3593
 msgid "from_no^Save File As"
 msgstr "将文件保存为"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3096
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3595
 msgid "Save File As"
 msgstr "将文件另存为"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3110
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3597
+msgid "Unsaved Changes"
+msgstr "未保存的更改"
+
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3611
+msgid "\"$field\" must not be empty, and utf-8 format string."
+msgstr "“$field”不能为空，且必须为UTF-8格式的字符串。"
+
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3617
 msgid "Not logged in. Log in to $action."
 msgstr "未登录。登录可$action。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3115
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3622
 msgid "Once the $xx is sent, it cannot be undone. Do you want to continue?"
 msgstr "$xx一旦发出，就不能撤销。要继续吗？"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3131
-msgid "Are you sure you want to delete $type '$name'?"
-msgstr "确定要删除$type|“$name”吗？"
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3627
+msgid "Insert $role"
+msgstr "新增$role"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3160
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3643
+msgid "Are you sure you want to delete $type '$name'?"
+msgstr "确定要删除$type|【$name】吗？"
+
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3651
+msgid ""
+"You are currently editing $name's info. If you $action now, your changes "
+"will be lost."
+msgstr "当前正在编辑【$name】的信息，尚未保存。$action将丢失这些更改。"
+
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3680
 msgid "The file format is invalid or corrupted."
 msgstr "该文件格式无效或已损坏。"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3167
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3687
 msgid "load file fail. $type, $filename, $reason"
 msgstr ""
 "无法加载$type：$filename\n"
 "\n"
 "$reason"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3173
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3693
 msgid "load file fail. $type, $short_filename, $reason, $full_filename"
 msgstr ""
 "无法加载$type：$short_filename\n"
 "\n"
 "$reason路径：$full_filename"
 
-#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3191
+#: apps-src/apps/external/3rdparty/rose_string_utils_dll.cpp:3711
 msgid "$val range is [$min, $max]."
 msgstr "$val的取值范围为[$min, $max]。"
 
@@ -2628,108 +2672,110 @@ msgstr ""
 msgid "Use landscape mode, perpendicular to ground, rear camera on top."
 msgstr "设备横屏放置，垂直地面，并让后置摄像头朝上。"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:372
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:371
 msgid "Course script"
 msgstr "课程脚本"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:485
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:483
 #, fuzzy
 #| msgid "At least one state is required."
 msgid "At least one  is required."
 msgstr "至少得有一个状态。"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:505
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2215
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:503
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2216
 msgid "Title"
 msgstr "标题"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:507
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:505
 msgid "wkocourse^description label"
 msgstr "简介"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:509
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:507
 msgid "wkocourse^author label"
 msgstr "作者"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:511
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:509
 msgid "wkocourse^reference label"
 msgstr "视频"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:513
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:511
 msgid "wkocourse^prerequisite label"
 msgstr "前置课程"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:515
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:513
 msgid "wkocourse^total_days label"
 msgstr "课程天数"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:517
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:515
 msgid "wkocourse^grace_period_days label"
 msgstr "激活宽限期"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:519
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:517
 msgid "wkocourse^price label"
 msgstr "价格"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:521
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:519
 msgid "wkocourse^currency label"
 msgstr "货币"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:523
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:521
 msgid "Day"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:530
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:528
 msgid "wkocousre^day_title label"
 msgstr "今日标题"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:539
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2243
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:537
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2244
 msgid "Task"
 msgstr "任务"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:541
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2245
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2292
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:539
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2246
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2293
 msgid "Type"
 msgstr "类型"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:544
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:542
 msgid "wko^workout_id label"
 msgstr "健身操ID"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:547
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:545
 msgid "wkocousre^workout_note label"
 msgstr "健身操备注"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:550
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:548
 msgid "wkocourse^workout_rounds label"
 msgstr "健身操轮数"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:587
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2336
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:597
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2337
 msgid "Value can not be empty."
 msgstr "值不能是空。"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:624
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2442
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:634
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2443
+#: apps-src/apps/librose/ruser.cpp:277
 msgid "Invalid '$field'"
 msgstr "“$field”不符合要求"
 
-#: apps-src/apps/external/3rdparty/wkocourse.cpp:628
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2446
+#: apps-src/apps/external/3rdparty/wkocourse.cpp:638
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2447
+#: apps-src/apps/librose/ruser.cpp:281
 msgid "Invalid '$field'. $note"
 msgstr "“$field”不符合要求。$note"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:235
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:236
 msgid "$number seconds remaining"
 msgstr "还有$number秒"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:630
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:631
 msgid "$time remaining"
 msgstr "还有$time"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:751
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:752
 msgid ""
 "wko^wkoscript from file, miss diff_id, $filename, $title, $state, "
 "$action_tpl2, $diff_id"
@@ -2742,7 +2788,7 @@ msgstr ""
 "建议动作：检查动作库版本，确认是否已废弃此姿态判断\n"
 "文件路径：$filename"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:755
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:756
 msgid ""
 "wko^wkoscript from file, miss phase count, $filename, $title, $state, "
 "$action_tpl2, $phase"
@@ -2755,368 +2801,399 @@ msgstr ""
 "建议动作：检查动作库版本，确认是否已改变阶段数目\n"
 "文件路径：$filename"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:801
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:802
 msgid "wko^miss phase count, $script, $action_tpl2"
 msgstr "脚本给出$script个，动作模板给出$action_tpl2个"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:1936
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:1937
 msgid "Have the camera capture $landmark"
 msgstr "让摄像头拍到$landmark"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2217
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2218
 #, fuzzy
 #| msgid "state"
 msgid "State"
 msgstr "状态"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2228
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3698
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2229
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3703
 msgid "wko^is_setup label"
 msgstr "定位"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2230
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2231
 msgid "wko^debug_skip label"
 msgstr "调试跳过"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2236
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2237
 msgid "wko^unsatisfied_2th_msgstr label"
 msgstr "不满足再次提示语音"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2250
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2251
 msgid "wko^satisfied_msgstr label"
 msgstr "满足提示语音"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2253
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2254
 msgid "wko^time_counter, rule"
 msgstr "规则"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2256
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2257
 msgid "wko^time_counter, tone"
 msgstr "播报节奏"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2284
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2285
 msgid "wko^track_pose label"
 msgstr "姿态判断"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2290
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2291
 msgid "wko^phase_mask label"
 msgstr "阶段"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2294
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2295
 msgid "wko^operand_type label"
 msgstr "运算单元类型"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2296
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2297
 msgid "wko^landmarks label"
 msgstr "姿态点"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2302
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2303
 msgid "wko^pose_unsatisfied_msgstr label"
 msgstr "通用提示"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2304
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2305
 msgid "wko^pose_unsatisfied_rmax_msgstr label"
 msgstr "不满足最大值时的提示"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2348
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2349
 msgid "Value must be greater than '$that'"
 msgstr "值需要大于“$that”"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2478
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2479
 msgid "At least one of the minimum or maximum values must be set."
 msgstr "最小值或最大值，至少得设置一个。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2483
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2484
 msgid "The maximum value must be greater than the minimum value."
 msgstr "最大值必须大于最小值。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2514
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2521
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2515
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2522
 msgid "For $field, both min and max must be set simultaneously."
 msgstr "对$field，必须同时设置最小值、最大值。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2537
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2538
 msgid "When $tpl2_id exists, cannot modify '$field' of pose judgment."
 msgstr "存在动作模板时，不能修改姿态判断的“$field”。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2560
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2561
 msgid "For non-pose state, must not exist pose."
 msgstr "对非姿态状态，不能含有姿态判断。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2567
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2568
 msgid "For pose state, at least one pose must exist."
 msgstr "对姿态状态，至少存在一个姿态判断。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2572
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2573
 msgid "Setup can only be the first pose state."
 msgstr "定位只能是第一个姿态状态。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2645
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2646
 msgid "Count"
 msgstr "数量"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2671
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2672
 msgid "Each operand needs to be set with at least one landmark."
 msgstr "每个运算单元都需要设置至少一个姿态点。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2676
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2677
 msgid "For the selected type, each operand needs to have two landmark set."
 msgstr "对选择的类型，每个运算单元都需要设置两个姿态点。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2697
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2698
 msgid ""
 "When only one voice is required, just set the '$generic', no need to "
 "configure the '$max'."
 msgstr "当仅需一种提示时，只需配置“$generic”，无需设置“$max”。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2984
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2985
 msgid "wko^tasktype_speak"
 msgstr "语音"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2985
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2986
 msgid "wko^tasktype_time_counter"
 msgstr "计时"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:2986
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:2987
 msgid "wko^tasktype_rep_counter"
 msgstr "计次"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3012
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3013
 msgid "wko^timerule_total"
 msgstr "固定总时长"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3013
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3014
 msgid "wko^timerule_satisfied"
 msgstr "纯满足时长"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3014
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3015
 msgid "wko^timerule_strict"
 msgstr "严格满足时长"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3019
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3020
 msgid "wko^timetone_full"
 msgstr "逐秒全报"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3020
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3021
 msgid "wko^timetone_split"
 msgstr "首尾密集报时"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3021
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3022
 msgid "wko^timetone_silent"
 msgstr "静默计时"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3025
-#: apps-src/apps/librose/cairo2.cpp:3279
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3026
+#: apps-src/apps/librose/cairo2.cpp:3365
 msgid "Left"
 msgstr "左侧"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3026
-#: apps-src/apps/librose/cairo2.cpp:3284
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3027
+#: apps-src/apps/librose/cairo2.cpp:3370
 msgid "Right"
 msgstr "右侧"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3027
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3028
 msgid "Other"
 msgstr "其它"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3033
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3034
 msgid "wko^posemetric_body_tilt_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3035
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3036
 msgid "wko^posemetric_header_tilt_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3037
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3038
 msgid "wko^posemetric_left_upper_arm_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3039
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3040
 msgid "wko^posemetric_right_upper_arm_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3041
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3042
 msgid "wko^posemetric_left_elbow_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3043
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3044
 msgid "wko^posemetric_right_elbow_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3045
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3046
 msgid "wko^posemetric_left_forearm_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3047
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3048
 msgid "wko^posemetric_right_forearm_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3049
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3050
 msgid "wko^posemetric_left_wrist_on_right_shoulder"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3051
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3052
 msgid "wko^posemetric_right_wrist_on_left_shoulder"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3053
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3054
 msgid "wko^posemetric_left_thigh_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3055
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3056
 msgid "wko^posemetric_right_thigh_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3057
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3058
 msgid "wko^posemetric_left_knee_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3059
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3060
 msgid "wko^posemetric_right_knee_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3061
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3062
 #, fuzzy
 #| msgid "wko^pose_legend label"
 msgid "wko^posemetric_left_calf_angle"
 msgstr "图例"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3063
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3064
 #, fuzzy
 #| msgid "wko^pose_legend label"
 msgid "wko^posemetric_right_calf_angle"
 msgstr "图例"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3065
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3066
 #, fuzzy
 #| msgid "wko^pose_legend label"
 msgid "wko^posemetric_left_leg_angle"
 msgstr "图例"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3067
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3068
 msgid "wko^posemetric_right_leg_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3069
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3070
 msgid "wko^posemetric_right_hip_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3071
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3072
 msgid "wko^posemetric_right_torso_angle"
 msgstr ""
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3103
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3108
 msgid "Satisfied"
 msgstr "满足"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3104
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3109
 msgid "Unsatisfied"
 msgstr "不满足"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3275
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3280
 msgid "wko^wkoscript from string fail, $name, $tpl2_id"
 msgstr ""
 "操脚本加载失败: workout=\"$name\"。原因：脚本中引用的动作模板 $tpl2_id 在当前"
 "版本的动作库中不存在。建议：请将 App 升级到最新版本后重试。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3278
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3283
 msgid "wko^wkoscript from file fail, $filename, $tpl2_id"
 msgstr ""
 "操脚本加载失败:。原因：脚本中引用的动作模板 $tpl2_id 在当前版本的动作库中不存"
 "在。建议：请将 App 升级到最新版本后重试。\n"
 "脚本文件路径：$filename"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3448
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3453
 msgid "At least one state is required."
 msgstr "至少得有一个状态。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3467
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3472
 msgid "State names cannot be duplicated."
 msgstr "状态名必须全局唯一。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3479
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3484
 msgid "The last state cannot enable '$field'."
 msgstr "最后一个状态不能开启“$field”。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3518
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3523
 msgid "In $number phase, $msg"
 msgstr "在计次任务的第$number个阶段，$msg"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3525
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3530
 msgid "In $number pose, $msg"
 msgstr "在第$number个姿态判断，$msg"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3676
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3681
 msgid "wko^state2 name, $number"
 msgstr "第$number个动作开场"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3690
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3695
 msgid "wko^state2 name, setup"
 msgstr "播报开场和定位"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3731
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3736
 msgid "wko^speak state2 msgstr, setup finished, $name, $msg"
 msgstr "定位完成，开始第1个动作：$name。$msg|开始"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3734
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3739
 msgid "wko^speak state2 msgstr, 2 or more, wait, $name, $msg, $number"
 msgstr "接下第$number个动作：$name。请稍作休息"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3737
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3742
 msgid "wko^speak state2 msgstr, 2 or more, $name, $msg, $number"
 msgstr "接下第$number个动作：$name。$msg|开始"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3773
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3778
 msgid "wko^Already ended"
 msgstr "已结束"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:3780
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:3785
 msgid "wko^speak state2 msgstr, $title"
 msgstr "$title，已结束。"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:4000
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:4005
 msgid "action_tpl_msg_to_speak_msg, $name, $msg"
 msgstr "第x个动作，$name，$msg开始"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:4163
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:4168
 msgid "Action script"
 msgstr "动作脚本"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5679
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5830
 msgid ""
-"wko^wkorevise readable log, <wkoscript, comment>, $evt_ts, $wko_title, "
-"$wko_start, $comment"
+"wko^wkorevise readable log, <wkoscript, comment>, $username, $evt_ts, "
+"$wko_title, $wko_start, $comment"
 msgstr ""
-"$evt_ts发的，针对健身操评语\n"
+"$evt_ts，$username发的针对健身操评语\n"
 "健身操：$wko_title\n"
 "做操时间：$wko_start\n"
 "评语：$comment"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5685
-msgid "wko^wkorevise readable log, <health_dat, upload>, $evt_ts, $filename"
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5835
+msgid ""
+"wko^wkorevise readable log, <health_dat, upload>, $username, $evt_ts, "
+"$filename"
 msgstr ""
-"$evt_ts，上传了做操数据文件\n"
+"$evt_ts，$username上传了做操数据文件\n"
 "文件名：$filename"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5695
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5839
+msgid "wko^wkorevise readable log, <msg, mass_send>, $username, $evt_ts, $msg"
+msgstr ""
+"$evt_ts，$username发来的消息\n"
+"消息：$msg"
+
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5846
+msgid ""
+"wko^wkorevise readable log, <upload_user>, $username, $evt_ts, $nicknames, "
+"$count"
+msgstr ""
+"$evt_ts，$username发的$count个人员档案\n"
+"人员：$nicknames"
+
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5859
 msgid "wko^Integrate into chart"
 msgstr "融入图表"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5697
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5861
 msgid "wko^Integrated into chart"
 msgstr "已融入图表"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5709
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5869
 msgid "Downloaded"
 msgstr "已下载"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5732
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5877
+msgid "wko^Integrate into personal profile"
+msgstr "融入人员档案"
+
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5879
+msgid "wko^Integrated into personal profile"
+msgstr "已融入人员档案"
+
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5900
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5909
 msgid "wko^Integrate fail. $reason"
 msgstr "融入失败。$reason"
 
-#: apps-src/apps/external/3rdparty/wkoscript.cpp:5735
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5903
 msgid "wko^Download fail. $reason"
 msgstr "下载失败。$reason"
+
+#: apps-src/apps/external/3rdparty/wkoscript.cpp:5906
+#, fuzzy
+#| msgid "wko^Integrate fail. $reason"
+msgid "wko^Received fail. $reason"
+msgstr "融入失败。$reason"
 
 #: apps-src/apps/external/chromium/net/server/tcp_client_rose.cc:671
 msgid "Connect to $host"
@@ -3180,17 +3257,17 @@ msgstr "粘贴$file文件时失败，极可能是没有足够存储空间。中�
 
 #: apps-src/apps/external/freerdp/channels/cliprdr/cliprdr_common2.cpp:1150
 #: apps-src/apps/librose/gui/dialogs/chat.cpp:122
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:405
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:406
 #: apps-src/apps/librose/gui/widgets/text_box.cpp:1947
-#: apps-src/apps/librose/gui/widgets/window.cpp:1523
+#: apps-src/apps/librose/gui/widgets/window.cpp:1540
 msgid "Copy"
 msgstr "复制"
 
 #: apps-src/apps/external/freerdp/channels/cliprdr/cliprdr_common2.cpp:1153
 #: apps-src/apps/librose/gui/dialogs/action_lib2.cpp:64
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:407
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:408
 #: apps-src/apps/librose/gui/widgets/text_box.cpp:1952
-#: apps-src/apps/librose/gui/widgets/window.cpp:1532
+#: apps-src/apps/librose/gui/widgets/window.cpp:1549
 msgid "Paste"
 msgstr "粘贴"
 
@@ -3241,191 +3318,201 @@ msgid "fakeid^Artifact"
 msgstr "文案"
 
 #: apps-src/apps/librose/aplt.cpp:164
+msgid "fakeid^User manager"
+msgstr "人员档案"
+
+#: apps-src/apps/librose/aplt.cpp:166
+#, fuzzy
+#| msgid "fakeid^Map"
+msgid "fakeid^kCoach"
+msgstr "地图"
+
+#: apps-src/apps/librose/aplt.cpp:168
 msgid "fakeid^Make script"
 msgstr "动作脚本"
 
-#: apps-src/apps/librose/aplt.cpp:166
+#: apps-src/apps/librose/aplt.cpp:170
 msgid "fakeid^Make course"
 msgstr "课程脚本"
 
-#: apps-src/apps/librose/aplt.cpp:168
+#: apps-src/apps/librose/aplt.cpp:172
 msgid "fakeid^Health"
 msgstr "健康"
 
-#: apps-src/apps/librose/aplt.cpp:170
+#: apps-src/apps/librose/aplt.cpp:174
 msgid "fakeid^Map"
 msgstr "地图"
 
-#: apps-src/apps/librose/aplt.cpp:172
+#: apps-src/apps/librose/aplt.cpp:176
 msgid "fakeid^Moveit"
 msgstr "机械臂"
 
-#: apps-src/apps/librose/aplt.cpp:174
+#: apps-src/apps/librose/aplt.cpp:178
 msgid "fakeid^DNN"
 msgstr "DNN"
 
-#: apps-src/apps/librose/aplt.cpp:176
+#: apps-src/apps/librose/aplt.cpp:180
 msgid "fakeid^Center"
 msgstr "中心"
 
-#: apps-src/apps/librose/aplt.cpp:178
+#: apps-src/apps/librose/aplt.cpp:182
 msgid "fakeid^Mic"
 msgstr "录音"
 
-#: apps-src/apps/librose/aplt.cpp:180
+#: apps-src/apps/librose/aplt.cpp:184
 msgid "fakeid^Explorer"
 msgstr "资源管理器"
 
-#: apps-src/apps/librose/aplt.cpp:183
+#: apps-src/apps/librose/aplt.cpp:187
 msgid "fakeid^Depth Camera"
 msgstr "深度相机"
 
-#: apps-src/apps/librose/aplt.cpp:183
+#: apps-src/apps/librose/aplt.cpp:187
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:360
 msgid "Camera"
 msgstr "相机"
 
-#: apps-src/apps/librose/aplt.cpp:192
+#: apps-src/apps/librose/aplt.cpp:196
 msgid "task^workout"
 msgstr "跟练"
 
-#: apps-src/apps/librose/aplt.cpp:201
+#: apps-src/apps/librose/aplt.cpp:205
 msgid "per^ble"
 msgstr "蓝牙"
 
-#: apps-src/apps/librose/aplt.cpp:202
+#: apps-src/apps/librose/aplt.cpp:206
 msgid "per^navigation"
 msgstr "导航"
 
-#: apps-src/apps/librose/aplt.cpp:203
+#: apps-src/apps/librose/aplt.cpp:207
 msgid "per^camera"
 msgstr "相机"
 
-#: apps-src/apps/librose/aplt.cpp:204
+#: apps-src/apps/librose/aplt.cpp:208
 msgid "per^moveit"
 msgstr "机械臂"
 
-#: apps-src/apps/librose/aplt.cpp:207
+#: apps-src/apps/librose/aplt.cpp:211
 msgid "keys^any_one"
 msgstr "任意一个"
 
-#: apps-src/apps/librose/aplt.cpp:208
+#: apps-src/apps/librose/aplt.cpp:212
 msgid "keys^all_match_and_order"
 msgstr "全部且按序"
 
-#: apps-src/apps/librose/aplt.cpp:209
+#: apps-src/apps/librose/aplt.cpp:213
 msgid "keys^all_match_no_order"
 msgstr "全部不按序"
 
-#: apps-src/apps/librose/aplt.cpp:215
+#: apps-src/apps/librose/aplt.cpp:219
 msgid "iotsrc^doorbell"
 msgstr "门铃"
 
-#: apps-src/apps/librose/aplt.cpp:216
+#: apps-src/apps/librose/aplt.cpp:220
 msgid "iotsrc^doorcontact"
 msgstr "门磁"
 
-#: apps-src/apps/librose/aplt.cpp:217
+#: apps-src/apps/librose/aplt.cpp:221
 msgid "iotsrc^ir_motion_sensor"
 msgstr "人体红外探测器"
 
-#: apps-src/apps/librose/aplt.cpp:218
+#: apps-src/apps/librose/aplt.cpp:222
 msgid "iotsrc^smoke_sensor"
 msgstr "烟雾报警器"
 
-#: apps-src/apps/librose/aplt.cpp:219
+#: apps-src/apps/librose/aplt.cpp:223
 msgid "iotsrc^gas_sensor"
 msgstr "燃气传感器"
 
-#: apps-src/apps/librose/aplt.cpp:220
+#: apps-src/apps/librose/aplt.cpp:224
 msgid "iotsrc^co_sensor"
 msgstr "一氧化碳传感器"
 
-#: apps-src/apps/librose/aplt.cpp:221
+#: apps-src/apps/librose/aplt.cpp:225
 msgid "iotsrc^water_leak_sensor"
 msgstr "水浸传感器"
 
-#: apps-src/apps/librose/aplt.cpp:222
+#: apps-src/apps/librose/aplt.cpp:226
 msgid "iotsrc^vibration_sensor"
 msgstr "振动传感器"
 
-#: apps-src/apps/librose/aplt.cpp:223
+#: apps-src/apps/librose/aplt.cpp:227
 msgid "iotsrc^infrated_emission_detector"
 msgstr "红外对射传感器"
 
-#: apps-src/apps/librose/aplt.cpp:224
+#: apps-src/apps/librose/aplt.cpp:228
 msgid "iotsrc^glass_break_detector"
 msgstr "玻璃破碎传感器"
 
-#: apps-src/apps/librose/aplt.cpp:225
+#: apps-src/apps/librose/aplt.cpp:229
 msgid "iotsrc^sos_button"
 msgstr "紧急按钮"
 
-#: apps-src/apps/librose/aplt.cpp:226
+#: apps-src/apps/librose/aplt.cpp:230
 msgid "iotsrc^remote_controller"
 msgstr "摇控器"
 
-#: apps-src/apps/librose/aplt.cpp:227
+#: apps-src/apps/librose/aplt.cpp:231
 msgid "iotsrc^keypad"
 msgstr "安防键盘"
 
-#: apps-src/apps/librose/aplt.cpp:229
+#: apps-src/apps/librose/aplt.cpp:233
 msgid "iotsrc^lamp"
 msgstr "灯"
 
-#: apps-src/apps/librose/aplt.cpp:230
+#: apps-src/apps/librose/aplt.cpp:234
 msgid "iotsrc^curtain"
 msgstr "窗帘"
 
-#: apps-src/apps/librose/aplt.cpp:248
+#: apps-src/apps/librose/aplt.cpp:252
 msgid "iotevt^pressdown"
 msgstr "按下"
 
-#: apps-src/apps/librose/aplt.cpp:250
+#: apps-src/apps/librose/aplt.cpp:254
 msgid "iotevt^pressup"
 msgstr "松开"
 
-#: apps-src/apps/librose/aplt.cpp:252
+#: apps-src/apps/librose/aplt.cpp:256
 msgid "iotevt^trigger"
 msgstr "触发"
 
-#: apps-src/apps/librose/aplt.cpp:254
+#: apps-src/apps/librose/aplt.cpp:258
 msgid "iotevt^open"
 msgstr "开"
 
-#: apps-src/apps/librose/aplt.cpp:256
+#: apps-src/apps/librose/aplt.cpp:260
 msgid "iotevt^close"
 msgstr "关"
 
-#: apps-src/apps/librose/aplt.cpp:266
+#: apps-src/apps/librose/aplt.cpp:270
 msgid "PRI-$priority"
 msgstr "优先级-$priority"
 
-#: apps-src/apps/librose/aplt.cpp:274
+#: apps-src/apps/librose/aplt.cpp:278
 msgid "vartype^bool"
 msgstr "布尔"
 
-#: apps-src/apps/librose/aplt.cpp:275
+#: apps-src/apps/librose/aplt.cpp:279
 msgid "vartype^integer"
 msgstr "整数"
 
-#: apps-src/apps/librose/aplt.cpp:276
+#: apps-src/apps/librose/aplt.cpp:280
 msgid "vartype^double"
 msgstr "浮点数"
 
-#: apps-src/apps/librose/aplt.cpp:277
+#: apps-src/apps/librose/aplt.cpp:281
 msgid "vartype^string"
 msgstr "字符串"
 
-#: apps-src/apps/librose/aplt.cpp:278
+#: apps-src/apps/librose/aplt.cpp:282
 msgid "vartype^tstring"
 msgstr "可翻译串"
 
-#: apps-src/apps/librose/aplt.cpp:279
+#: apps-src/apps/librose/aplt.cpp:283
 msgid "vartype^array"
 msgstr "数组"
 
-#: apps-src/apps/librose/aplt.cpp:287
+#: apps-src/apps/librose/aplt.cpp:291
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^add desc"
@@ -3433,7 +3520,7 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:289
+#: apps-src/apps/librose/aplt.cpp:293
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^sub desc"
@@ -3441,7 +3528,7 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:291
+#: apps-src/apps/librose/aplt.cpp:295
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^mul desc"
@@ -3449,45 +3536,45 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:293
+#: apps-src/apps/librose/aplt.cpp:297
 #, fuzzy
 #| msgid "function^size desc"
 msgid "function^div desc"
 msgstr "计算指定数组的单元数。"
 
-#: apps-src/apps/librose/aplt.cpp:296
+#: apps-src/apps/librose/aplt.cpp:300
 #, fuzzy
 #| msgid "function^size desc"
 msgid "function^inv_bool desc"
 msgstr "计算指定数组的单元数。"
 
-#: apps-src/apps/librose/aplt.cpp:299
+#: apps-src/apps/librose/aplt.cpp:303
 msgid "function^size desc"
 msgstr "计算指定数组的单元数。"
 
-#: apps-src/apps/librose/aplt.cpp:301
+#: apps-src/apps/librose/aplt.cpp:305
 msgid "function^sum desc"
 msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:303
+#: apps-src/apps/librose/aplt.cpp:307
 msgid "function^element desc"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:305
+#: apps-src/apps/librose/aplt.cpp:309
 msgid "function^join_element desc"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:307
+#: apps-src/apps/librose/aplt.cpp:311
 msgid "function^join_index desc"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:309
+#: apps-src/apps/librose/aplt.cpp:313
 msgid "function^join2_2element desc"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:312
+#: apps-src/apps/librose/aplt.cpp:316
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^res_path desc"
@@ -3495,13 +3582,13 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:314
+#: apps-src/apps/librose/aplt.cpp:318
 #, fuzzy
 #| msgid "function^size desc"
 msgid "function^preferences_dir desc"
 msgstr "计算指定数组的单元数。"
 
-#: apps-src/apps/librose/aplt.cpp:317
+#: apps-src/apps/librose/aplt.cpp:321
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^format_time_date desc"
@@ -3509,11 +3596,11 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:319
+#: apps-src/apps/librose/aplt.cpp:323
 msgid "function^format_elapse_hms desc"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:321
+#: apps-src/apps/librose/aplt.cpp:325
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^is_speaking desc"
@@ -3521,7 +3608,7 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:323
+#: apps-src/apps/librose/aplt.cpp:327
 #, fuzzy
 #| msgid "function^sum desc"
 msgid "function^is_wko_task_finished desc"
@@ -3529,406 +3616,413 @@ msgstr ""
 "计算指定数组中，所有整型和浮点类型单元的数值和。单元中有一个是浮点类型，那结"
 "果是浮点类型，否则是整型。"
 
-#: apps-src/apps/librose/aplt.cpp:336
+#: apps-src/apps/librose/aplt.cpp:340
 msgid "bool^set_none"
 msgstr "不修改"
 
-#: apps-src/apps/librose/aplt.cpp:338
+#: apps-src/apps/librose/aplt.cpp:342
 msgid "bool^set_false"
 msgstr "改为false"
 
-#: apps-src/apps/librose/aplt.cpp:340
+#: apps-src/apps/librose/aplt.cpp:344
 msgid "bool^set_true"
 msgstr "改为true"
 
-#: apps-src/apps/librose/aplt.cpp:344
+#: apps-src/apps/librose/aplt.cpp:348
 msgid "op^var_exist"
 msgstr "存在变量"
 
-#: apps-src/apps/librose/aplt.cpp:346
+#: apps-src/apps/librose/aplt.cpp:350
 msgid "op^var_not_exist"
 msgstr "不存在变量"
 
-#: apps-src/apps/librose/aplt.cpp:349
+#: apps-src/apps/librose/aplt.cpp:353
 msgid "op^string_equal"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:352
+#: apps-src/apps/librose/aplt.cpp:356
 msgid "op^bool_equal"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:354
+#: apps-src/apps/librose/aplt.cpp:358
 msgid "op^bool_not_equal"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:357
+#: apps-src/apps/librose/aplt.cpp:361
 msgid "op^numerical_equal"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:359
+#: apps-src/apps/librose/aplt.cpp:363
 msgid "op^numerical_not_equal"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:361
+#: apps-src/apps/librose/aplt.cpp:365
 msgid "op^greater_than"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:363
+#: apps-src/apps/librose/aplt.cpp:367
 msgid "op^less_than"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:365
+#: apps-src/apps/librose/aplt.cpp:369
 msgid "op^greater_than_equal_to"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:367
+#: apps-src/apps/librose/aplt.cpp:371
 msgid "op^less_than_equal_to"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:372
+#: apps-src/apps/librose/aplt.cpp:376
 msgid "logic^and"
 msgstr "与"
 
-#: apps-src/apps/librose/aplt.cpp:374
+#: apps-src/apps/librose/aplt.cpp:378
 msgid "logic^or"
 msgstr "或"
 
-#: apps-src/apps/librose/aplt.cpp:377
+#: apps-src/apps/librose/aplt.cpp:381
 msgid "Charge"
 msgstr "充电"
 
-#: apps-src/apps/librose/aplt.cpp:378
+#: apps-src/apps/librose/aplt.cpp:382
 msgid "Currently in privacy protection state"
 msgstr "正处于隐私保护状态"
 
-#: apps-src/apps/librose/aplt.cpp:381
+#: apps-src/apps/librose/aplt.cpp:385
 msgid "Base driver"
 msgstr "底盘驱动"
 
-#: apps-src/apps/librose/aplt.cpp:383
+#: apps-src/apps/librose/aplt.cpp:387
 msgid "Laser driver"
 msgstr "雷达驱动"
 
-#: apps-src/apps/librose/aplt.cpp:385
+#: apps-src/apps/librose/aplt.cpp:389
 msgid "Moveit driver"
 msgstr "机械臂驱动"
 
-#: apps-src/apps/librose/aplt.cpp:387
+#: apps-src/apps/librose/aplt.cpp:391
 msgid "DCamera driver"
 msgstr "深度相机驱动"
 
-#: apps-src/apps/librose/aplt.cpp:389
+#: apps-src/apps/librose/aplt.cpp:393
 msgid "IoT driver"
 msgstr "IoT驱动"
 
-#: apps-src/apps/librose/aplt.cpp:391
+#: apps-src/apps/librose/aplt.cpp:395
 msgid "Speech driver"
 msgstr "语音驱动"
 
-#: apps-src/apps/librose/aplt.cpp:393
+#: apps-src/apps/librose/aplt.cpp:397
 msgid "AI driver"
 msgstr "AI驱动"
 
-#: apps-src/apps/librose/aplt.cpp:395
+#: apps-src/apps/librose/aplt.cpp:399
 msgid "Foreground applet"
 msgstr "前台小程序"
 
-#: apps-src/apps/librose/aplt.cpp:397
+#: apps-src/apps/librose/aplt.cpp:401
 msgid "Base2th applet"
 msgstr "底盘子任务小程序"
 
-#: apps-src/apps/librose/aplt.cpp:399
+#: apps-src/apps/librose/aplt.cpp:403
 msgid "Aiagent task applet"
 msgstr "AI代理小程序"
 
-#: apps-src/apps/librose/aplt.cpp:403
+#: apps-src/apps/librose/aplt.cpp:407
 msgid "Ing"
 msgstr "执行中"
 
-#: apps-src/apps/librose/aplt.cpp:404
+#: apps-src/apps/librose/aplt.cpp:408
 #: apps-src/apps/librose/gui/dialogs/dlg_utils.cpp:612
 msgid "sts^Idle"
 msgstr "挂起"
 
-#: apps-src/apps/librose/aplt.cpp:405
+#: apps-src/apps/librose/aplt.cpp:409
 msgid "Preempted"
 msgstr "被抢占"
 
-#: apps-src/apps/librose/aplt.cpp:583
+#: apps-src/apps/librose/aplt.cpp:413 apps-src/apps/librose/aplt.cpp:2247
+#: apps-src/apps/librose/gui/dialogs/photo_selector.cpp:50
+msgid "Unknown"
+msgstr "未知"
+
+#: apps-src/apps/librose/aplt.cpp:415
+msgid "Male"
+msgstr "男"
+
+#: apps-src/apps/librose/aplt.cpp:417
+msgid "Female"
+msgstr "女"
+
+#: apps-src/apps/librose/aplt.cpp:595
 msgid "No valid $field in $file"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:632
+#: apps-src/apps/librose/aplt.cpp:644
 msgid "The $app version is too low, can not run $aplt."
 msgstr ""
 "$app版本过低，无法运行小程序$aplt。\n"
 "解决办法：把App升级到最新版本。"
 
-#: apps-src/apps/librose/aplt.cpp:636
+#: apps-src/apps/librose/aplt.cpp:648
 msgid "The $aplt version is too low, can not run."
 msgstr ""
 "小程序$aplt版本过低，无法运行。\n"
 "解决办法：去商店，把小程序升级到最新版本。"
 
-#: apps-src/apps/librose/aplt.cpp:682
+#: apps-src/apps/librose/aplt.cpp:694
 msgid "'Map' window is displayed"
 msgstr "”地图“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:683
+#: apps-src/apps/librose/aplt.cpp:695
 msgid "'Settings' window is displayed"
 msgstr "”设置“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:684
+#: apps-src/apps/librose/aplt.cpp:696
 #, fuzzy
 #| msgid "'Map' window is displayed"
 msgid "'Trigger' window is displayed"
 msgstr "”地图“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:685
+#: apps-src/apps/librose/aplt.cpp:697
 msgid "'Task' window is displayed"
 msgstr "”任务“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:686
+#: apps-src/apps/librose/aplt.cpp:698
 msgid "'DNN' window is displayed"
 msgstr "”DNN“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:687
+#: apps-src/apps/librose/aplt.cpp:699
 msgid "'Moveit' window is displayed"
 msgstr "”机械臂“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:688
+#: apps-src/apps/librose/aplt.cpp:700
 #, fuzzy
 #| msgid "'Map' window is displayed"
 msgid "'Explorer' window is displayed"
 msgstr "”地图“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:689
+#: apps-src/apps/librose/aplt.cpp:701
 msgid "'Camera' window is displayed"
 msgstr "”相机“窗口正显示着"
 
-#: apps-src/apps/librose/aplt.cpp:691
+#: apps-src/apps/librose/aplt.cpp:703
 msgid "Network task is being performed"
 msgstr "正在执行网络任务"
 
-#: apps-src/apps/librose/aplt.cpp:697
+#: apps-src/apps/librose/aplt.cpp:709
 msgid "$reason, don't execute"
 msgstr "$reason，不执行"
 
-#: apps-src/apps/librose/aplt.cpp:792
+#: apps-src/apps/librose/aplt.cpp:804
 msgid "Built-in"
 msgstr "内置"
 
-#: apps-src/apps/librose/aplt.cpp:800
+#: apps-src/apps/librose/aplt.cpp:812
 msgid "Empty/Move"
 msgstr "空/用于只移动"
 
-#: apps-src/apps/librose/aplt.cpp:820
+#: apps-src/apps/librose/aplt.cpp:832
 msgid "desc^var_env_time"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:822
+#: apps-src/apps/librose/aplt.cpp:834
 msgid "desc^var_env_hour24_time"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:824
+#: apps-src/apps/librose/aplt.cpp:836
 msgid "desc^var_env_temperature"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:826
+#: apps-src/apps/librose/aplt.cpp:838
 msgid "desc^var_env_light"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:828
+#: apps-src/apps/librose/aplt.cpp:840
 msgid "desc^var_env_humidity"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:830
+#: apps-src/apps/librose/aplt.cpp:842
 msgid "desc^var_env_integer"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:832
+#: apps-src/apps/librose/aplt.cpp:844
 msgid "desc^var_env_bool"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:834
+#: apps-src/apps/librose/aplt.cpp:846
 msgid "desc^var_env_basesubtask_code"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:836
+#: apps-src/apps/librose/aplt.cpp:848
 msgid "desc^var_env_basesubtask_str"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:838
+#: apps-src/apps/librose/aplt.cpp:850
 msgid "desc^var_env_button_code"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:840
+#: apps-src/apps/librose/aplt.cpp:852
 msgid "desc^var_env_ocr_pen_code"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:842
+#: apps-src/apps/librose/aplt.cpp:854
 msgid "desc^var_env_ocr_pen_text"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:845
+#: apps-src/apps/librose/aplt.cpp:857
 msgid "desc^var_env_time_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:847
+#: apps-src/apps/librose/aplt.cpp:859
 msgid "desc^var_env_hour24_time1_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:849
+#: apps-src/apps/librose/aplt.cpp:861
 msgid "desc^var_env_temperature_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:851
+#: apps-src/apps/librose/aplt.cpp:863
 msgid "desc^var_env_light_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:853
+#: apps-src/apps/librose/aplt.cpp:865
 msgid "desc^var_env_humidity_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:855
+#: apps-src/apps/librose/aplt.cpp:867
 msgid "desc^var_env_integer_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:857
+#: apps-src/apps/librose/aplt.cpp:869
 msgid "desc^var_env_bool_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:859
+#: apps-src/apps/librose/aplt.cpp:871
 msgid "desc^var_env_hour24_time2_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:861
+#: apps-src/apps/librose/aplt.cpp:873
 msgid "desc^var_env_hour24_time3_last"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:864
+#: apps-src/apps/librose/aplt.cpp:876
 #, fuzzy
 #| msgid "keys^all_match_no_order"
 msgid "desc^var_last_matched_index"
 msgstr "全部不按序"
 
-#: apps-src/apps/librose/aplt.cpp:866
+#: apps-src/apps/librose/aplt.cpp:878
 msgid "desc^var_iot_device_id"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:868
+#: apps-src/apps/librose/aplt.cpp:880
 msgid "desc^var_iot_alias"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:872
+#: apps-src/apps/librose/aplt.cpp:884
 msgid "desc^ble_device_id"
 msgstr ""
 
-#: apps-src/apps/librose/aplt.cpp:897
+#: apps-src/apps/librose/aplt.cpp:909
 msgid "amp^1x"
 msgstr "不放大(1x)"
 
-#: apps-src/apps/librose/aplt.cpp:899
+#: apps-src/apps/librose/aplt.cpp:911
 msgid "amp^1_25x"
 msgstr "3米(1.25x)"
 
-#: apps-src/apps/librose/aplt.cpp:901
+#: apps-src/apps/librose/aplt.cpp:913
 msgid "amp^1_6x"
 msgstr "5米(1.6x)"
 
-#: apps-src/apps/librose/aplt.cpp:903
+#: apps-src/apps/librose/aplt.cpp:915
 msgid "amp^2x"
 msgstr "户外(2x)"
 
-#: apps-src/apps/librose/aplt.cpp:1045
+#: apps-src/apps/librose/aplt.cpp:1057
 msgid "The applet to run requires $per permission, stop the task"
 msgstr "正运行的小程序需要$per权限，结束任务"
 
-#: apps-src/apps/librose/aplt.cpp:1056
+#: apps-src/apps/librose/aplt.cpp:1068
 msgid ""
 "A bg task is running and it needs to be stopped first. Do you want to "
 "continue?"
 msgstr "有后台任务在运行，须要先停掉，要继续吗？"
 
-#: apps-src/apps/librose/aplt.cpp:1229
+#: apps-src/apps/librose/aplt.cpp:1241
 msgid "timing^state_fresh"
 msgstr "等待执行"
 
-#: apps-src/apps/librose/aplt.cpp:1230
+#: apps-src/apps/librose/aplt.cpp:1242
 msgid "timing^state_running"
 msgstr "执行中"
 
-#: apps-src/apps/librose/aplt.cpp:1231
+#: apps-src/apps/librose/aplt.cpp:1243
 msgid "timing^state_finished_ok"
 msgstr "已结束，执行成功"
 
-#: apps-src/apps/librose/aplt.cpp:1232
+#: apps-src/apps/librose/aplt.cpp:1244
 msgid "timing^state_finished_fail"
 msgstr "已结束，执行失败"
 
-#: apps-src/apps/librose/aplt.cpp:1233
+#: apps-src/apps/librose/aplt.cpp:1245
 msgid "timing^state_finished_expired"
 msgstr "已结束，未执行"
 
-#: apps-src/apps/librose/aplt.cpp:1234
+#: apps-src/apps/librose/aplt.cpp:1246
 msgid "timing^state_apltnotfound"
 msgstr "缺少小程序"
 
-#: apps-src/apps/librose/aplt.cpp:1235
+#: apps-src/apps/librose/aplt.cpp:1247
 msgid "timing^state_verdismatch"
 msgstr "版本不匹配"
 
-#: apps-src/apps/librose/aplt.cpp:1989
+#: apps-src/apps/librose/aplt.cpp:2001
 msgid "The execution takes too long and force to stop"
 msgstr "执行时间过长，强制结束。"
 
-#: apps-src/apps/librose/aplt.cpp:2233
+#: apps-src/apps/librose/aplt.cpp:2245
 msgid "A apllet is running in the foreground"
 msgstr "有小程序正在前台运行"
 
-#: apps-src/apps/librose/aplt.cpp:2235
-#: apps-src/apps/librose/gui/dialogs/photo_selector.cpp:50
-msgid "Unknown"
-msgstr "未知"
-
-#: apps-src/apps/librose/aplt.cpp:2240
+#: apps-src/apps/librose/aplt.cpp:2252
 msgid "Time has expired and cannot be executed. Possible reason: $reason"
 msgstr "时间过期，无法执行。可能原因：$reason"
 
-#: apps-src/apps/librose/aplt.cpp:2303
+#: apps-src/apps/librose/aplt.cpp:2315
 #, fuzzy
 #| msgid "To enter $aplt, stop the task"
 msgid "To run a IoT or speech aplt task, stop the current one"
 msgstr "要进入“$aplt”，结束任务"
 
-#: apps-src/apps/librose/aplt.cpp:2523
+#: apps-src/apps/librose/aplt.cpp:2535
 msgid "Second or later, don't navigation"
 msgstr "第二次或更多次执行，不导航"
 
-#: apps-src/apps/librose/aplt.cpp:2578
+#: apps-src/apps/librose/aplt.cpp:2590
 msgid ""
 "Is running the same task, and it is the same priority, non-preemptive, and "
 "can not run this task."
 msgstr "正运行着一样任务，且是同优先级不可抢占，不能运行新任务。"
 
-#: apps-src/apps/librose/aplt.cpp:2592
+#: apps-src/apps/librose/aplt.cpp:2604
 msgid ""
 "There is a task with a higher priority running, and can not run this task."
 msgstr "有更高优先级的任务在运行，不能运行新任务。"
 
-#: apps-src/apps/librose/aplt.cpp:2838
+#: apps-src/apps/librose/aplt.cpp:2850
 msgid "The $times|th execution failed, wait for the next time"
 msgstr "第$times次执行失败，等待下一次"
 
-#: apps-src/apps/librose/aplt.cpp:3159
+#: apps-src/apps/librose/aplt.cpp:3171
 msgid "Household"
 msgstr "家用"
 
 #: apps-src/apps/librose/aplt_net.cpp:105
-#, fuzzy
-#| msgid "Password"
-msgid "Password error"
-msgstr "密码"
+#: apps-src/apps/librose/aplt_net.cpp:245
+msgid "Incorrect account or password"
+msgstr "账号或密码错误"
 
 #: apps-src/apps/librose/aplt_net.cpp:110
 msgid "The version is too low, please upgrade $app."
@@ -3942,127 +4036,129 @@ msgstr "手机号登录"
 msgid "net^usernamtype, username"
 msgstr "用户名登录"
 
-#: apps-src/apps/librose/aplt_net.cpp:245
-msgid "Incorrect account or password"
-msgstr "账号或密码错误"
-
-#: apps-src/apps/librose/aplt_net.cpp:267
-#: apps-src/apps/librose/aplt_net.cpp:362
+#: apps-src/apps/librose/aplt_net.cpp:272
+#: apps-src/apps/librose/aplt_net.cpp:366
 msgid "$url   Response is invalid json foramt"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:290
-msgid ""
-"method: $method\n"
-"$msg"
-msgstr ""
-
-#: apps-src/apps/librose/aplt_net.cpp:339
-#: apps-src/apps/librose/aplt_net.cpp:347
+#: apps-src/apps/librose/aplt_net.cpp:343
+#: apps-src/apps/librose/aplt_net.cpp:351
 msgid "Unknown error."
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:390
+#: apps-src/apps/librose/aplt_net.cpp:394
 msgid "SHA1 fail. not enoth bytes for SHA1 verify"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:401
+#: apps-src/apps/librose/aplt_net.cpp:405
 msgid "SHA1 fail. verify data fail"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:517
+#: apps-src/apps/librose/aplt_net.cpp:521
 msgid "binary data length error"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:520
+#: apps-src/apps/librose/aplt_net.cpp:524
 msgid "rsp data length is too short"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:532
+#: apps-src/apps/librose/aplt_net.cpp:536
 msgid "Verify rsp data error"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:553
+#: apps-src/apps/librose/aplt_net.cpp:557
 msgid "Applet's settings.cfg is invalid"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:564
+#: apps-src/apps/librose/aplt_net.cpp:568
 msgid "Applet's rose version is invalid"
 msgstr "无效rose_version"
 
-#: apps-src/apps/librose/aplt_net.cpp:966
-#: apps-src/apps/librose/aplt_net.cpp:1113
+#: apps-src/apps/librose/aplt_net.cpp:945
+msgid "Get user info"
+msgstr "获取用户信息"
+
+#: apps-src/apps/librose/aplt_net.cpp:1040
+#: apps-src/apps/librose/aplt_net.cpp:1187
 msgid "received data length is too short"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:969
-#: apps-src/apps/librose/aplt_net.cpp:1116
+#: apps-src/apps/librose/aplt_net.cpp:1043
+#: apps-src/apps/librose/aplt_net.cpp:1190
 msgid "received data length is too large"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:1308
+#: apps-src/apps/librose/aplt_net.cpp:1382
 msgid "Get vericode"
 msgstr "获取验证码"
 
-#: apps-src/apps/librose/aplt_net.cpp:1730
+#: apps-src/apps/librose/aplt_net.cpp:1915
 #: apps-src/apps/librose/gui/dialogs/register.cpp:89
 msgid "Reset password"
 msgstr "重置密码"
 
-#: apps-src/apps/librose/aplt_net.cpp:1797
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:497
+#: apps-src/apps/librose/aplt_net.cpp:1982
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:513
 msgid "Update username"
 msgstr "修改用户名"
 
-#: apps-src/apps/librose/aplt_net.cpp:2145
+#: apps-src/apps/librose/aplt_net.cpp:2142
+msgid "Prepare for in-app purchase"
+msgstr "准备内购"
+
+#: apps-src/apps/librose/aplt_net.cpp:2219
+msgid "Active course"
+msgstr "激活课程"
+
+#: apps-src/apps/librose/aplt_net.cpp:2496
 msgid "received data length isn't same as length that is written json-object"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:2383
+#: apps-src/apps/librose/aplt_net.cpp:2747
 #, fuzzy
 #| msgid "Upgrade App"
 msgid "Upload App"
 msgstr "升级App"
 
-#: apps-src/apps/librose/aplt_net.cpp:2386
+#: apps-src/apps/librose/aplt_net.cpp:2750
 #, fuzzy
 #| msgid "Upgrade pinyin pack"
 msgid "Upload pinyin pack"
 msgstr "升级拼音包"
 
-#: apps-src/apps/librose/aplt_net.cpp:2389
+#: apps-src/apps/librose/aplt_net.cpp:2753
 msgid "Upload material pack"
 msgstr ""
 
-#: apps-src/apps/librose/aplt_net.cpp:2442
+#: apps-src/apps/librose/aplt_net.cpp:2806
 msgid "Upgrade App"
 msgstr "升级App"
 
-#: apps-src/apps/librose/aplt_net.cpp:2445
+#: apps-src/apps/librose/aplt_net.cpp:2809
 msgid "Upgrade pinyin pack"
 msgstr "升级拼音包"
 
-#: apps-src/apps/librose/aplt_net.cpp:2448
+#: apps-src/apps/librose/aplt_net.cpp:2812
 #, fuzzy
 #| msgid "Upgrade pinyin pack"
 msgid "Upgrade material pack"
 msgstr "升级拼音包"
 
-#: apps-src/apps/librose/aplt_net.cpp:2452
+#: apps-src/apps/librose/aplt_net.cpp:2816
 #, fuzzy
 #| msgid "Upgrade pinyin pack"
 msgid "Upgrade latex pack"
 msgstr "升级拼音包"
 
-#: apps-src/apps/librose/aplt_net.cpp:2474
+#: apps-src/apps/librose/aplt_net.cpp:2838
 msgid "Version error. The version on the server is too low"
 msgstr "版本错误。服务器上版本过低"
 
-#: apps-src/apps/librose/aplt_net.cpp:2477
+#: apps-src/apps/librose/aplt_net.cpp:2841
 msgid "Already the latest version"
 msgstr "已经是最新版本"
 
-#: apps-src/apps/librose/aplt_net.cpp:2543
+#: apps-src/apps/librose/aplt_net.cpp:2907
 msgid "Failed to open the file to be written"
 msgstr "无法创建要写入的文件"
 
@@ -4154,98 +4250,98 @@ msgstr "已较长时间没收到电池电压，检查下底盘串口连接"
 msgid "Base subtask has ended early, and the camera will enter a no task state"
 msgstr "底盘子任务提前结束，相机将进入无任务状态"
 
-#: apps-src/apps/librose/base_instance.cpp:327
+#: apps-src/apps/librose/base_instance.cpp:328
 msgid "Can not find valid hero.dat in <data>/xwml"
 msgstr ""
 
-#: apps-src/apps/librose/base_instance.cpp:428
+#: apps-src/apps/librose/base_instance.cpp:429
 msgid "$path contains illegal characters. Please use a pure english path."
 msgstr "$path这个目录名包含非法字符，请使用纯英文目录名。"
 
-#: apps-src/apps/librose/base_instance.cpp:788
+#: apps-src/apps/librose/base_instance.cpp:791
 msgid "tokens^New"
 msgstr "新"
 
-#: apps-src/apps/librose/base_instance.cpp:1408
+#: apps-src/apps/librose/base_instance.cpp:1607
 msgid "Must set game_config::app"
 msgstr ""
 
-#: apps-src/apps/librose/base_instance.cpp:1409
+#: apps-src/apps/librose/base_instance.cpp:1608
 msgid "Must set game_config::app_channel"
 msgstr ""
 
-#: apps-src/apps/librose/base_instance.cpp:1438
+#: apps-src/apps/librose/base_instance.cpp:1637
 #: apps-src/apps/librose/config_cache.cpp:707
 msgid "Error loading game configuration files: '"
 msgstr ""
 
-#: apps-src/apps/librose/base_instance.cpp:1439
+#: apps-src/apps/librose/base_instance.cpp:1638
 #: apps-src/apps/librose/config_cache.cpp:707
 msgid "' (The game will now exit)"
 msgstr ""
 
-#: apps-src/apps/librose/base_instance.cpp:1525
+#: apps-src/apps/librose/base_instance.cpp:1724
 msgid "Exit fullscreen"
 msgstr "退出全屏"
 
-#: apps-src/apps/librose/base_instance.cpp:1525
+#: apps-src/apps/librose/base_instance.cpp:1724
 msgid "Enter fullscreen"
 msgstr "进入全屏"
 
-#: apps-src/apps/librose/base_instance.cpp:1529
+#: apps-src/apps/librose/base_instance.cpp:1728
 msgid "Change Resolution"
 msgstr "改变分辨率"
 
-#: apps-src/apps/librose/base_instance.cpp:1625
+#: apps-src/apps/librose/base_instance.cpp:1824
 msgid "Player"
 msgstr "玩家"
 
-#: apps-src/apps/librose/base_instance.cpp:1891
+#: apps-src/apps/librose/base_instance.cpp:2090
 msgid ""
 "A timing task is running. Do you want to stop the task and enter '$aplt'?"
 msgstr "有后台任务正在运行。要停止任务，从而进入“$aplt”吗？"
 
-#: apps-src/apps/librose/base_instance.cpp:1893
+#: apps-src/apps/librose/base_instance.cpp:2092
 msgid "To enter $aplt, stop the task"
 msgstr "要进入“$aplt”，结束任务"
 
-#: apps-src/apps/librose/base_instance.cpp:2197
+#: apps-src/apps/librose/base_instance.cpp:2396
 msgid "timing^It is time to execute"
 msgstr "开始执行"
 
-#: apps-src/apps/librose/base_instance.cpp:2226
+#: apps-src/apps/librose/base_instance.cpp:2425
 msgid "cpp task is finished"
 msgstr "cpp任务结束"
 
-#: apps-src/apps/librose/base_instance.cpp:3141
+#: apps-src/apps/librose/base_instance.cpp:3420
 msgid "The camera has not received an image for more than $duration"
 msgstr "相机已超过$duration没收到图像"
 
-#: apps-src/apps/librose/cairo2.cpp:3217
+#: apps-src/apps/librose/cairo2.cpp:3303
 msgid "Left+Right"
 msgstr "左 + 右"
 
-#: apps-src/apps/librose/cairo2.cpp:3218
+#: apps-src/apps/librose/cairo2.cpp:3304
 msgid "Left only"
 msgstr "只左侧"
 
-#: apps-src/apps/librose/cairo2.cpp:3219
+#: apps-src/apps/librose/cairo2.cpp:3305
 msgid "Right only"
 msgstr "只右侧"
 
-#: apps-src/apps/librose/cairo2.cpp:3274
+#: apps-src/apps/librose/cairo2.cpp:3360
 msgid "Phase $number"
 msgstr "阶段$number"
 
-#: apps-src/apps/librose/cairo2.cpp:3292
+#: apps-src/apps/librose/cairo2.cpp:3378
 msgid "Open image"
 msgstr "打开图像"
 
-#: apps-src/apps/librose/cairo2.cpp:3300
+#: apps-src/apps/librose/cairo2.cpp:3386
 msgid "Fake landmark"
 msgstr "伪姿态点"
 
-#: apps-src/apps/librose/cairo2.cpp:3317
+#: apps-src/apps/librose/cairo2.cpp:3403
 msgid "Clear selected"
 msgstr "清除选中"
 
@@ -4348,14 +4444,14 @@ msgstr ""
 #: apps-src/apps/librose/gui/auxiliary/canvas.cpp:883
 #: apps-src/apps/librose/gui/auxiliary/canvas.cpp:894
 #: apps-src/apps/librose/gui/auxiliary/canvas.cpp:901
-#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1297
-#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1303
-#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1323
-#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1329
+#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1302
+#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1308
+#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1328
+#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1334
 msgid "Image doesn't fit on canvas."
 msgstr ""
 
-#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1148
+#: apps-src/apps/librose/gui/auxiliary/canvas.cpp:1151
 msgid "Text has a font size of 0."
 msgstr "字体大小是0。"
 
@@ -4449,7 +4545,7 @@ msgid "todo^action library"
 msgstr "你需要用到动作库中没有的动作，提供演示视频，我这边会制作动作脚本"
 
 #: apps-src/apps/librose/gui/dialogs/action_lib2.cpp:319
-#: apps-src/apps/librose/health_controller.cpp:6495
+#: apps-src/apps/librose/health_controller.cpp:8857
 msgid ""
 "$type file has been generated.\n"
 "Path: $file"
@@ -4478,7 +4574,7 @@ msgstr "沙盒"
 
 #: apps-src/apps/librose/gui/dialogs/browse.cpp:294
 #: apps-src/apps/librose/gui/dialogs/rexplorer.cpp:337
-#: apps-src/apps/librose/gui/widgets/window.cpp:1514
+#: apps-src/apps/librose/gui/widgets/window.cpp:1531
 msgid "Select"
 msgstr "选择"
 
@@ -4556,60 +4652,56 @@ msgstr "正在呼叫"
 msgid "Call fail."
 msgstr ""
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:278
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:279
 msgid "$reason, trigger window: $id"
 msgstr "$reason。触发窗口：$id"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:397
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:398
 msgid "Zoom In"
 msgstr "放大"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:398
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:399
 msgid "Zoom Out"
 msgstr "缩小"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:399
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:400
 msgid "Default Zoom"
 msgstr "默认缩放比例"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:400
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:401
 msgid "Screenshot"
 msgstr "屏幕截图"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:401
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:402
 msgid "Map Screenshot"
 msgstr "地图屏幕截图"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:403
-msgid "Undo"
-msgstr "撤销"
-
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:404
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:405
 msgid "Redo"
 msgstr "恢复"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:406
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:407
 #: apps-src/apps/librose/gui/widgets/text_box.cpp:1948
 msgid "Cut"
 msgstr "剪切"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:409
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:410
 msgid "System"
 msgstr "系统"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:511
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:512
 msgid "Defined $id conext menu, but not define same id report widget!"
 msgstr ""
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:623
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:654
 msgid "Do you want to delete: $file"
 msgstr "确定要删除“$file”"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:627
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:658
 msgid "Do you want to delete these $count items"
 msgstr "确定要删除这$count个项目吗"
 
-#: apps-src/apps/librose/gui/dialogs/dialog.cpp:631
+#: apps-src/apps/librose/gui/dialogs/dialog.cpp:662
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:921
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:940
 #: apps-src/apps/librose/gui/dialogs/rdnn.cpp:957
@@ -4762,12 +4854,12 @@ msgid "Freq value"
 msgstr "常用值"
 
 #: apps-src/apps/librose/gui/dialogs/health_scene.cpp:92
-#: apps-src/apps/librose/health_controller.cpp:2647
+#: apps-src/apps/librose/health_controller.cpp:3887
 msgid "Today"
 msgstr "今天"
 
 #: apps-src/apps/librose/gui/dialogs/health_scene.cpp:93
-#: apps-src/apps/librose/health_controller.cpp:2649
+#: apps-src/apps/librose/health_controller.cpp:3889
 msgid "Yesterday"
 msgstr "昨天"
 
@@ -4784,7 +4876,102 @@ msgstr "$count天"
 msgid "Watermark added to the bottom right corner of image"
 msgstr "添加在图片右下角的水印"
 
-#: apps-src/apps/librose/gui/dialogs/menu.cpp:355
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:38
+msgid "edit^Required"
+msgstr "必填"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:39
+msgid "edit^Optional"
+msgstr "可选"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:132
+msgid "Send to kDesktop"
+msgstr "发送到 kDesktop"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:340
+msgid "Swtich role"
+msgstr "切换角色"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:395
+msgid "Add"
+msgstr "添加"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:431
+msgid "You have unsaved changes. Cannot send the profile."
+msgstr "有未保存的更改，不能发送人员档案。"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:437
+msgid "Upload personal profile"
+msgstr "上传人员档案"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:476
+msgid "upload user error: no role_coach or no valid cwa_uid"
+msgstr ""
+"未找到可接收的教练（缺少有效的 C洼UID），无法发送到 kDesktop。请先新增教练或"
+"完善教练档案中的 C洼UID。"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:494
+#: apps-src/apps/librose/health_pb.cpp:872
+#: apps-src/apps/librose/health_pb.cpp:880
+msgid "Personal profile"
+msgstr "人员档案"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:498
+msgid "Receiver: $name(cwa_uid: $cwa_uid)"
+msgstr "接收：$name | C洼UID：$cwa_uid"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:538
+msgid "$name and $others others, $total"
+msgstr "$name等$total人"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:577
+msgid "Discard and $action"
+msgstr "放弃并$action"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:577
+msgid "Continue Editing"
+msgstr "继续编辑"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:586
+msgid "Switch"
+msgstr "切换"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:628
+msgid "You can select up to $max person"
+msgstr "最多只能选择 $max 人"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:664
+msgid "Selected $count persons"
+msgstr "已选择 $count 人"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:919
+msgid "wko^Add $name chip"
+msgstr "添加“$name”标签"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:1182
+msgid "erase a chip, do erase $label in val?"
+msgstr ""
+"确定删除【$label】吗？\n"
+"1. 从可选标中移除。\n"
+"2. 自动从已选内容中移除。"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:1541
+#: apps-src/apps/librose/health_controller.cpp:9694
+#: apps-src/apps/librose/health_controller.cpp:9894
+msgid "Sent"
+msgstr "已发送"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:1567
+msgid "There is a data error, and cannot save."
+msgstr "有数据错误，不能保存。"
+
+#: apps-src/apps/librose/gui/dialogs/helper_usermgr.cpp:1573
+msgid ""
+"There is a data error, and cannot save. Do you want to keep exiting without "
+"saving?"
+msgstr "有数据错误，不能保存。要不保存而继续退出吗？"
+
+#: apps-src/apps/librose/gui/dialogs/menu.cpp:357
 msgid "Total $items, display $list_rows"
 msgstr "总计$items项，列表显示$list_rows项"
 
@@ -4887,12 +5074,16 @@ msgstr "确定要删除这$count个项目吗"
 msgid "Builtin Operator"
 msgstr ""
 
+#: apps-src/apps/librose/gui/dialogs/register.cpp:65
+msgid "Forgot password"
+msgstr "忘记密码"
+
 #: apps-src/apps/librose/gui/dialogs/register.cpp:112
 msgid "I have read and agreed to $agreement"
 msgstr "我已阅读并同意$agreemment"
 
 #: apps-src/apps/librose/gui/dialogs/register.cpp:120
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:176
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:179
 msgid "Mobile number"
 msgstr "手机号"
 
@@ -4901,9 +5092,9 @@ msgid "Verification code"
 msgstr "验证码"
 
 #: apps-src/apps/librose/gui/dialogs/register.cpp:142
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:95
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:330
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:355
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:96
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:345
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:370
 msgid "Password"
 msgstr "密码"
 
@@ -4934,14 +5125,14 @@ msgstr "请输入文件夹名称"
 msgid "Create $folder fail"
 msgstr "新建文件夹“$folder”失败"
 
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:83
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:176
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:320
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:500
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:84
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:179
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:335
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:516
 msgid "Username"
 msgstr "用户名"
 
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:186
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:189
 msgid "login remark, $cswamp, launcher"
 msgstr ""
 "请上C洼($cswamp)注册账号。\n"
@@ -4949,20 +5140,20 @@ msgstr ""
 "kDeskop。\n"
 "下载、升级小程序，可不必登录。 "
 
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:188
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:191
 msgid "login remark, $cswamp, kdesktop"
 msgstr ""
 "请上C洼($cswamp)注册账号。\n"
 "登录后，可获得机器人运行过程中产生的事件。\n"
 "下载、升级小程序，可不必登录。 "
 
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:257
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:260
 msgid "logout remark, $cswamp, launcher"
 msgstr ""
 "一旦退出，将不能上传机器人运行过程中产生的事件。\n"
 "退出登录，不影响下载、升级小程序。 "
 
-#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:259
+#: apps-src/apps/librose/gui/dialogs/rlogin.cpp:262
 msgid "logout remark, $cswamp, kdesktop"
 msgstr ""
 "一旦退出，将不能接收机器人运行过程中产生的事件。\n"
@@ -5001,8 +5192,8 @@ msgid "Search"
 msgstr "搜索"
 
 #: apps-src/apps/librose/gui/dialogs/rstore.cpp:253
-#: apps-src/apps/librose/health_controller.cpp:6575
-#: apps-src/apps/librose/health_controller.cpp:7294
+#: apps-src/apps/librose/health_controller.cpp:9248
+#: apps-src/apps/librose/health_controller.cpp:10172
 #: apps-src/apps/librose/lobby.cpp:429
 msgid "Me"
 msgstr "我"
@@ -5079,11 +5270,23 @@ msgstr "要删除变量($var)吗？"
 msgid "If twinkle, it is stack, can click to switch layer."
 msgstr ""
 
+#: apps-src/apps/librose/gui/widgets/chip_group.cpp:49
+msgid "Manage chips"
+msgstr "管理标签"
+
+#: apps-src/apps/librose/gui/widgets/chip_group.cpp:50
+msgid "Finish editing"
+msgstr "完成编辑"
+
+#: apps-src/apps/librose/gui/widgets/chip_group.cpp:60
+msgid "+ Add"
+msgstr "+ 添加"
+
 #: apps-src/apps/librose/gui/widgets/effect.cpp:174
 msgid "Refresh successfully"
 msgstr "刷新成功"
 
-#: apps-src/apps/librose/gui/widgets/grid.cpp:731
+#: apps-src/apps/librose/gui/widgets/grid.cpp:732
 msgid ""
 "Place grid($id) fail! It's parent widget: $parent\n"
 "\n"
@@ -5130,16 +5333,16 @@ msgstr "继续下拉，刷新内容"
 msgid "Stop pull to start refreshing"
 msgstr "该放手了，要刷新啦"
 
-#: apps-src/apps/librose/gui/widgets/settings.cpp:357
+#: apps-src/apps/librose/gui/widgets/settings.cpp:358
 msgid ""
 "Widget definition '$definition' doesn't contain the definition for '$id'."
 msgstr "构件定义“$definition”不包含“$id”的定义。"
 
-#: apps-src/apps/librose/gui/widgets/settings.cpp:470
+#: apps-src/apps/librose/gui/widgets/settings.cpp:471
 msgid "No gui defined."
 msgstr ""
 
-#: apps-src/apps/librose/gui/widgets/settings.cpp:540
+#: apps-src/apps/librose/gui/widgets/settings.cpp:541
 msgid "No state or draw section defined."
 msgstr "状态或绘制区域未定义。"
 
@@ -5147,19 +5350,19 @@ msgstr "状态或绘制区域未定义。"
 msgid "Unknown builder id for tree view node."
 msgstr ""
 
-#: apps-src/apps/librose/gui/widgets/window.cpp:1132
+#: apps-src/apps/librose/gui/widgets/window.cpp:1141
 msgid "Failed to show a dialog, which doesn't fit on the screen."
 msgstr "无法显示对话框，屏幕大小不够。"
 
-#: apps-src/apps/librose/gui/widgets/window.cpp:1505
+#: apps-src/apps/librose/gui/widgets/window.cpp:1522
 msgid "Select all"
 msgstr "全选"
 
-#: apps-src/apps/librose/gui/widgets/window.cpp:1954
+#: apps-src/apps/librose/gui/widgets/window.cpp:1971
 msgid "twindow::show_keyboard, calculate best size fail"
 msgstr ""
 
-#: apps-src/apps/librose/gui/widgets/window.cpp:2053
+#: apps-src/apps/librose/gui/widgets/window.cpp:2070
 msgid "twindow::input_view_changed, calculate best size fail"
 msgstr ""
 
@@ -5167,226 +5370,568 @@ msgstr ""
 msgid "$count times"
 msgstr "$count次"
 
-#: apps-src/apps/librose/health.cpp:1131 apps-src/apps/librose/health.cpp:1140
+#: apps-src/apps/librose/health.cpp:1128 apps-src/apps/librose/health.cpp:1147
 msgid "Cannot load healxxxxxx.dat."
 msgstr "不能加载healthxxxxxx.dat。"
 
-#: apps-src/apps/librose/health.cpp:1161
+#: apps-src/apps/librose/health.cpp:1168
 msgid "No workout in healthxxxxxx.dat."
 msgstr "healthxxxxxx.dat找不到指定操。"
 
-#: apps-src/apps/librose/health.cpp:1189
+#: apps-src/apps/librose/health.cpp:1197
 msgid "Specifying operation is not supported."
 msgstr "不支持指定操作。"
 
-#: apps-src/apps/librose/health_controller.cpp:320
+#: apps-src/apps/librose/health_controller.cpp:95
+msgid "Target CSV file"
+msgstr "目标 CSV 文件"
+
+#: apps-src/apps/librose/health_controller.cpp:100
+msgid "line $line"
+msgstr "第 $line 行"
+
+#: apps-src/apps/librose/health_controller.cpp:104
+msgid "line $line, columm $column"
+msgstr "第 $line 行，第 $column 列"
+
+#: apps-src/apps/librose/health_controller.cpp:109
+msgid "wko^csv err message, $loc, $reason, $file"
+msgstr ""
+"导入失败：$reason\n"
+"\n"
+"出错位置：$loc\n"
+"文件路径：$file"
+
+#: apps-src/apps/librose/health_controller.cpp:119
+msgid "wko^csv err reason, $field($curr) must be in [$min, $max]."
+msgstr ""
+"$field超出限制。$field必须在 $min 到 $max 之间（包含 $min 和 $max）。当前填写"
+"的值（$curr）不符合系统要求。"
+
+#: apps-src/apps/librose/health_controller.cpp:139
+msgid "wko^csv err reason, open file."
+msgstr "无法读取文件。文件不存在、或正被其他软件（如 Excel）独占锁定。"
+
+#: apps-src/apps/librose/health_controller.cpp:144
+msgid "wko^csv err reason, fsize is 0."
+msgstr "文件是个空文件。"
+
+#: apps-src/apps/librose/health_controller.cpp:198
+msgid "wko^Action tpl2s article"
+msgstr "LeaScript：动作库"
+
+#: apps-src/apps/librose/health_controller.cpp:240
+msgid "wko^csv err reason, ver too low, $min_ver"
+msgstr "当前 CSV 文件的格式版本低于要求的最低版本（$min_ver）。"
+
+#: apps-src/apps/librose/health_controller.cpp:250
+msgid "wko^csv err reason, ver line must before this line."
+msgstr "版本声明行必须位于该行之前。"
+
+#: apps-src/apps/librose/health_controller.cpp:267
+msgid "wko^csv err reason, wkoscirpt's id duplicate definition. $id"
+msgstr "ID 为 $id 的操被定义了多次。同一个 ID 在整个文件中必须保持唯一。"
+
+#: apps-src/apps/librose/health_controller.cpp:294
+msgid "wko^csv err reason, action tpl2 id error. $id, $tpl2s_article"
+msgstr ""
+"动作库中不存在 ID 为 $id 的动作。请到《$tpl2s_article》中复制正确的 Name/ID "
+"重新填入。"
+
+#: apps-src/apps/librose/health_controller.cpp:302
+msgid "wko^csv err reason, first tpl2 id must be setup. $id, $tpl2s_article"
+msgstr ""
+"每个操（Workout）的第一个动作，必须是用来对齐镜头的“定位动作”。当前填入的 "
+"$id 不是定位动作。请前往《$tpl2s_article》，复制以 _setup 结尾的定位动作 "
+"Name/ID，替换当前内容。"
+
+#: apps-src/apps/librose/health_controller.cpp:308
+msgid ""
+"wko^csv err reason, 2th and more tpl2 id must not be setup. $id, "
+"$tpl2s_article"
+msgstr ""
+"在一个操（Workout）中，定位动作（ID 以 _setup 结尾）只能用于开头对齐镜头（第"
+"一列），不能放在后续的训练动作中。当前检测到后续动作填入了 $id。"
+
+#: apps-src/apps/librose/health_controller.cpp:315
+msgid "wko^csv err reason, max_count must be > 0. $id, $max_count"
+msgstr ""
+"动作的【次数/时长】必须是一个大于 0 的数字，当前填入的值（$max_count）不合"
+"法。"
+
+#: apps-src/apps/librose/health_controller.cpp:326
+msgid ""
+"wko^csv err reason, min_state_duration_s must be >= $min_s. $id, "
+"$min_duration"
+msgstr ""
+"动作之间的缓冲时间不能低于 $min_s 秒。系统需要在这个时间内播报“下个动作预告”"
+"以及“最后 5 秒倒计时”，时间过短会导致用户来不及调整呼吸和准备姿势。"
+
+#: apps-src/apps/librose/health_controller.cpp:333
+msgid ""
+"wko^csv err reason, first and second's min_state_duration_s must not be set. "
+"$id, $min_duration"
+msgstr ""
+"缓冲休息时间位置错误。每个操的结构是固定的：【定位动作 → 首个训练动作 → 后续"
+"动作】。\n"
+"· 定位动作（第 1 个）是为了对齐镜头，前面没有动作，不需要休息；\n"
+"· 首个训练动作（第 2 个）紧跟在定位之后开始，也不需要休息；\n"
+"· 只有完成首个训练动作，准备进入第 3 个动作前，才需要留出缓冲时间恢复体力。"
+
+#: apps-src/apps/librose/health_controller.cpp:369
+msgid "wko^csv err reason, wkocourse's key is unsupported. $key"
+msgstr ""
+"系统不支持名为 $key 的课程属性，可能是拼写错误，或该属性不在规范范围内。"
+
+#: apps-src/apps/librose/health_controller.cpp:376
+msgid "wko^csv err reason, wkocourse's key duplicate definition. $key"
+msgstr ""
+"在 Meta 区域中，属性 $key 出现了多次。每个课程属性（如简介、视频、价格）只能"
+"定义一次。"
+
+#: apps-src/apps/librose/health_controller.cpp:408
+msgid "Price(fen)"
+msgstr "价格（分）"
+
+#: apps-src/apps/librose/health_controller.cpp:418
+msgid "wko^csv err reason, total_days line must before this line."
+msgstr "课程天数行必须位于该行之前。"
+
+#: apps-src/apps/librose/health_controller.cpp:434
+msgid "wko^csv err reason, wkocourse's day is out of [$min, $max]. $day"
+msgstr ""
+"当前填写的天数超出了课程的总天数。您在 Meta 区域定义的【课程天数】为 $max，因"
+"此这里的排班天数必须在 $min 到 $max 之间（当前填入的值不合法）。"
+
+#: apps-src/apps/librose/health_controller.cpp:468
+msgid "wko^csv err reason, day $day, wkoscript's id($id) undefined."
+msgstr ""
+"引用了未定义的操。在 Day $day 的排班中，引用了操 $id，但在文件上方的 Workout "
+"区域中，未找到该操的定义。"
+
+#: apps-src/apps/librose/health_controller.cpp:476
+msgid "wko^csv err reason, day $day, wkoscript's id($id) duplicate use."
+msgstr ""
+"同一天的操排班重复。在 Day $day 的排班中，操 $id 出现了多次。在同一天内，同一"
+"个操只需要填写一次，系统会根据【轮数】自动累加。"
+
+#: apps-src/apps/librose/health_controller.cpp:494
+msgid "wko^csv err reason, day $day, $id2 's rounds not in [$min, $max]."
+msgstr ""
+"动作轮数超出限制。Day $day 中，操 $id2 的轮数超过了允许范围。为保证跟练完成"
+"度，单日内同一种操的轮数必须在 $min 到 $max 之间。"
+
+#: apps-src/apps/librose/health_controller.cpp:514
+msgid "wko^csv err reason, file format error."
+msgstr ""
+"文件内容格式无效。请确认该文件是标准的 CSV 文本模板，且第一行表头未被修改。如"
+"果文件已损坏，请重新下载模板。"
+
+#: apps-src/apps/librose/health_controller.cpp:536
+msgid "wko^csv err reason, no responding wkoscript/<id>.cfg. $id"
+msgstr ""
+"找不到引用的已有操。由于该行没有填写具体的动作，系统判定您想引用本地已经生成"
+"好的操脚本。但在本地（当前小程序用户数据目录下操库）中，没有找到 ID 为 $id 的"
+"操文件。"
+
+#: apps-src/apps/librose/health_controller.cpp:544
+msgid "wko^csv err reason, a workout at least 2 action. $count"
+msgstr ""
+"操的内容不完整。一个完整的操（Workout）至少需要 2 个动作：第 1 个必须是用于对"
+"齐镜头的【定位动作】，第 2 个及之后必须是实际的【训练动作】。当前检测到该操只"
+"包含 $count 个动作，用户将无法进行实际跟练。"
+
+#: apps-src/apps/librose/health_controller.cpp:588
+msgid "wko^csv header version remark"
+msgstr "这是CSV文件格式版本，请不要修改此行。"
+
+#: apps-src/apps/librose/health_controller.cpp:599
+msgid "wko^csv help key0"
+msgstr "【编写注意】"
+
+#: apps-src/apps/librose/health_controller.cpp:599
+msgid "wko^csv help value0"
+msgstr "请勿修改第一行表头的列名，请在对应的列里填入数据即可。"
+
+#: apps-src/apps/librose/health_controller.cpp:600
+msgid "wko^csv help key1"
+msgstr "【Workout行】"
+
+#: apps-src/apps/librose/health_controller.cpp:600
+msgid "wko^csv help value1"
+msgstr "代表一个操。ID填英文唯一标识，Name填中文名。"
+
+#: apps-src/apps/librose/health_controller.cpp:601
+msgid "wko^csv help key2"
+msgstr "【Meta行】"
+
+#: apps-src/apps/librose/health_controller.cpp:601
+msgid "wko^csv help value2"
+msgstr "代表课程信息。C列写属性名（如：价格），D列写值。"
+
+#: apps-src/apps/librose/health_controller.cpp:602
+msgid "wko^csv help key3"
+msgstr "【Day行】"
+
+#: apps-src/apps/librose/health_controller.cpp:602
+msgid "wko^csv help value3"
+msgstr "代表课程排班。B列填天数，C列填标题，后面排入操。"
+
+#: apps-src/apps/librose/health_controller.cpp:631
+msgid "In-app purchase of paid courses"
+msgstr "内购付费课程"
+
+#: apps-src/apps/librose/health_controller.cpp:652
+msgid "not logged in, confirm purchase 0 price"
+msgstr ""
+"您当前未登录，仍可购买免费课程。但请注意：之后登录账号时，本课程的跟练进度将"
+"被清空。是否继续？"
+
+#: apps-src/apps/librose/health_controller.cpp:1070
 msgid "ID Inc \"$key\""
 msgstr "ID包含「$key」"
 
-#: apps-src/apps/librose/health_controller.cpp:329
+#: apps-src/apps/librose/health_controller.cpp:1075
+msgid "Coach \"All student\""
+msgstr "线下带练 (全员)"
+
+#: apps-src/apps/librose/health_controller.cpp:1079
+#: apps-src/apps/librose/health_controller.cpp:1092
+msgid "Coach \"$key\""
+msgstr "线下带练「$key」"
+
+#: apps-src/apps/librose/health_controller.cpp:1090
+msgid "Deleted $role"
+msgstr "已删除$role"
+
+#: apps-src/apps/librose/health_controller.cpp:1102
 msgid "Course \"$title\""
 msgstr "课程「$title」"
 
-#: apps-src/apps/librose/health_controller.cpp:341
+#: apps-src/apps/librose/health_controller.cpp:1131
 msgid "Workout records from the last $days days containing \"$key\""
 msgstr "近$days天包含「$key」的做操记录"
 
-#: apps-src/apps/librose/health_controller.cpp:350
+#: apps-src/apps/librose/health_controller.cpp:1136
+msgid "Offline coach records from the last $days days for all student"
+msgstr "近$days天全员线下带练记录"
+
+#: apps-src/apps/librose/health_controller.cpp:1140
+msgid "Offline coach records from the last $days days for goal \"$key\""
+msgstr "近$days天训练目标「$key」的线下带练记录"
+
+#: apps-src/apps/librose/health_controller.cpp:1151
+msgid "Deleted $role #$uid"
+msgstr "已删除$role #$uid"
+
+#: apps-src/apps/librose/health_controller.cpp:1153
+msgid "Offline coach records from the last $days days for \"$key\""
+msgstr "近$days天学员「$key」的线下带练记录"
+
+#: apps-src/apps/librose/health_controller.cpp:1163
 msgid "Course progress: $title"
 msgstr "课程进度：$title"
 
-#: apps-src/apps/librose/health_controller.cpp:410
+#: apps-src/apps/librose/health_controller.cpp:1244
 msgid "dunhao"
 msgstr "、"
 
-#: apps-src/apps/librose/health_controller.cpp:462
+#: apps-src/apps/librose/health_controller.cpp:1299
 msgid "The height of one line of Chinese text"
 msgstr "一行中文高度"
 
-#: apps-src/apps/librose/health_controller.cpp:464
+#: apps-src/apps/librose/health_controller.cpp:1301
 msgid "improper reason^all captured"
 msgstr "没拍到必须点"
 
-#: apps-src/apps/librose/health_controller.cpp:466
+#: apps-src/apps/librose/health_controller.cpp:1303
 msgid "improper reason^shoulder x in middle"
 msgstr "胸口没在相机中部"
 
-#: apps-src/apps/librose/health_controller.cpp:467
+#: apps-src/apps/librose/health_controller.cpp:1304
 msgid "improper reason^not too close"
 msgstr "靠太近"
 
-#: apps-src/apps/librose/health_controller.cpp:468
+#: apps-src/apps/librose/health_controller.cpp:1305
 msgid "improper reason^face not too crooked"
 msgstr "脸太歪"
 
-#: apps-src/apps/librose/health_controller.cpp:469
+#: apps-src/apps/librose/health_controller.cpp:1306
 msgid "improper reason^head not too low"
 msgstr "头太低"
 
-#: apps-src/apps/librose/health_controller.cpp:470
+#: apps-src/apps/librose/health_controller.cpp:1307
 msgid "improper reason^parallel not too crooked"
 msgstr "双肩太歪"
 
-#: apps-src/apps/librose/health_controller.cpp:473
+#: apps-src/apps/librose/health_controller.cpp:1310
 msgid "improper reason^head not too forward"
 msgstr "头太前倾"
 
-#: apps-src/apps/librose/health_controller.cpp:474
+#: apps-src/apps/librose/health_controller.cpp:1311
 msgid "improper reason^spine not too bending"
 msgstr "脊柱太弯"
 
-#: apps-src/apps/librose/health_controller.cpp:475
+#: apps-src/apps/librose/health_controller.cpp:1312
 msgid "improper reason^shoulder width not too broad"
 msgstr "双肩太宽"
 
-#: apps-src/apps/librose/health_controller.cpp:476
+#: apps-src/apps/librose/health_controller.cpp:1313
 msgid "improper reason^spine not too long"
 msgstr "脊柱太长"
 
-#: apps-src/apps/librose/health_controller.cpp:477
+#: apps-src/apps/librose/health_controller.cpp:1314
 msgid "improper reason^hip not too high"
 msgstr "腰太高"
 
-#: apps-src/apps/librose/health_controller.cpp:557
+#: apps-src/apps/librose/health_controller.cpp:1394
 msgid "Absent landmark(nan)"
 msgstr "缺少姿态点(nan)"
 
-#: apps-src/apps/librose/health_controller.cpp:558
+#: apps-src/apps/librose/health_controller.cpp:1395
 msgid "Absent landmark"
 msgstr "缺少姿态点"
 
-#: apps-src/apps/librose/health_controller.cpp:871
+#: apps-src/apps/librose/health_controller.cpp:1706
 msgid ""
 "Playback failed. The action script format used by this workout is too old "
 "and is no longer supported."
 msgstr "无法播放。此健身操使用的动作脚本格式过旧，已不再支持。"
 
-#: apps-src/apps/librose/health_controller.cpp:1109
+#: apps-src/apps/librose/health_controller.cpp:1960
 msgid "posture^Sitting period"
 msgstr "就坐时段"
 
-#: apps-src/apps/librose/health_controller.cpp:1114
-#: apps-src/apps/librose/health_controller.cpp:1208
-#: apps-src/apps/librose/health_controller.cpp:1401
+#: apps-src/apps/librose/health_controller.cpp:1965
+#: apps-src/apps/librose/health_controller.cpp:2059
+#: apps-src/apps/librose/health_controller.cpp:2262
 msgid "posture^Sitting duration"
 msgstr "就坐时长"
 
-#: apps-src/apps/librose/health_controller.cpp:1119
+#: apps-src/apps/librose/health_controller.cpp:1970
 msgid "posture^Improper alert"
 msgstr "不端正提醒"
 
-#: apps-src/apps/librose/health_controller.cpp:1124
+#: apps-src/apps/librose/health_controller.cpp:1975
 msgid "posture^Sedentary alert"
 msgstr "久坐提醒 "
 
-#: apps-src/apps/librose/health_controller.cpp:1129
+#: apps-src/apps/librose/health_controller.cpp:1980
 msgid "posture^Workout"
 msgstr "做操"
 
-#: apps-src/apps/librose/health_controller.cpp:1191
+#: apps-src/apps/librose/health_controller.cpp:2042
 #: apps-src/apps/librose/health_display.cpp:70
 msgid "title^posture chart"
 msgstr "坐姿分析"
 
-#: apps-src/apps/librose/health_controller.cpp:1200
+#: apps-src/apps/librose/health_controller.cpp:2051
 msgid "posture^left_y_axis title"
 msgstr "就坐/不端正时长(分钟)"
 
-#: apps-src/apps/librose/health_controller.cpp:1204
+#: apps-src/apps/librose/health_controller.cpp:2055
 msgid "posture^right_y_axis title"
 msgstr "不端正各原因时长(分钟)/不端正提醒次数"
 
-#: apps-src/apps/librose/health_controller.cpp:1214
-#: apps-src/apps/librose/health_controller.cpp:1409
+#: apps-src/apps/librose/health_controller.cpp:2065
+#: apps-src/apps/librose/health_controller.cpp:2270
 msgid "posture^Improper duration"
 msgstr "不端正时长"
 
-#: apps-src/apps/librose/health_controller.cpp:1222
-#: apps-src/apps/librose/health_controller.cpp:1419
+#: apps-src/apps/librose/health_controller.cpp:2073
+#: apps-src/apps/librose/health_controller.cpp:2280
 msgid "posture^Improper alert count"
 msgstr "不端正提醒次数"
 
-#: apps-src/apps/librose/health_controller.cpp:1229
+#: apps-src/apps/librose/health_controller.cpp:2080
 msgid "posture^chart remak"
 msgstr "一次不端正可能是多个原因同时发生，因而各原因时长之和会超过不端正时长。"
 
-#: apps-src/apps/librose/health_controller.cpp:1380
+#: apps-src/apps/librose/health_controller.cpp:2241
 msgid "title^posture chart, $days"
 msgstr "近$days天坐姿"
 
-#: apps-src/apps/librose/health_controller.cpp:1393
+#: apps-src/apps/librose/health_controller.cpp:2254
 msgid "posture^left_y_axis title, days"
 msgstr "就坐/不端正时长"
 
-#: apps-src/apps/librose/health_controller.cpp:1397
+#: apps-src/apps/librose/health_controller.cpp:2258
 msgid "posture^right_y_axis title, days"
 msgstr "不端正提醒次数"
 
-#: apps-src/apps/librose/health_controller.cpp:1561
+#: apps-src/apps/librose/health_controller.cpp:2422
 msgid "title^workout chart, $days"
 msgstr "近$days天做操"
 
-#: apps-src/apps/librose/health_controller.cpp:1574
-#: apps-src/apps/librose/health_controller.cpp:1582
-#: apps-src/apps/librose/health_controller.cpp:1791
-#: apps-src/apps/librose/health_controller.cpp:1802
-#: apps-src/apps/librose/health_controller.cpp:2112
-#: apps-src/apps/librose/health_controller.cpp:2122
+#: apps-src/apps/librose/health_controller.cpp:2435
+#: apps-src/apps/librose/health_controller.cpp:2443
+#: apps-src/apps/librose/health_controller.cpp:2652
+#: apps-src/apps/librose/health_controller.cpp:2663
+#: apps-src/apps/librose/health_controller.cpp:2966
+#: apps-src/apps/librose/health_controller.cpp:2976
 msgid "workout^Workout duration"
 msgstr "做操时长"
 
-#: apps-src/apps/librose/health_controller.cpp:1578
-#: apps-src/apps/librose/health_controller.cpp:1601
-#: apps-src/apps/librose/health_controller.cpp:1795
-#: apps-src/apps/librose/health_controller.cpp:1822
-#: apps-src/apps/librose/health_controller.cpp:2116
+#: apps-src/apps/librose/health_controller.cpp:2439
+#: apps-src/apps/librose/health_controller.cpp:2462
+#: apps-src/apps/librose/health_controller.cpp:2656
+#: apps-src/apps/librose/health_controller.cpp:2683
+#: apps-src/apps/librose/health_controller.cpp:2970
 msgid "workout^Workout count"
 msgstr "做操次数"
 
-#: apps-src/apps/librose/health_controller.cpp:1797
-#: apps-src/apps/librose/health_controller.cpp:1832
+#: apps-src/apps/librose/health_controller.cpp:2658
+#: apps-src/apps/librose/health_controller.cpp:2693
 msgid "wko^Share workout count"
 msgstr "分享做操次数"
 
-#: apps-src/apps/librose/health_controller.cpp:1840
-#: apps-src/apps/librose/health_controller.cpp:2176
+#: apps-src/apps/librose/health_controller.cpp:2701
+#: apps-src/apps/librose/health_controller.cpp:3030
+#: apps-src/apps/librose/health_controller.cpp:3499
 msgid "wko^days workout summary chart remark"
 msgstr "点击柱子，可跳转到当天的第一组做操。"
 
-#: apps-src/apps/librose/health_controller.cpp:2142
+#: apps-src/apps/librose/health_controller.cpp:2996
 msgid "workout^Plan workout count"
 msgstr "计划做操次数"
 
-#: apps-src/apps/librose/health_controller.cpp:2151
+#: apps-src/apps/librose/health_controller.cpp:3005
 msgid "wko^Actual workout count"
 msgstr "实际做操次数"
 
-#: apps-src/apps/librose/health_controller.cpp:2157
+#: apps-src/apps/librose/health_controller.cpp:3011
 msgid "wko^Full workout id"
 msgstr "已完成"
 
-#: apps-src/apps/librose/health_controller.cpp:2163
+#: apps-src/apps/librose/health_controller.cpp:3017
 msgid "wko^Incomplete workout id"
 msgstr "部分完成"
 
-#: apps-src/apps/librose/health_controller.cpp:2169
+#: apps-src/apps/librose/health_controller.cpp:3023
 msgid "wko^Pending workout id"
 msgstr "未开始"
 
-#: apps-src/apps/librose/health_controller.cpp:2918
-#: apps-src/apps/librose/health_controller.cpp:4611
+#: apps-src/apps/librose/health_controller.cpp:3454
+msgid "wko^Duration"
+msgstr "时长"
+
+#: apps-src/apps/librose/health_controller.cpp:3458
+#: apps-src/apps/librose/health_controller.cpp:3481
+msgid "wko^Daily Sessions"
+msgstr "单日课次"
+
+#: apps-src/apps/librose/health_controller.cpp:3460
+#: apps-src/apps/librose/health_controller.cpp:3491
+msgid "wko^Share Daily Sessions"
+msgstr "分享单日课次"
+
+#: apps-src/apps/librose/health_controller.cpp:3465
+msgid "wko^Main Session Duration"
+msgstr "正课时长"
+
+#: apps-src/apps/librose/health_controller.cpp:3474
+msgid "wko^Coaching duration"
+msgstr "带练时长"
+
+#: apps-src/apps/librose/health_controller.cpp:4160
+#: apps-src/apps/librose/health_controller.cpp:6990
 msgid "wko^Time segment"
 msgstr "计时分段"
 
-#: apps-src/apps/librose/health_controller.cpp:2920
+#: apps-src/apps/librose/health_controller.cpp:4162
 msgid "wko^Tow-phase rep"
 msgstr "计次二阶段"
 
-#: apps-src/apps/librose/health_controller.cpp:4396
+#: apps-src/apps/librose/health_controller.cpp:5776
+#: apps-src/apps/librose/health_controller.cpp:6775
 msgid "$number|-th"
 msgstr "第$number|次"
 
-#: apps-src/apps/librose/health_controller.cpp:4531
+#: apps-src/apps/librose/health_controller.cpp:5814
+msgid "Unset training goal"
+msgstr "未设训练目标"
+
+#: apps-src/apps/librose/health_controller.cpp:5838
+#: apps-src/apps/librose/health_controller.cpp:6928
+msgid "workout^left_y_axis title"
+msgstr "状态时长"
+
+#: apps-src/apps/librose/health_controller.cpp:5842
+msgid "Score"
+msgstr "分数"
+
+#: apps-src/apps/librose/health_controller.cpp:5866
+#: apps-src/apps/librose/health_controller.cpp:5882
+msgid "zd^Unset"
+msgstr "未指定"
+
+#: apps-src/apps/librose/health_controller.cpp:5889
+msgid "Course"
+msgstr "课程"
+
+#: apps-src/apps/librose/health_controller.cpp:5909
+msgid "Last modified"
+msgstr "最后修改"
+
+#: apps-src/apps/librose/health_controller.cpp:5924
+msgid "Sleep Quality"
+msgstr "睡眠情况"
+
+#: apps-src/apps/librose/health_controller.cpp:5928
+msgid "Muscle/Joint Pain"
+msgstr "肌肉/关节疼痛"
+
+#: apps-src/apps/librose/health_controller.cpp:5932
+msgid "Body parts"
+msgstr "身体部位"
+
+#: apps-src/apps/librose/health_controller.cpp:5934
+msgid "Target Muscle Groups"
+msgstr "目标肌群"
+
+#: apps-src/apps/librose/health_controller.cpp:5941
+msgid "Warm-up & Activation"
+msgstr "热身与激活"
+
+#: apps-src/apps/librose/health_controller.cpp:5947
+msgid "kcoach^workout_layer"
+msgstr "课中训练"
+
+#: apps-src/apps/librose/health_controller.cpp:5955
+msgid "Cardio & Stretch"
+msgstr "有氧与拉伸"
+
+#: apps-src/apps/librose/health_controller.cpp:5963
+msgid "wko^Exercise set"
+msgstr "动作分组"
+
+#: apps-src/apps/librose/health_controller.cpp:5970
+#: apps-src/apps/librose/health_controller.cpp:6934
+#: apps-src/apps/librose/health_controller.cpp:6936
+#: apps-src/apps/librose/health_controller.cpp:6978
+msgid "workout^Unsatisfied count"
+msgstr "不满足次数"
+
+#: apps-src/apps/librose/health_controller.cpp:5972
+#: apps-src/apps/librose/health_controller.cpp:6936
+#: apps-src/apps/librose/health_controller.cpp:6980
+msgid "workout^Change to unsatisfied count"
+msgstr "变成不满足次数"
+
+#: apps-src/apps/librose/health_controller.cpp:5982
+#: apps-src/apps/librose/health_controller.cpp:7009
+msgid "workout^Cooldown period"
+msgstr "冷却期"
+
+#: apps-src/apps/librose/health_controller.cpp:5997
+msgid "wko^wkocoach chart remark"
+msgstr ""
+"横轴：“0秒”起点为点击【开始正式训练】时刻，终点为点击【归档本课】时刻。\n"
+"分组时长：本组完成时间减去上一组完成时间。如遇红框，表示时差异常（常见于全场"
+"带练的第 1 组，或中途穿插其他动作后返回补练）。\n"
+"柱上数据：负重为分组平均值，次数与时长为分组累计总和。"
+
+#: apps-src/apps/librose/health_controller.cpp:6910
 msgid ""
 "wko^history, time_counter, has last, $days, $workouts, $duration_s, "
 "$last_ts, $last_duration"
@@ -5394,11 +5939,11 @@ msgstr ""
 "累计打卡$days天，做操$workouts次，总时长$duration_s。上一次：$last_ts，时长"
 "$last_duration。"
 
-#: apps-src/apps/librose/health_controller.cpp:4533
+#: apps-src/apps/librose/health_controller.cpp:6912
 msgid "wko^history, time_counter, has last, $days, $workouts, $duration_s"
 msgstr "累计打卡$days天，做操$workouts次，总时长$duration_s。"
 
-#: apps-src/apps/librose/health_controller.cpp:4537
+#: apps-src/apps/librose/health_controller.cpp:6916
 msgid ""
 "wko^history, rep_counter, has last, $days, $workouts, $reps, $last_ts, "
 "$last_duration"
@@ -5406,107 +5951,84 @@ msgstr ""
 "累计打卡$days天，做操$workouts次，总共$reps个。上一次：$last_ts，时长"
 "$last_duration。"
 
-#: apps-src/apps/librose/health_controller.cpp:4539
+#: apps-src/apps/librose/health_controller.cpp:6918
 msgid "wko^history, rep_counter, has last, $days, $workouts, $reps"
 msgstr "累计打卡$days天，做操$workouts次，总共$reps个。"
 
-#: apps-src/apps/librose/health_controller.cpp:4544
+#: apps-src/apps/librose/health_controller.cpp:6923
 msgid "wko^history, not completed"
 msgstr "未做完，此次不计入打卡。"
 
-#: apps-src/apps/librose/health_controller.cpp:4549
-msgid "workout^left_y_axis title"
-msgstr "状态时长"
-
-#: apps-src/apps/librose/health_controller.cpp:4555
-#: apps-src/apps/librose/health_controller.cpp:4557
-#: apps-src/apps/librose/health_controller.cpp:4599
-msgid "workout^Unsatisfied count"
-msgstr "不满足次数"
-
-#: apps-src/apps/librose/health_controller.cpp:4557
-#: apps-src/apps/librose/health_controller.cpp:4601
-msgid "workout^Change to unsatisfied count"
-msgstr "变成不满足次数"
-
-#: apps-src/apps/librose/health_controller.cpp:4562
+#: apps-src/apps/librose/health_controller.cpp:6941
 msgid "workout^Nonpose state duration"
 msgstr "非姿态状态时长"
 
-#: apps-src/apps/librose/health_controller.cpp:4570
+#: apps-src/apps/librose/health_controller.cpp:6949
 msgid "workout^Pose state duration"
 msgstr "姿态状态时长"
 
-#: apps-src/apps/librose/health_controller.cpp:4578
+#: apps-src/apps/librose/health_controller.cpp:6957
 msgid "workout^Satisfied duration"
 msgstr "满足时长"
 
-#: apps-src/apps/librose/health_controller.cpp:4588
+#: apps-src/apps/librose/health_controller.cpp:6967
 msgid "workout^Unsatisfied duration"
 msgstr "不满足时长"
 
-#: apps-src/apps/librose/health_controller.cpp:4618
+#: apps-src/apps/librose/health_controller.cpp:6997
 msgid "workout^Rep duration"
 msgstr "单次耗时"
 
-#: apps-src/apps/librose/health_controller.cpp:4624
+#: apps-src/apps/librose/health_controller.cpp:7003
 msgid "workout^Active period"
 msgstr "活跃期"
 
-#: apps-src/apps/librose/health_controller.cpp:4630
-msgid "workout^Cooldown period"
-msgstr "冷却期"
-
-#: apps-src/apps/librose/health_controller.cpp:4646
+#: apps-src/apps/librose/health_controller.cpp:7025
 msgid "wko^chart remark"
 msgstr ""
 "横坐标的“0秒”指系统进入首个姿态状态后，用户姿势首次满足姿态判断的那个时刻。"
 
-#: apps-src/apps/librose/health_controller.cpp:4649
+#: apps-src/apps/librose/health_controller.cpp:7028
 msgid "workout^rep duration remark"
 msgstr ""
 "单次耗时定义为相邻两次计数的时间间隔，即从上一次计数完成时刻到本次计数完成时"
 "刻。计数完成时刻对应第二阶段冷却期的开始。"
 
-#: apps-src/apps/librose/health_controller.cpp:5495
+#: apps-src/apps/librose/health_controller.cpp:7946
 msgid "wko^miss course, no aplt, $course"
 msgstr ""
 "「$course」所在的小程序已卸载\n"
 "请重新安装该小程序后再试"
 
-#: apps-src/apps/librose/health_controller.cpp:5499
+#: apps-src/apps/librose/health_controller.cpp:7950
 msgid "wko^miss course, aplt hasn't course, $course, $aplt"
 msgstr ""
 "在小程序（$aplt）中未找到「$course」\n"
 "该课程可能已下架"
 
-#: apps-src/apps/librose/health_controller.cpp:5517
+#: apps-src/apps/librose/health_controller.cpp:7968
 msgid "wko^miss course, no enroll, $course"
 msgstr ""
 "未找到「$course」的购买记录\n"
 "该记录可能已过期，被删除。"
 
-#: apps-src/apps/librose/health_controller.cpp:5937
+#: apps-src/apps/librose/health_controller.cpp:8481
 msgid "$count workout records found."
 msgstr "共 $count 条做操记录。"
 
-#: apps-src/apps/librose/health_controller.cpp:6433
+#: apps-src/apps/librose/health_controller.cpp:8795
 msgid "Please check permissions"
 msgstr "请检查是否赋与了权限"
 
-#: apps-src/apps/librose/health_controller.cpp:6455
+#: apps-src/apps/librose/health_controller.cpp:8817
 msgid "Failed to save to \"$dir\""
 msgstr "向“$dir”目录写入文件失败"
 
-#: apps-src/apps/librose/health_controller.cpp:6489
+#: apps-src/apps/librose/health_controller.cpp:8851
 msgid "Saved to Photos"
 msgstr "已保存到相册"
 
-#: apps-src/apps/librose/health_controller.cpp:6494
-msgid "Image"
-msgstr "图像"
-
-#: apps-src/apps/librose/health_controller.cpp:6499
+#: apps-src/apps/librose/health_controller.cpp:8861
 msgid ""
 "Failed to save to Photos. $reason. The image is saved in the app's private "
 "directory.\n"
@@ -5515,19 +6037,47 @@ msgstr ""
 "保存到相册失败，$reason。图像放在私有目录。\n"
 "路径：$file"
 
-#: apps-src/apps/librose/health_controller.cpp:6662
+#: apps-src/apps/librose/health_controller.cpp:9093
+msgid "Image"
+msgstr "图像"
+
+#: apps-src/apps/librose/health_controller.cpp:9327
+#: apps-src/apps/librose/health_controller.cpp:9373
+msgid ""
+"No $role available. Please add a $role or enable the $role role in Profiles."
+msgstr ""
+"无可选$role。人员档案里还没有$role角色的人员。请前往【人员档案】新增$role，或"
+"为已有人员勾选“$role身份”。"
+
+#: apps-src/apps/librose/health_controller.cpp:9436
+msgid "wko^All student"
+msgstr "所有学员"
+
+#: apps-src/apps/librose/health_controller.cpp:9437
+msgid "wko^Specific student"
+msgstr "指定学员"
+
+#: apps-src/apps/librose/health_controller.cpp:9438
+msgid "wko^Specific training goal"
+msgstr "指定训练目标"
+
+#: apps-src/apps/librose/health_controller.cpp:9440
+msgid "wko^Offline Coaching"
+msgstr "线下带练"
+
+#: apps-src/apps/librose/health_controller.cpp:9443
 msgid "ID contain"
 msgstr "ID 包含"
 
-#: apps-src/apps/librose/health_controller.cpp:6683
+#: apps-src/apps/librose/health_controller.cpp:9466
 msgid "wko^Add ID filter"
 msgstr "新建ID筛选页"
 
-#: apps-src/apps/librose/health_controller.cpp:6686
+#: apps-src/apps/librose/health_controller.cpp:9469
 msgid "Enter ID keyword (min. $chars chars)"
 msgstr "输入ID关键字（至少$chars个字符）"
 
-#: apps-src/apps/librose/health_controller.cpp:6691
+#: apps-src/apps/librose/health_controller.cpp:9474
 msgid "Insert dyn_chart remark, idcontain, $days"
 msgstr ""
 "ID 为动作脚本文件名去掉末尾 \".cfg\" 的内容。\n"
@@ -5535,62 +6085,93 @@ msgstr ""
 "如：输入 plank，将同时匹配 leagor_plank 及 leagor_plank90s）\n"
 "点击下方“常用值”可快速选取已配置的脚本。"
 
-#: apps-src/apps/librose/health_controller.cpp:6838
+#: apps-src/apps/librose/health_controller.cpp:9643
 msgid "Upload healthxx.dat"
 msgstr "上传做操数据"
 
-#: apps-src/apps/librose/health_controller.cpp:6854
+#: apps-src/apps/librose/health_controller.cpp:9659
 msgid "wko^healthxx.dat"
 msgstr "做操数据"
 
-#: apps-src/apps/librose/health_controller.cpp:6889
-#: apps-src/apps/librose/health_controller.cpp:7055
-msgid "Sent"
-msgstr "已发送"
-
-#: apps-src/apps/librose/health_controller.cpp:6900
+#: apps-src/apps/librose/health_controller.cpp:9705
 msgid "Report page"
 msgstr "报表页"
 
-#: apps-src/apps/librose/health_controller.cpp:6962
+#: apps-src/apps/librose/health_controller.cpp:9768
+#: apps-src/apps/librose/health_controller.cpp:9785
 msgid "Do comment"
 msgstr "写评语"
 
-#: apps-src/apps/librose/health_controller.cpp:6986
+#: apps-src/apps/librose/health_controller.cpp:9785
+msgid "wko^Do question"
+msgstr "写疑问"
+
+#: apps-src/apps/librose/health_controller.cpp:9786
+msgid ""
+"Unable to $action: the TLV format of the current health data is invalid."
+msgstr "无法$action：当前跟练数据的 TLV 格式无效。"
+
+#: apps-src/apps/librose/health_controller.cpp:9800
 msgid "wko^do comment title, $wko_title, $wko_start"
 msgstr "写评语（$wko_title . $wko_start）"
 
-#: apps-src/apps/librose/health_controller.cpp:6988
-#: apps-src/apps/librose/health_controller.cpp:7020
+#: apps-src/apps/librose/health_controller.cpp:9802
+msgid "wko^do question title, $wko_title, $wko_start"
+msgstr "写疑问（$wko_title . $wko_start）"
+
+#: apps-src/apps/librose/health_controller.cpp:9805
+#: apps-src/apps/librose/health_controller.cpp:9859
 msgid "wko^Comment"
 msgstr "评语"
 
-#: apps-src/apps/librose/health_controller.cpp:6995
+#: apps-src/apps/librose/health_controller.cpp:9807
+msgid "wko^Question"
+msgstr "疑问"
+
+#: apps-src/apps/librose/health_controller.cpp:9816
 msgid ""
 "wko^do comment remrk, $wko_title, $wko_start, $min_charts, $max_chars, $bytes"
 msgstr "评语最多大概$max_chars个汉字，最少$min_chars个。"
 
-#: apps-src/apps/librose/health_controller.cpp:6998
+#: apps-src/apps/librose/health_controller.cpp:9818
+msgid ""
+"wko^do question remrk, $wko_title, $wko_start, $min_charts, $max_chars, "
+"$bytes"
+msgstr "疑问最多大概$max_chars个汉字，最少$min_chars个。"
+
+#: apps-src/apps/librose/health_controller.cpp:9823
 msgid "wko^comment sample1"
 msgstr "平板支撑到后半段腰有点塌了，下次注意收腹，先把腰背保持平直。"
 
-#: apps-src/apps/librose/health_controller.cpp:6999
+#: apps-src/apps/librose/health_controller.cpp:9824
 msgid "wko^comment sample2"
 msgstr "你最近完成度一直很好，可以考虑换成进阶版本，增加一点挑战。"
 
-#: apps-src/apps/librose/health_controller.cpp:7000
+#: apps-src/apps/librose/health_controller.cpp:9825
 msgid "wko^comment sample3"
 msgstr "你上一周只练了一次，是遇到什么困难了吗？跟我说说。"
 
-#: apps-src/apps/librose/health_controller.cpp:7001
+#: apps-src/apps/librose/health_controller.cpp:9826
 msgid "wko^comment sample4"
 msgstr "你这周的腰部角度比上周稳多了，说明核心力量有在长，继续加油。"
 
-#: apps-src/apps/librose/health_controller.cpp:7311
+#: apps-src/apps/librose/health_controller.cpp:9829
+msgid "wko^question sample1"
+msgstr "做几次后，右侧肋骨会有点疼，但结束后，很快就没了"
+
+#: apps-src/apps/librose/health_controller.cpp:9830
+msgid "wko^question sample2"
+msgstr "左侧肩膀发力有点怪"
+
+#: apps-src/apps/librose/health_controller.cpp:9855
+msgid "wko^do question complete warning"
+msgstr "疑问已保存，请切换顶部标签后，再切回当前标签查看"
+
+#: apps-src/apps/librose/health_controller.cpp:10189
 msgid "wko^consecutive check-in rules, $max_gap_days"
 msgstr "连续打卡规则：距上次做操超过$max_gap_days天，视为打卡中断。"
 
-#: apps-src/apps/librose/health_controller.cpp:7318
+#: apps-src/apps/librose/health_controller.cpp:10196
 msgid "wko^report generation, $min_duration"
 msgstr "做操报告生成条件：从“0秒”时刻起，继续做操满30秒。"
 
@@ -5601,6 +6182,128 @@ msgstr "作息追踪"
 #: apps-src/apps/librose/health_display.cpp:78
 msgid "title^workout chart"
 msgstr "做操记录"
+
+#: apps-src/apps/librose/health_pb.cpp:105
+msgid "$count reps"
+msgstr "$count次"
+
+#: apps-src/apps/librose/health_pb.cpp:470
+msgid "No Course Linked"
+msgstr "未关联课程"
+
+#: apps-src/apps/librose/health_pb.cpp:478
+msgid "Unset lesson"
+msgstr "未设课次"
+
+#: apps-src/apps/librose/health_pb.cpp:485
+msgid "wko^Lesson $lesson"
+msgstr "第$lesson课"
+
+#: apps-src/apps/librose/health_pb.cpp:494
+msgid "summary note conj, status"
+msgstr "课前"
+
+#: apps-src/apps/librose/health_pb.cpp:495
+msgid "summary note conj, performance"
+msgstr "训练时"
+
+#: apps-src/apps/librose/health_pb.cpp:496
+msgid "summary note conj, homework"
+msgstr "建议"
+
+#: apps-src/apps/librose/health_pb.cpp:497
+msgid "wko^Copy to Plan Library"
+msgstr "复制到计划库"
+
+#: apps-src/apps/librose/health_pb.cpp:503
+msgid "wko^wkocoach_draft"
+msgstr "草稿"
+
+#: apps-src/apps/librose/health_pb.cpp:505
+msgid "wko^wkocoach_plan_tpl"
+msgstr "纯计划/模板"
+
+#: apps-src/apps/librose/health_pb.cpp:507
+msgid "wko^wkocoach_in_coach"
+msgstr "带练中"
+
+#: apps-src/apps/librose/health_pb.cpp:509
+msgid "wko^wkocoach_archived"
+msgstr "已归档带练"
+
+#: apps-src/apps/librose/health_pb.cpp:511
+msgid "wko^wkocoach_corrupted"
+msgstr "数据异常"
+
+#: apps-src/apps/librose/health_pb.cpp:549
+msgid "Archived plan modified after $hours hours"
+msgstr "已归档计划超过 $hours 小时被修改"
+
+#: apps-src/apps/librose/health_pb.cpp:555
+msgid ""
+"health overwrite too long warning(enter health), $student, $course, "
+"$end_time, $last_write_time, $hours, $copy_to_plans"
+msgstr ""
+"学员：$student | 课程：$course\n"
+"归档：$end_time | 最后修改：$last_write_time（超过 $hours 小时）\n"
+"\n"
+"计划库中的该计划比健康档案更新。继续会用当前内容覆盖健康档案中的原记录。\n"
+"若只是随手改动，请选择“暂不覆盖”，本次跳过该计划同步，仍可查看健康原记录。\n"
+"\n"
+"不想再看到提示：可在计划库删除该计划；或在健康找到原记录，选"
+"择“$copy_to_plans”覆盖当前计划。"
+
+#: apps-src/apps/librose/health_pb.cpp:556
+msgid "Overwrite health archive"
+msgstr "覆盖健康档案"
+
+#: apps-src/apps/librose/health_pb.cpp:557
+msgid "Keep Archive"
+msgstr "暂不覆盖"
+
+#: apps-src/apps/librose/health_pb.cpp:560
+msgid ""
+"health overwrite too long warning(extract to tpl), $student, $course, "
+"$end_time, $last_write_time, $hours, $copy_to_plans"
+msgstr ""
+"学员：$student | 课程：$course\n"
+"归档：$end_time | 最后修改：$last_write_time（超过 $hours 小时）\n"
+"\n"
+"提取为模板前，需要先把当前修改同步到健康档案。继续将覆盖健康档案原记录，并把"
+"原计划移出计划库、生成一份新模板。\n"
+"若不想覆盖健康档案，请取消提取；取消后，可到健康找到原记录，再复制/提取模"
+"板。\n"
+"\n"
+"不想再看到提示：可在计划库删除该计划；或在健康找到原记录，选"
+"择“$copy_to_plans”覆盖当前计划。"
+
+#: apps-src/apps/librose/health_pb.cpp:561
+msgid "Overwrite & Extract"
+msgstr "覆盖并提取"
+
+#: apps-src/apps/librose/health_pb.cpp:562
+msgid "Keep Archive & Cancel"
+msgstr "不覆盖，取消提取"
+
+#: apps-src/apps/librose/health_pb.cpp:680
+msgid "wko^copy health's wkocoach to_plans, health is newer"
+msgstr "计划库中有该次带练旧的记录，已使用此条历史记录更新计划库。"
+
+#: apps-src/apps/librose/health_pb.cpp:684
+msgid "wko^copy health's wkocoach to_plans, plans is newer"
+msgstr "计划库中有该次带练更新的修改。确定要使用此条记录覆盖掉计划库中的吗？"
+
+#: apps-src/apps/librose/health_pb.cpp:694
+msgid "wko^copy health's wkocoach to_plans, time is equal"
+msgstr "该次带练已存在于计划库中，且数据一致，无需重复复制。"
+
+#: apps-src/apps/librose/health_pb.cpp:708
+msgid "wko^copy health's wkocoach to_plans, same session_id not exist"
+msgstr "已复制到计划库。"
+
+#: apps-src/apps/librose/health_pb.cpp:872
+msgid "File not found."
+msgstr "文件不存在。"
 
 #: apps-src/apps/librose/help.cpp:137
 msgid "corrupted original file"
@@ -5624,7 +6327,7 @@ msgstr "$leader麾下武将。"
 msgid "language code for localized resources^en_US"
 msgstr "zh_CN"
 
-#: apps-src/apps/librose/integrate.cpp:638
+#: apps-src/apps/librose/integrate.cpp:642
 msgid "Deleted: $file"
 msgstr "已删除：$file"
 
@@ -5705,12 +6408,180 @@ msgid ""
 "Camera#$number start fail. Try to play $url with VLC to see if can succeed."
 msgstr ""
 
+#: apps-src/apps/librose/ruser.cpp:156
+msgid "+ Add $role"
+msgstr "+ 新增$role"
+
+#: apps-src/apps/librose/ruser.cpp:163
+msgid "person^Add"
+msgstr "新增"
+
+#: apps-src/apps/librose/ruser.cpp:166
+msgid "$do $role Profile"
+msgstr "$do|$role档案"
+
+#: apps-src/apps/librose/ruser.cpp:173
+msgid "user^label:basic typeself"
+msgstr "基本信息"
+
+#: apps-src/apps/librose/ruser.cpp:175
+msgid "user^label:basic uid"
+msgstr "UID"
+
+#: apps-src/apps/librose/ruser.cpp:177
+msgid "user^label:basic cwa_uid"
+msgstr "C洼UID"
+
+#: apps-src/apps/librose/ruser.cpp:179
+msgid "user^label:basic nickname"
+msgstr "昵称"
+
+#: apps-src/apps/librose/ruser.cpp:181
+msgid "user^label:basic real_name"
+msgstr "真实姓名"
+
+#: apps-src/apps/librose/ruser.cpp:183
+msgid "user^label:basic role_flags"
+msgstr "角色"
+
+#: apps-src/apps/librose/ruser.cpp:185
+msgid "user^label:basic gender"
+msgstr "性别"
+
+#: apps-src/apps/librose/ruser.cpp:187
+msgid "user^label:basic age"
+msgstr "年龄"
+
+#: apps-src/apps/librose/ruser.cpp:189
+msgid "user^label:basic height_cm"
+msgstr "身高 cm"
+
+#: apps-src/apps/librose/ruser.cpp:191
+msgid "user^label:basic weight_kg"
+msgstr "体重 kg"
+
+#: apps-src/apps/librose/ruser.cpp:193
+msgid "user^label:basic phone"
+msgstr "手机"
+
+#: apps-src/apps/librose/ruser.cpp:200
+msgid "user^label:wkostudent typeself"
+msgstr "学员"
+
+#: apps-src/apps/librose/ruser.cpp:202
+msgid "user^label:wkostudent training_goals"
+msgstr "训练目标"
+
+#: apps-src/apps/librose/ruser.cpp:204
+msgid "user^label:wkostudent training_background"
+msgstr "训练基础"
+
+#: apps-src/apps/librose/ruser.cpp:206
+msgid "user^label:wkostudent training_frequency"
+msgstr "训练频率"
+
+#: apps-src/apps/librose/ruser.cpp:208
+msgid "user^label:wkostudent limitations_discomforts"
+msgstr "训练限制与不适记录"
+
+#: apps-src/apps/librose/ruser.cpp:210
+msgid "user^label:wkostudent coach_assessment"
+msgstr "教练评估"
+
+#: apps-src/apps/librose/ruser.cpp:212
+msgid "user^label:wkostudent bim"
+msgstr "BMI"
+
+#: apps-src/apps/librose/ruser.cpp:214
+msgid "user^label:wkostudent body_fat_percentage"
+msgstr "体脂率 %"
+
+#: apps-src/apps/librose/ruser.cpp:216
+msgid "user^label:wkostudent fat_mass_kg"
+msgstr "体脂肪量 kg"
+
+#: apps-src/apps/librose/ruser.cpp:219
+msgid "user^label:wkostudent skeletal_muscle_kg"
+msgstr "骨骼肌 kg"
+
+#: apps-src/apps/librose/ruser.cpp:221
+msgid "user^label:wkostudent bmr_kcal"
+msgstr "基础代谢 kcal"
+
+#: apps-src/apps/librose/ruser.cpp:223
+msgid "user^label:wkostudent visceral_fat"
+msgstr "内脏脂肪"
+
+#: apps-src/apps/librose/ruser.cpp:225
+msgid "user^label:wkostudent whr"
+msgstr "腰臀比"
+
+#: apps-src/apps/librose/ruser.cpp:227
+msgid "user^label:wkostudent body_age"
+msgstr "身体年龄"
+
+#: apps-src/apps/librose/ruser.cpp:229
+msgid "user^label:wkostudent waist_cm"
+msgstr "腰围 cm"
+
+#: apps-src/apps/librose/ruser.cpp:231
+msgid "user^label:wkostudent hip_cm"
+msgstr "臀围 cm"
+
+#: apps-src/apps/librose/ruser.cpp:233
+msgid "user^label:wkostudent left_thigh_cm"
+msgstr "左大腿 cm"
+
+#: apps-src/apps/librose/ruser.cpp:235
+msgid "user^label:wkostudent right_thigh_cm"
+msgstr "右大腿 cm"
+
+#: apps-src/apps/librose/ruser.cpp:237
+msgid "user^label:wkostudent arm_cm"
+msgstr "上臂围 cm"
+
+#: apps-src/apps/librose/ruser.cpp:239
+msgid "user^label:wkostudent chest_cm"
+msgstr "胸围 cm"
+
+#: apps-src/apps/librose/ruser.cpp:241
+msgid "user^label:wkostudent posture_observation"
+msgstr "体态观察"
+
+#: apps-src/apps/librose/ruser.cpp:243
+msgid "user^label:wkostudent purchased_sessions"
+msgstr "当前购买课时"
+
+#: apps-src/apps/librose/ruser.cpp:250
+msgid "user^label:wkocoach typeself"
+msgstr "教练"
+
+#: apps-src/apps/librose/ruser.cpp:252
+msgid "user^label:wkocoach years_of_experience"
+msgstr "执教年限"
+
+#: apps-src/apps/librose/ruser.cpp:254
+msgid "user^label:wkocoach specialties"
+msgstr "擅长领域"
+
+#: apps-src/apps/librose/ruser.cpp:256
+msgid "user^label:wkocoach certifications"
+msgstr "资质证书"
+
+#: apps-src/apps/librose/ruser.cpp:258
+msgid "user^label:wkocoach public_bio"
+msgstr "对外展示简介"
+
+#: apps-src/apps/librose/ruser.cpp:357
+msgid "To $role, $field cannot be empty."
+msgstr "对$role，$field值不能是空。"
+
 #: apps-src/apps/librose/scripts/gui/widgets/vwidget.cpp:523
 msgid ""
 "The current version does not support navigation execution in the fg applet."
 msgstr "当前版本不支持在前台小程序执行导航。"
 
-#: apps-src/apps/librose/scripts/lua_kernel_base.cpp:653
+#: apps-src/apps/librose/scripts/lua_kernel_base.cpp:674
 msgid "The current version does not yet support purchasing paid courses."
 msgstr "当前版本暂不支持购买付费课程。"
 
@@ -6036,17 +6907,41 @@ msgstr ""
 msgid "In section '[$section|]' the mandatory key '$key|' isn't set."
 msgstr "在小节“[$section|]”中，必须设定的键值“$key|”没有设定。"
 
+#~ msgid "Don't overwrite"
+#~ msgstr "不覆盖"
+
+#~ msgid "wko^Personal profile"
+#~ msgstr "人员档案"
+
+#~ msgid "sleep^Fair"
+#~ msgstr "一般"
+
+#~ msgid "pain^Mild"
+#~ msgstr "轻微"
+
+#~ msgid "wko^wkocaoch mat's $prep_note/$summary_note"
+#~ msgstr ""
+#~ "课前：$prep_note\n"
+#~ "课后：$summary_note"
+
+#~ msgid "$count seconds"
+#~ msgstr "$count秒"
+
+#~ msgid "Failed to start the in-app purchase."
+#~ msgstr "内购"
+
+#~ msgid "Name"
+#~ msgstr "姓名"
+
+#, fuzzy
+#~| msgid "Password"
+#~ msgid "Password error"
+#~ msgstr "密码"
+
 #, fuzzy
 #~| msgid "Username"
 #~ msgid "Modify username"
 #~ msgstr "用户名"
-
-#~ msgid "wko^wkorevise readable log, $wko_title, $wko_start, $comment"
-#~ msgstr ""
-#~ "针对健身操评语\n"
-#~ "健身操：$wko_title\n"
-#~ "时间：$wko_start\n"
-#~ "评语：$comment"
 
 #~ msgid "Integrate into chart"
 #~ msgstr "融入图表"
@@ -6056,9 +6951,6 @@ msgstr "在小节“[$section|]”中，必须设定的键值“$key|”没有�
 
 #~ msgid "fakeid^Courseware"
 #~ msgstr "课件"
-
-#~ msgid "Name"
-#~ msgstr "姓名"
 
 #, fuzzy
 #~| msgid "$count workout records found."
@@ -6104,9 +6996,6 @@ msgstr "在小节“[$section|]”中，必须设定的键值“$key|”没有�
 #~| msgid "fakeid^Map"
 #~ msgid "fakeid^AI"
 #~ msgstr "地图"
-
-#~ msgid "fakeid^Exercise"
-#~ msgstr "习题"
 
 #~ msgid "Require param"
 #~ msgstr "需参数"

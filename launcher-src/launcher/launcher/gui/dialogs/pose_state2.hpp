@@ -23,7 +23,7 @@ class tpose_state2: public tdialog, public tstatusbar, public twko_state2
 public:
 	enum {STATE2_BASE_LAYER, STATE2_POSE_LAYER, STATE2_LAYER_COUNT};
 	enum {TASK_TIME_COUNTER_LAYER, TASK_REP_COUNTER_LAYER};
-	tpose_state2(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, aplt::twkoscript::tstate2& state2, std::vector<std::string>& state_names, 
+	tpose_state2(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, const aplt::tapplet& working_aplt, aplt::twkoscript::tstate2& state2, std::vector<std::string>& state_names,
 		const std::map<int, aplt::tpreset_pose>& preset_poses, int sdl_field_small_font_size, const std::string& phase_surf_dir);
 
 	const aplt::twkoscript::tstate2& get_new_state2() const { return state2_; }
@@ -164,6 +164,7 @@ private:
 	void app_OnMessage(rtc::Message* msg) override;
 
 private:
+	const aplt::tapplet& working_aplt_;
 	const aplt::twkoscript::tstate2& original_state2_;
 	aplt::twkoscript::tstate2 state2_;
 	// const std::string state_name_;

@@ -37,6 +37,7 @@ class CVideo;
 namespace gui2{
 
 class tdialog;
+class ttoast;
 
 namespace event {
 	class tdistributor;
@@ -471,8 +472,9 @@ public:
 	SDL_Rect tooltip_rect() const { return float_widgets_[tooltip_at_]->widget->get_rect(); }
 
 	tfloat_widget& float_drag() const { return *float_drag_; }
-	tfloat_widget& float_track() const { return *float_track_; }
+	tfloat_widget& float_progress_track() const { return *float_progress_track_; }
 	tfloat_widget& float_mini_track() const { return *float_mini_track_; }
+	tfloat_widget& float_toast_track() const { return *float_toast_track_; }
 	tfloat_widget& float_button() const { return *float_button_.widget; }
 
 	void reset_scrollbar(tfloat_widget& vertical_scrollbar);
@@ -525,6 +527,8 @@ public:
 	void pump_timers() const;
 	void set_trigger_quiet_mouse_leave(bool value) { trigger_quiet_mouse_leave_ = value; }
 	bool trigger_quiet_mouse_leave() const { return trigger_quiet_mouse_leave_; }
+
+	ttoast& toast() { return *toast_; }
 
 private:
 	void draw_internal();
@@ -743,9 +747,11 @@ private:
 	int tooltip_at_;
 	tfloat_widget* float_drag_;
 	// used for progress bar
-	tfloat_widget* float_track_;
+	tfloat_widget* float_progress_track_;
 	// used for mini-window
 	tfloat_widget* float_mini_track_;
+	// used for toast
+	tfloat_widget* float_toast_track_;
 
 	tfloat_button float_button_;
 	twidget* keyboard_widget_;
@@ -756,6 +762,8 @@ private:
 
 	std::function<void (twindow&, const int)> did_click_edit_button_;
 	std::map<const twidget*, tbase_tpl_widget*> tpl_widgets_;
+
+	ttoast* toast_;
 
 public:
 	// mouse and keyboard_capture should be renamed and stored in the

@@ -113,6 +113,7 @@ tcontrol::tcontrol(const unsigned canvas_count)
 	, calculate_text_box_size_(false)
 	, text_font_size_(0)
 	, text_color_tpl_(0)
+	, exclusive_text_font_color_(0)
 	, best_width_1th_(nposm)
 	, best_height_1th_(nposm)
 	, best_width_2th_("")
@@ -234,6 +235,8 @@ tpoint tcontrol::get_best_text_size(const int maximum_width, const int font_size
 
 int tcontrol::calculate_best_height_2th(const twindow& window) const
 {
+	VALIDATE(best_height_2th_.str_param_not_empty(), null_str);
+
 	int height = best_height_2th_(window.variables());
 	if (height < 0) {
 		height = 0;
@@ -254,7 +257,7 @@ tpoint tcontrol::best_size_from_builder() const
 	if (best_width_1th_ != nposm) {
 		result.x = best_width_1th_;
 
-	} else if (best_width_2th_.has_formula2()) {
+	} else if (best_width_2th_.str_param_not_empty()) {
 		window = get_window();
 		result.x = best_width_2th_(window->variables());
 		if (result.x < 0) {
@@ -270,8 +273,8 @@ tpoint tcontrol::best_size_from_builder() const
 	if (best_height_1th_ != nposm) {
 		result.y = best_height_1th_;
 
-	} else if (best_height_2th_.has_formula2()) {
-		if (!window) {
+	} else if (best_height_2th_.str_param_not_empty()) {
+		if (window == nullptr) {
 			window = get_window();
 		}
 		result.y = calculate_best_height_2th(*window);
@@ -595,6 +598,10 @@ void tcontrol::set_label(const std::string& label)
 	if (!config_->label_is_text) {
 		VALIDATE(label_size_.first == nposm, null_str);
 		return;
+	}
+
+	if (did_label_changed_ != NULL) {
+		did_label_changed_(*this);
 	}
 
 	label_size_.first = nposm;

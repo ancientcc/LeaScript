@@ -46,13 +46,6 @@ extern "C" {
 // misc card. Second IDCard of China etc.
 //
 typedef enum {
-	// GT/T 2261.1--2003
-	SDL_GenderUnknown,
-	SDL_GenderMale,
-	SDL_GenderFemale,
-} SDL_Gender;
-
-typedef enum {
 	SDL_CardIDNone,
 	SDL_CardIDCard,
 	SDL_CardIC34,
@@ -122,7 +115,14 @@ extern DECLSPEC void SDL_StartScreenRecording(const char* filename);
 extern DECLSPEC SDL_bool SDL_StopScreenRecording(char* filename, int maxlen);
 extern DECLSPEC SDL_bool SDL_IsScreenRecording(void);
 
-typedef void (*IAPPurchaseCallback)(int status, const char* message, int transactionId, const char* jws, void* userdata);
+// SDL_IAP_RESULT_CANCELED: User canceled midway
+typedef enum {
+	SDL_IAP_RESULT_OK, 
+	SDL_IAP_RESULT_CANCELED, 
+	SDL_IAP_RESULT_FAIL, 
+	SDL_IAP_RESULT_COUNT
+} SDL_IAP_RESULT;
+typedef void (*IAPPurchaseCallback)(int result, const char* message, int transaction_id, const char* jws, void* userdata);
 extern DECLSPEC void SDL_IAP_SetCallback(IAPPurchaseCallback callback, void* userdata);
 extern DECLSPEC void SDL_IAP_Purchase(const char* productID, int transactionId);
 extern DECLSPEC void SDL_IAP_Restore(void);

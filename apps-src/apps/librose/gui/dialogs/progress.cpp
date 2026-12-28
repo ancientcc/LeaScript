@@ -246,7 +246,7 @@ bool run_with_progress_dlg(tprogress_::tslot& slot, const std::string& title, co
 //
 tprogress_widget::tprogress_widget(bool _quiet, twindow& window, tprogress_::tslot& slot, const std::string& title, const std::string& message, int hidden_ms, const SDL_Rect& rect)
 	: window_(window)
-	, float_track_(window.float_track())
+	, float_track_(window.float_progress_track())
 	, slot_(slot)
 	, message_(message)
 	, hidden_ticks_(hidden_ms)

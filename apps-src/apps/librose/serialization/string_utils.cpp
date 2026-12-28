@@ -1007,7 +1007,7 @@ void utf8_iterator::update()
 	}
 }
 */
-
+/*
 std::string wstring_to_string(const wide_string &src)
 {
 	std::string ret;
@@ -1141,7 +1141,7 @@ std::string utf8str_substr(const std::string& src, const int from, const int len
 	}
 	return ret;
 }
-
+*/
 // replace with truncate_to_max_chars()/truncate_to_max_chars2()
 /*
 void ellipsis_truncate(std::string& str, const size_t max_chars)
@@ -1667,7 +1667,7 @@ void hex_encode2(uint8_t* data, int len, char* out)
 	}
 	out[pos] = '\0';
 }
-
+/*
 bool is_valid_idnumber(const std::string& value)
 {
 	const int size = value.size();
@@ -1882,7 +1882,7 @@ std::string desensitize_name(const std::string& name)
 
 	return ret;
 }
-
+*/
 std::vector<trtsp_settings> parse_rtsp_string(const std::string& str, bool check_0, bool unique_url)
 {
 	std::vector<trtsp_settings> ret;

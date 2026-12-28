@@ -10,8 +10,8 @@ namespace gui2 {
 
 REGISTER_DIALOG(launcher, login)
 
-tlogin::tlogin(net::truser& current_user)
-	: trcswamp_login(current_user)
+tlogin::tlogin(net::tcwuser& current_user, std::map<std::string, aplt::twkocourse_enroll>& wkocourse_enrolls, std::map<std::string, aplt::twkocourse>& wkocourses)
+	: trcswamp_login(current_user, wkocourse_enrolls, wkocourses)
 {
 }
 

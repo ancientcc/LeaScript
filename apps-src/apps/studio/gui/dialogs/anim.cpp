@@ -424,7 +424,7 @@ void tparticular::update_to_ui_frame_edit(twindow& window, int n) const
 	find_widget<ttext_box>(&window, "stext", false, true)->set_label(builder.stext_.c_str());
 	find_widget<ttext_box>(&window, "font_size", false, true)->set_label(str_cast(builder.font_size_));
 
-	find_widget<ttext_box>(&window, "text_color", false, true)->set_label(encode_color(builder.text_color_));
+	find_widget<ttext_box>(&window, "text_color", false, true)->set_label(encode_uint32_color(builder.text_color_));
 	find_widget<ttext_box>(&window, "alpha", false, true)->set_label(builder.highlight_ratio_.get_original());
 }
 

@@ -36,6 +36,7 @@
 
 #ifdef HAVE_STDIO_H
 #include <stdio.h>
+#include <errno.h>
 #endif
 
 #ifdef HAVE_LIMITS_H
@@ -49,13 +50,16 @@
 #include "SDL_endian.h"
 #include "SDL_rwops.h"
 
+
 #ifdef __APPLE__
 #include "cocoa/SDL_rwopsbundlesupport.h"
+#include <fcntl.h>
 #endif /* __APPLE__ */
 
 #ifdef __ANDROID__
 #include "../core/android/SDL_android.h"
 #include "SDL_system.h"
+#include <unistd.h>
 #endif
 
 #if __NACL__
@@ -288,6 +292,18 @@ windows_file_write(SDL_RWops * context, const void *ptr, size_t size,
     return nwritten;
 }
 
+static SDL_bool SDLCALL
+windows_file_flush(SDL_RWops * context)
+{
+    if (!context || context->hidden.windowsio.h == INVALID_HANDLE_VALUE) {
+        return SDL_FALSE;
+    }
+    if (!FlushFileBuffers(context->hidden.windowsio.h)) {
+        return SDL_FALSE;
+    }
+    return SDL_TRUE;
+}
+
 static int SDLCALL
 windows_file_close(SDL_RWops * context)
 {
@@ -417,6 +433,63 @@ stdio_write(SDL_RWops * context, const void *ptr, size_t size, size_t num)
         SDL_Error(SDL_EFWRITE);
     }
     return nwrote;
+}
+
+static int SDL_fdatasync(int fd)
+{
+    int result = 0;
+
+#if defined(__APPLE__)
+    // Apple/iOS: fsync 只刷到磁盘控制器缓存，
+    // F_FULLFSYNC 才会要求真正刷到物理介质
+    result = fcntl(fd, F_FULLFSYNC);
+#elif defined(ANDROID)
+    result = fdatasync(fd);
+#else
+    // 仅 iOS/Android 时可删；兜底用 fsync
+    result = fsync(fd);
+#endif
+
+    return result;
+}
+
+static SDL_bool SDLCALL stdio_flush(SDL_RWops *context)
+{
+    if (!context || !context->hidden.stdio.fp) {
+        SDL_SetError("Invalid stdio RWops");
+        return SDL_FALSE;
+    }
+
+    FILE *fp = context->hidden.stdio.fp;
+
+    // 1. 先刷 stdio 用户态缓冲到内核
+    if (fflush(fp) != 0) {
+        if (errno != EINVAL) {
+            SDL_SetError("Error flushing stdio buffer: %s", strerror(errno));
+            return SDL_FALSE;
+        }
+    }
+
+    // 2. FILE* -> int fd
+    int fd = fileno(fp);
+    if (fd < 0) {
+        SDL_SetError("Error getting fd from FILE*: %s", strerror(errno));
+        return SDL_FALSE;
+    }
+
+    // 3. 刷到物理存储（处理 EINTR）
+    int result;
+    do {
+        result = SDL_fdatasync(fd);
+    } while (result < 0 && errno == EINTR);
+
+    // 管道等特殊流可能返回 EINVAL，当 no-op 处理
+    if (result < 0 && errno != EINVAL) {
+        SDL_SetError("Error flushing datastream: %s", strerror(errno));
+        return SDL_FALSE;
+    }
+
+    return SDL_TRUE;
 }
 
 static int SDLCALL
@@ -588,6 +661,7 @@ SDL_RWFromFile(const char *file, const char *mode)
     rwops->seek = windows_file_seek;
     rwops->read = windows_file_read;
     rwops->write = windows_file_write;
+    rwops->flush = windows_file_flush;
     rwops->close = windows_file_close;
     rwops->type = SDL_RWOPS_WINFILE;
 
@@ -626,6 +700,7 @@ SDL_RWFromFP(FILE * fp, SDL_bool autoclose)
         rwops->seek = stdio_seek;
         rwops->read = stdio_read;
         rwops->write = stdio_write;
+        rwops->flush = stdio_flush;
         rwops->close = stdio_close;
         rwops->hidden.stdio.fp = fp;
         rwops->hidden.stdio.autoclose = autoclose;
@@ -805,6 +880,12 @@ size_t
 SDL_RWwrite(SDL_RWops *context, const void *ptr, size_t size, size_t num)
 {
     return context->write(context, ptr, size, num);
+}
+
+SDL_bool
+SDL_RWflush(SDL_RWops *context)
+{
+    return context->flush(context);
 }
 
 int

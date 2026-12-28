@@ -80,7 +80,7 @@ public:
 	}
 
 	/** Determine whether the class contains a formula or a value. */
-	bool has_formula2() const { return formula2_; }
+	bool str_param_not_empty() const { return str_param_not_empty_; }
 
 	/** Determine whether the class contains a formula. */
 	bool has_formula() const { return !formula_.empty(); }
@@ -141,7 +141,7 @@ private:
 	 *
 	 * If the string is empty, there's no formula2.
 	 */
-	bool formula2_;
+	bool str_param_not_empty_;
 
 	/** If there's no formula it contains the value. */
 	T value_;
@@ -150,14 +150,14 @@ private:
 template<class T>
 tformula<T>::tformula(const std::string& str, const T value)
 	: formula_()
-	, formula2_(false)
+	, str_param_not_empty_(false)
 	, value_(value)
 {
 	if (str.empty()) {
 		return;
 	}
 
-	formula2_ = true;
+	str_param_not_empty_ = true;
 
 	if (str[0] == '(') {
 		formula_ = str;

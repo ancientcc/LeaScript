@@ -19,6 +19,9 @@ public:
 
 	std::string course_filename() const
 	{
+		if (!course_.valid()) {
+			return null_str;
+		}
 		const std::string wkocourse_dir = aplt_.wkocourse_dir(false);
 		return course_.build_course_filename(wkocourse_dir);
 	}

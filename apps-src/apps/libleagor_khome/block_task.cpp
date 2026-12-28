@@ -1482,7 +1482,7 @@ void tlua_block::write_khome_rsp()
 	// version_info rose_version("1.0.1-20240819"); // it must be reload during load_config
 
 	const std::string bundleid = aplt_.bundleid;
-	tsha1writer sha1file(khome_rsp_, nposm, std::bind(&did_write_rsp_khome, _1, bundleid, std::ref(game_config::rose_version), 
+	tsha1writer sha1file(khome_rsp_, nposm, false, std::bind(&did_write_rsp_khome, _1, bundleid, std::ref(game_config::rose_version), 
 		query_items_, query_positions_, cooking_positions_));
 	sha1file.write();
 }

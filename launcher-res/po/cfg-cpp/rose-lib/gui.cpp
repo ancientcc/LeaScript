@@ -106,6 +106,10 @@ _("OK");
 
 _("Open");
 
+_("Quick Copy");
+
+_("Quick Paste");
+
 _("Quit");
 
 _("Recognize");
@@ -136,7 +140,11 @@ _("Step operation");
 
 _("Step out");
 
+_("Tap blank area to collapse");
+
 _("Test");
+
+_("Undo");
 
 _("Upgrade");
 
@@ -156,9 +164,13 @@ _("object^Name");
 
 _("rose__aplt template");
 
+_("rose__cgfield template");
+
 _("rose__chat template");
 
 _("rose__chat_list template");
+
+_("rose__coach_exs template");
 
 _("rose__cswamp_login template");
 
@@ -171,6 +183,8 @@ _("rose__klink_base_scene template");
 _("rose__klink_env_var template");
 
 _("rose__progress_bar template");
+
+_("rose__ruser template");
 
 _("rose__statusbar template");
 

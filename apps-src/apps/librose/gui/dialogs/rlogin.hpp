@@ -110,7 +110,7 @@ class trcswamp_login
 public:
 	enum {LOGIN_LAYER, LOGOUT_LAYER};
 
-	trcswamp_login(net::truser& current_user);
+	trcswamp_login(net::tcwuser& current_user, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 	
 	void pre_show(twindow& window, tgrid& grid);
 	void set_login_layer();
@@ -134,7 +134,9 @@ private:
 	virtual void app_did_login_status_changed(bool login) = 0;
 
 protected:
-	net::truser& current_user_;
+	net::tcwuser& current_user_;
+	std::map<std::string, aplt::twkocourse_enroll>& enrolls_;
+	std::map<std::string, aplt::twkocourse>& wkocourses_;
 
 	tstack* login_stack_;
 	treport* username_type_report_;

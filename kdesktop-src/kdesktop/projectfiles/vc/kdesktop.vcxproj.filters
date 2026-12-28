@@ -1263,6 +1263,18 @@
     <ClCompile Include="..\..\kdesktop\gui\dialogs\wko_settings.cpp">
       <Filter>gui\dialogs</Filter>
     </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoachc.cpp">
+      <Filter>gui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoachp.cpp">
+      <Filter>gui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\kcoach.cpp">
+      <Filter>gui\dialogs</Filter>
+    </ClCompile>
+    <ClCompile Include="..\..\kdesktop\gui\dialogs\usermgr.cpp">
+      <Filter>gui\dialogs</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="..\..\kdesktop\ble2.hpp">
@@ -1680,6 +1692,18 @@
       <Filter>gui\dialogs</Filter>
     </ClInclude>
     <ClInclude Include="..\..\kdesktop\gui\dialogs\wko_settings.hpp">
+      <Filter>gui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoachc.hpp">
+      <Filter>gui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoachp.hpp">
+      <Filter>gui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\kcoach.hpp">
+      <Filter>gui\dialogs</Filter>
+    </ClInclude>
+    <ClInclude Include="..\..\kdesktop\gui\dialogs\usermgr.hpp">
       <Filter>gui\dialogs</Filter>
     </ClInclude>
   </ItemGroup>

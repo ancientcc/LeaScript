@@ -18,7 +18,7 @@ class mkscript_controller : public base_controller, public events::mouse_handler
 {
 public:
 	mkscript_controller(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, const config &app_cfg, CVideo& video,
-		int sdl_field_small_font_size, const std::string& saves_courseware_dir, std::string& wkoscript_dir);
+		int sdl_field_small_font_size, const std::string& saves_courseware_dir, const aplt::tapplet& working_aplt);
 	~mkscript_controller();
 
 	mkscript_display& gui() { return *gui_; }
@@ -380,7 +380,8 @@ private:
 	const int sdl_field_small_font_size_;
 	const std::string upload_path_;
 	const std::string download_path_;
-	std::string& wkoscript_dir_;
+	const aplt::tapplet& working_aplt_;
+	const std::string wkoscript_dir_;
 	mkscript_unit_map units_;
 	tmap map_;
 	const std::map<int, visio::tshape> shape_types_;

@@ -230,7 +230,7 @@ void SDL_IAP_SetCallback(IAPPurchaseCallback callback, void* userdata)
 		SDL_GetTicks(), SDL_ThreadID(), callback);
 
     // 将 C 函数指针包装为 Swift 闭包
-    [IAPManager.shared setPurchaseCallback:^(int status, NSString * _Nullable message, int transactionId) {
+    [IAPManager.shared setPurchaseCallback:^(int status, NSString * _Nullable message, int transactionId, NSString * _Nullable jws) {
         const char* msg = message ? [message UTF8String] : nullptr;
         const char* jwsStr = jws ? [jws UTF8String] : nullptr;
         // 把 jws 和 userdata 一起透传回 C++ 回调

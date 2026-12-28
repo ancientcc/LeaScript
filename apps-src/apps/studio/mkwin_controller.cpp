@@ -1068,7 +1068,10 @@ bool mkwin_controller::did_valid_id(const unit* u, bool show_error)
 		}
 
 	} else if (u->is_scroll_panel()) {
-		if (u->cell().widget.height == "0") {
+		if (u->cell().widget.height != "0") {
+			err = vgettext2("widget($widget) is scroll_panel, best height must be 0.", symbols);
+
+		} else {
 			// check grow_factor
 			const unit::tparent& parent = u->parent();
 			const unit::tchild& child = parent.u? parent.u->children()[parent.number]: top_;
@@ -1112,6 +1115,21 @@ bool mkwin_controller::did_valid_id(const unit* u, bool show_error)
 			}
 		}
 
+	} else if (u->is_track()) {
+		int scroll_count = 0;
+		const unit* temp = u->parent().u;
+		while (temp) {
+			if (temp->is_scroll()) {
+				scroll_count ++;
+				if (scroll_count == 2) {
+					err = vgettext2("widget($widget) is track, it's parent can have at most one scroll_container widget.", symbols);
+					break;
+				}
+			}
+
+			temp = temp->parent().u;
+		}
+
 	} else if (u->is_tree()) {
 		const std::vector<unit::tchild>& children = u->children();
 		VALIDATE(children.size() == 1, null_str); // now only one node type.
@@ -1136,7 +1154,9 @@ bool mkwin_controller::did_valid_id(const unit* u, bool show_error)
 		}
 	}
 
-	 if (err.empty() && u->cell().widget.mtwusc) {
+	if (!err.empty()) {
+
+	} else if (u->cell().widget.mtwusc) {
 		// must not set linked_group
 		if (!u->has_mtwusc()) {
 			err = vgettext2("widget($widget) set multiline, it's label_is_text must be yes.", symbols);
@@ -1188,6 +1208,30 @@ bool mkwin_controller::did_valid_id(const unit* u, bool show_error)
 			}
 		}
 
+	} else if (u->type() != unit::WINDOW) {
+		VALIDATE(!u->cell().widget.mtwusc, null_str);
+		VALIDATE(err.empty(), null_str);
+
+		// check grow_factor
+		const unit::tparent& parent = u->parent();
+		const unit::tchild& child = parent.u? parent.u->children()[parent.number]: top_;
+		const tpoint locate = child.locate_u(*u);
+		if (child.cols.size() > 1 && child.cols[locate.x]->cell().column.grow_factor == 0) {
+			// horizontal align must not use edge.
+			if (h_align == gui2::tgrid::HORIZONTAL_ALIGN_EDGE) {
+				// see: https://www.cswamp.com/post/242  2.1
+				err = vgettext2("widget($widget)'s parnet has mult-unit, and column.grow_factor == 0, it's horizontal align must not set edge.", symbols);
+			}
+		}
+		if (u->is_label() || u->is_button() || u->is_image() || u->is_text_box() || u->is_track()) {
+			if (child.rows.size() > 1 && child.rows[locate.y]->cell().row.grow_factor == 0) {
+				// horizontal align must not use edge.
+				if (v_align == gui2::tgrid::VERTICAL_ALIGN_EDGE) {
+					// see: https://www.cswamp.com/post/242  2.1
+					err = vgettext2("widget($widget)'s parnet has mult-unit, and row.grow_factor == 0, it's vertical align must not set edge.", symbols);
+				}
+			}
+		}
 	}
 
 	if (err.empty() && u->is_scroll()) {

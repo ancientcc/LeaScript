@@ -75,5 +75,44 @@ extern LIB3RDPARTY_DECL fnros_wml_exception s_fwml_exception;
 	} while(0)
 
 
+#define TCOOKIE3F_CHECK_OK		nposm
+struct DECLSPEC tcookie3f
+{
+	tcookie3f(uint64_t _u64)
+		: u64(_u64)
+	{
+		uint32_t lo32 = posix_lo32(u64);
+		uint32_t hi32 = posix_hi32(u64);
+
+		field = (short)posix_lo16(lo32);
+		type = (short)posix_hi16(lo32);
+
+		index = (short)posix_lo16(hi32);
+		int zero = (short)posix_hi16(hi32);
+		VALIDATE(zero == 0, null_str);
+	}
+
+	tcookie3f(int _index, int _type, int _field)
+		: index(_index)
+		, type(_type)
+		, field(_field)
+	{
+		VALIDATE(index >= 0 && type >= 0 && field >= 0, null_str);
+		u64 = posix_mku64(posix_mku32(field, type), posix_mku32(index, 0));
+	}
+
+	bool operator==(const tcookie3f& that) const
+	{
+		return index == that.index && type == that.type && field == that.field; 
+	}
+	bool operator!=(const tcookie3f& that) const { return !operator==(that); }
+
+	int index;
+	int type;
+	int field;
+
+	uint64_t u64;
+};
+
 #endif
 

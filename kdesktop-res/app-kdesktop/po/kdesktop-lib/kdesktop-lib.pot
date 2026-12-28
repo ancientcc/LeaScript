@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: kdesktop-lib\n"
-"POT-Creation-Date: 2026-10-28 11:36+0800\n"
+"POT-Creation-Date: 2026-12-28 14:45+0800\n"
 "PO-Revision-Date: 2016-01-03 20:34+0800\n"
 "Last-Translator: service <service@leagor.com>\n"
 "Language-Team: \n"
@@ -22,133 +22,256 @@ msgid "kdesktop"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:1
-msgid "(Video)User guide"
+msgid "(Overall exercise)"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:3
-msgid "(Video)Vlog example"
+msgid "(Video)User guide"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:5
-msgid "Action name"
+msgid "(Video)Vlog example"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:7
-msgid "Cancel"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:516
+msgid "+ Add 1 Set"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:9
-msgid "Date"
+msgid "+ New Plan"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:11
-msgid "Dbg"
+msgid "Action name"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:13
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:205
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1212
-msgid "Enter desktop"
+msgid "Basic Info & Training Goals"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:15
-msgid "Face cover"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1203
+msgid "Body parts (Multi-select)"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:17
-msgid "Finish caption"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:779
+msgid "Cancel"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:19
-msgid "Gateway"
+msgid "Date"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:21
-msgid "History data"
+msgid "Dbg"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:23
-msgid "IP addr"
+msgid "Edit"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:25
-msgid "Landmarks"
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:204
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1238
+msgid "Enter desktop"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:27
-msgid "On top"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:217
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:676
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1249
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1526
+msgid "Exercise Notes"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:29
-msgid "Poses"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:448
+msgid "Extract to template"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:31
-msgid "Progress"
+msgid "Face cover"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:33
-msgid "Repetition SFX"
+msgid "Finish caption"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:35
-msgid "Start caption"
+msgid "Gateway"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:37
-msgid "Subnet mask"
+msgid "History data"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:39
-msgid "Timer"
+msgid "IP addr"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:41
-msgid "Update"
+msgid "Landmarks"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:43
-msgid "Upgrade"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:214
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:750
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1195
+msgid "Muscle/Joint Pain"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:45
-msgid "Video on center"
+msgid "On top"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:47
-msgid "View"
+msgid "Open kCoach on startup"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:49
-msgid "Workout chart"
+msgid "Poses"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:51
-msgid "Workout name"
+msgid "Progress"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:53
-msgid "Workout settings"
+msgid "Quick Copy"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:55
-msgid "Workout summary"
+msgid "Quick Paste"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:57
-msgid "camera^Snapshot"
+msgid "Repetition SFX"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:59
-msgid "page^active"
+msgid "Save"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:61
-msgid "page^finish"
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:213
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:744
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1187
+msgid "Sleep Quality"
 msgstr ""
 
 #: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:63
+msgid "Start caption"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:65
+msgid "Subnet mask"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:67
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:218
+msgid "Summary Notes"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:69
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1211
+msgid "Target Muscle Groups (Multi-select)"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:71
+msgid "Timer"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:73
+msgid "Update"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:75
+msgid "Upgrade"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:77
+msgid "Video on center"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:79
+msgid "View"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:81
+msgid "View report in Health"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:83
+msgid "Workout chart"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:85
+msgid "Workout name"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:87
+msgid "Workout settings"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:89
+msgid "Workout summary"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:91
+msgid "camera^Snapshot"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:93
+msgid "kcoach help title"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:95
+msgid "kcoach^Archive Workout"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:97
+msgid "kcoach^Start Workout"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:99
+msgid "page^active"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:101
+msgid "page^finish"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:103
 msgid "page^start"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:105
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:221
+msgid "summary_note, homework"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:107
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:220
+msgid "summary_note, performance"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:109
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:219
+msgid "summary_note, status"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:111
+msgid "wko^Go to coaching"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:113
+msgid "wko^Go to plan"
+msgstr ""
+
+#: apps-res/app-kdesktop/po/cfg-cpp/kdesktop-lib/gui.cpp:115
+msgid "| Quick Input (Coaching)"
 msgstr ""
 
 #: apps-src/apps/kdesktop/game_config.cpp:26
@@ -213,6 +336,7 @@ msgid "$src ---> $dst"
 msgstr ""
 
 #: apps-src/apps/kdesktop/gui/dialogs/desktop.cpp:1563
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2995
 msgid "Delete"
 msgstr ""
 
@@ -222,142 +346,497 @@ msgstr ""
 msgid "Update IP"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:121
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:683
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:120
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:688
 msgid "home^rdp_layer"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:124
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:304
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:684
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:123
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:302
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:689
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:862
+#: apps-src/apps/kdesktop/gui/dialogs/usermgr.cpp:92
 msgid "home^apps_layer"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:127
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:126
 msgid "Event"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:130
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:129
 msgid "Me"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:185
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1207
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:184
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1233
 msgid "Landscape"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:185
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1207
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:184
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1233
 msgid "Portrait"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:201
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:200
 msgid "When switching mode, can select '$item'"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:206
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:205
 msgid "Applet"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:209
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:208
 msgid "If '$desktop', and connect fails, you may enter the '$store' in '$applet' and let connect to network. Then come back to this interface."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:230
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:229
 msgid "Single workout"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:259
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:258
 msgid "Install"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:271
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:270
 msgid "A maximum of $days days of logs can be stored, and no more than $max_logs logs can be stored"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:305
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:303
 msgid "workout help, $apps_layer"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:477
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:482
 msgid "Expires on $expire. Purchase time: $purchase, $price, Active time: $active."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:480
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:485
 msgid "Expires on $expire . Activated"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:484
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:489
 msgid "Expired (expiration time: $expire). Purchase time: $purchase, $price, Active time: $active."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:493
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:498
 msgid "Not activated. $purchase, $price"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:495
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:500
 msgid "Not activated. $force_active, $first_day"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:688
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:693
 msgid "scene_list remark $rdp_layer, $apps_layer, $import_cfg"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:820
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:715
+msgid "wko^kcoach help guide"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:833
 msgid "wkocourse^Delete enroll"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:822
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:835
 msgid "wkocourse^Cannot delete enroll"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:825
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:839
 msgid "wkocourse^View enroll details"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:839
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:875
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:857
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:901
 msgid "wkocourse^Enroll"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1078
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1104
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:729
 msgid "Course"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1143
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1265
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1169
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1291
 msgid "$driver not installed."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1262
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1288
 msgid "$driver installed: $aplt"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1284
+#: apps-src/apps/kdesktop/gui/dialogs/home.cpp:1310
 msgid "Please go to the store and download '$name' first."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:54
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:130
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2628
+msgid "$weight kg"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:138
+msgid "Step: $val"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:191
+msgid "Confirm undo?"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:192
+msgid "Confirm delete?"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:193
+msgid "Manage chips"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:194
+msgid "Finish editing"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:195
+msgid "kcoach^Save"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:196
+msgid "Changes will auto-save"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:206
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:774
+msgid "Warm-up & Activation"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:207
+msgid "wko^exs_title, workout"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:208
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:780
+msgid "Cardio & Stretch"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:215
+msgid "Body part"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:216
+msgid "Muscles"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:399
+msgid "kcoach^plan_layer"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:403
+msgid "kcoach^status_layer"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:407
+msgid "kcoach^prep_layer"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:409
+msgid "kcoach^workout_layer"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:411
+msgid "kcoach^summary_layer"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:481
+msgid "No completed sets"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:516
+msgid "+ Add 1 Set (Exceeds Plan)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:631
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2788
+msgid "wko^$count sets"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:739
+msgid "wko^Lesson $lesson"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:777
+msgid "exercise^Workout"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:799
+msgid "Overall Summary"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:851
+msgid "Data snapshot"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:863
+msgid "Return \"$apps_layer\""
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:867
+msgid "Save data snapshot"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:936
+msgid "No $role selected"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:937
+msgid "wko^Tap to select a $role"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1023
+msgid "No $role available. Please add a $role or enable the $role role in Profiles."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1068
+msgid "Set $NO: $desc"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1070
+msgid "Wait finish: Set $NO $desc"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1655
+msgid "Adding this tag will exceed the character limit."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1685
+msgid "wko^Add $name chip"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1773
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2136
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:660
+#: apps-src/apps/kdesktop/gui/dialogs/scan.cpp:806
+#: apps-src/apps/kdesktop/gui/dialogs/wko_settings.cpp:230
+msgid "OK"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1949
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:1977
+msgid "erase a chip, do erase $label in val?"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2121
+msgid "wko^Edit $name value"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2217
+msgid "Clipboard is empty"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2226
+msgid "Clipboard is empty, nothing to paste"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2229
+msgid "The content is the same, do not paste."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2239
+msgid "Overwrite current content?"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2250
+msgid "Pasted and overwritten"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2306
+msgid "Copied to clipboard"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2422
+msgid "wko^please click start_workout first"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2506
+msgid "Unsaved changes in this set. If you $action now, your changes will be lost."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2510
+msgid "Discard and $action"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2510
+msgid "Continue Editing"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2532
+msgid "Finish this set (Saves as Set $actual)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2544
+msgid "Recorded Set $actual ($sec)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2651
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2022
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2211
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2440
+msgid "$count reps"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2675
+msgid "$count seconds"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2816
+msgid "New name: $name"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:2821
+msgid "[Removed from Exercise Library]"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3069
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:923
+msgid "Expand history"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3069
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:923
+msgid "Fold history"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3120
+msgid "Undo"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3228
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:436
+msgid "Switch"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3353
+msgid "In Progress: Set $actual ($total sets planned)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3358
+msgid "Editing: Set $NO"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3376
+msgid "All sets completed ($total/$total)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3388
+msgid "Weight(kg)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3400
+msgid "Repition(reps)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3410
+msgid "Duration(second)"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoach.cpp:3424
+msgid "Add 1 Set"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:513
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:250
+msgid "No Course Linked"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:528
+msgid "Empty"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:559
+msgid "wko^kcoach select coruse, but no courses available."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:626
+msgid "wko^Edit lesson"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:636
+msgid "wko^set lesson remark, $min, $max"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:752
+msgid "wko^Do you want to start workout?"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:776
+msgid "wko^Do you want to finish workout? $hours"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:777
+msgid "Archive"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:779
+msgid "Confirm $action"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:826
+msgid "wko^Workout in progress... Use bottom nav to continue"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:829
+msgid "wko^Session Complete"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:848
+msgid "This workout was successfully archived on $time"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:939
+msgid "wko^Use Split Tags"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:942
+msgid "wko^Edit as Paragraph"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachc.cpp:978
+msgid "wko^The current text will be replaced by tags in split mode."
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:186
+msgid "wko^cannot enter plan_3workouts"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:341
+msgid "Contains $count exercises"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:517
+msgid "wko^extract to template, archived warning"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/kcoachp.cpp:548
+msgid "Plan"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:56
 msgid "At least $count more."
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:60
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:62
 msgid "Will keepalive automatically after $elapse"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:68
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:70
 msgid "Device is not logged on to the server, will login automatically after $elapse"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:70
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:72
 msgid "Device is not logged on to the server"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:145
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:147
 msgid "Keepalive"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:155
+#: apps-src/apps/kdesktop/gui/dialogs/keepalive.cpp:157
 msgid "Get event"
 msgstr ""
 
@@ -389,56 +868,50 @@ msgstr ""
 msgid "Starting Camera"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2015
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2204
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2017
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2206
 msgid "$count days"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2015
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2204
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2017
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2206
 msgid "Total check-ins"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2017
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2206
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2019
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2208
 msgid "$count times"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2017
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2206
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2019
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2208
 msgid "Total workouts"
-msgstr ""
-
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2020
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2209
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2438
-msgid "$count reps"
-msgstr ""
-
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2020
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2209
-msgid "Total reps"
 msgstr ""
 
 #: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2022
 #: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2211
+msgid "Total reps"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2024
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2213
 msgid "Total duration"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2026
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2217
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2028
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2219
 msgid "Last check-in"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2153
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2155
 msgid "Duration $time"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2354
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2356
 msgid "vlog rec toast"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2432
+#: apps-src/apps/kdesktop/gui/dialogs/rdcamera.cpp:2434
 msgid "time^s"
 msgstr ""
 
@@ -554,11 +1027,6 @@ msgstr ""
 msgid "If not modified, the password is $password"
 msgstr ""
 
-#: apps-src/apps/kdesktop/gui/dialogs/scan.cpp:806
-#: apps-src/apps/kdesktop/gui/dialogs/wko_settings.cpp:230
-msgid "OK"
-msgstr ""
-
 #: apps-src/apps/kdesktop/gui/dialogs/scan.cpp:846
 msgid "Scan will stop after $elapse"
 msgstr ""
@@ -583,6 +1051,14 @@ msgstr ""
 msgid "Do you want to delete SSID: $ssid? Once deleted, the password needs to be re-entered when connecting again"
 msgstr ""
 
+#: apps-src/apps/kdesktop/gui/dialogs/usermgr.cpp:53
+msgid "kdesktop's usermgr remark"
+msgstr ""
+
+#: apps-src/apps/kdesktop/gui/dialogs/usermgr.cpp:316
+msgid "Have unsaved changes, and cannot save. Do you want to keep exiting without saving?"
+msgstr ""
+
 #: apps-src/apps/kdesktop/gui/dialogs/wko_settings.cpp:41
 msgid "Vlog"
 msgstr ""
@@ -603,47 +1079,67 @@ msgstr ""
 msgid "Edit $name text"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:443
+#: apps-src/apps/kdesktop/main.cpp:481
 msgid "Scale to screen"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:444
+#: apps-src/apps/kdesktop/main.cpp:482
 msgid "Keep aspect ratio"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:445
+#: apps-src/apps/kdesktop/main.cpp:483
 msgid "Partial"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:672
+#: apps-src/apps/kdesktop/main.cpp:490
+msgid "wko^Plan mode"
+msgstr ""
+
+#: apps-src/apps/kdesktop/main.cpp:492
+msgid "wko^Coach mode"
+msgstr ""
+
+#: apps-src/apps/kdesktop/main.cpp:624
+msgid "In-app purchase failed."
+msgstr ""
+
+#: apps-src/apps/kdesktop/main.cpp:626
+msgid "The user canceled the payment."
+msgstr ""
+
+#: apps-src/apps/kdesktop/main.cpp:784
 msgid "A base task is running. Do you want to stop the task and enter '$module'?"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:674
+#: apps-src/apps/kdesktop/main.cpp:786
 msgid "To enter $module, stop the base task"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:861
+#: apps-src/apps/kdesktop/main.cpp:973
 msgid "$driver failed to create slot. Navigate to '$center' to check the cause."
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:1014
+#: apps-src/apps/kdesktop/main.cpp:1222
+msgid "posture_fix_30days's title"
+msgstr ""
+
+#: apps-src/apps/kdesktop/main.cpp:1353
 msgid "Base node not started"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:1018
+#: apps-src/apps/kdesktop/main.cpp:1357
 msgid "Base is in moveable mode"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:1023
+#: apps-src/apps/kdesktop/main.cpp:1362
 msgid "A background task using the camera is currently running"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:1049
+#: apps-src/apps/kdesktop/main.cpp:1388
 msgid "No scenes available to suspend"
 msgstr ""
 
-#: apps-src/apps/kdesktop/main.cpp:1062
+#: apps-src/apps/kdesktop/main.cpp:1401
 msgid "Unable to start scene"
 msgstr ""
 

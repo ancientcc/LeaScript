@@ -223,13 +223,33 @@ function aplt_leagor_khomelua__home.click_course_purchase(widget)
 	local enroll = var.wkocourse_enrolls_:find(id2);
 	-- 'not enroll' or 'is_expired'
 
-	local err_msg = rose.wkocourse_purchase(aplt.bundleid, wkocourse["id"], wkocourse["price"]);
-	if (#err_msg == 0) then
-		this.reload_wkocourse_enrolls_metadata();
-		this.update_course_ui();
+	local retbool, finished= rose.wkocourse_purchase("aplt_leagor_khomelua__home", aplt.bundleid, wkocourse["id"], 
+		wkocourse["total_days"], wkocourse["grace_period_days"], wkocourse["price"]);
+
+	-- rose.cpp_breakpoint();
+
+	if (retbool) then
+		-- assert(#err_msg == 0);
+		if (finished) then
+			this.reload_wkocourse_enrolls_metadata();
+			this.update_course_ui();
+		end
 	else
-		gui2.show_message(nil, err_msg);
+		assert(not finished);
+		-- if (#err_msg ~= 0) then
+		--	gui2.show_message(nil, err_msg);
+		-- end
 	end
+end
+
+function aplt_leagor_khomelua__home.did_purchase_wkocourse_finished()
+	local aplt = aplt_leagor_khomelua;
+	local this = aplt_leagor_khomelua__home;
+
+	-- rose.cpp_breakpoint();
+
+	this.reload_wkocourse_enrolls_metadata();
+	this.update_course_ui();
 end
 
 function aplt_leagor_khomelua__home.update_course_ui()

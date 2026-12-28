@@ -45,6 +45,12 @@ public:
 	/** Inherited from tcontrol. */
 	bool disable_click_dismiss() const { return false; }
 
+	/** Set the text_changed callback. */
+	void set_did_label_changed(const std::function<void (tcontrol& widget)>& did)
+	{
+		did_label_changed_ = did;
+	}
+
 private:
 
 	/**

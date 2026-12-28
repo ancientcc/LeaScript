@@ -195,7 +195,7 @@ size_t SDL_ReadSerialPort(SDL_handle h, void* ptr, size_t size)
 
 
 	DWORD read_byte;
-	BOOL ok = ReadFile(h, ptr, size, &read_byte, NULL);
+	BOOL ok = ReadFile(h, ptr, (DWORD)size, &read_byte, NULL);
 	if (!ok) {
 		read_byte = 0;
 	}
@@ -214,7 +214,7 @@ size_t SDL_WriteSerialPort(SDL_handle h, const void* ptr, size_t size)
 	PurgeComm(h, PURGE_RXCLEAR | PURGE_TXCLEAR);
 
 	DWORD write_byte = 0;
-	BOOL ok = WriteFile(h, ptr, size, &write_byte, NULL);
+	BOOL ok = WriteFile(h, ptr, (DWORD)size, &write_byte, NULL);
 	if (!ok) {
 		write_byte = 0;
 	}
@@ -460,7 +460,7 @@ void SDL_IAP_Purchase(const char* productID, int transactionId)
 {
 	SDL_Log("%u tid(%" PRId64 ") SDL_IAP_Purchase(productID: %s, transactionId: %i)", 
 		SDL_GetTicks(), SDL_ThreadID(), productID, transactionId);
-	IAP_callback(1, productID, transactionId, "transaction.jwsRepresentation", IAP_userdata);
+	// IAP_callback(SDL_IAP_RESULT_OK, productID, transactionId, "transaction.jwsRepresentation", IAP_userdata);
 }
 
 void SDL_IAP_Restore(void)

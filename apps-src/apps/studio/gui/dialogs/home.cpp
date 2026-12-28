@@ -853,7 +853,7 @@ bool thome::generate_aplt_rsp(const std::string& lua_bundleid, const version_inf
 	uint32_t version = SDL_FOURCC(0, aplt_version.major_version(), aplt_version.minor_version(), aplt_version.revision_level());
 	uint32_t build_date = utils::to_uint32(aplt_version.special_version());
 	const std::string bundleid = utils::replace_all(lua_bundleid, "_", ".");
-	tsha1writer sha1file(aplt_rsp, nposm, std::bind(&did_write_rsp_applet, _1, bundleid, std::ref(game_config::rose_version), version, build_date, temp_zip));
+	tsha1writer sha1file(aplt_rsp, nposm, false, std::bind(&did_write_rsp_applet, _1, bundleid, std::ref(game_config::rose_version), version, build_date, temp_zip));
 	sha1file.write();
 
 	// SDL_DeleteFiles(temp_zip.c_str());
@@ -892,7 +892,7 @@ bool thome::generate_app_rsp(const tapp_copier& copier, const version_info& app_
 
 	uint32_t version = SDL_FOURCC(0, app_version.major_version(), app_version.minor_version(), app_version.revision_level());
 	uint32_t build_date = utils::to_uint32(app_version.special_version());
-	tsha1writer sha1file(app_rsp, nposm, std::bind(&did_write_rsp_apk, _1, copier.bundle_id.id(), std::ref(game_config::rose_version), version, build_date, apkfile));
+	tsha1writer sha1file(app_rsp, nposm, false, std::bind(&did_write_rsp_apk, _1, copier.bundle_id.id(), std::ref(game_config::rose_version), version, build_date, apkfile));
 	sha1file.write();
 
 	{

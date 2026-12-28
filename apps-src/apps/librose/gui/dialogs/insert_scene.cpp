@@ -68,7 +68,7 @@ void tinsert_scene::pre_show()
 	task_widget_->set_label(label);
 
 	input_vars_widget_ = find_widget<tlabel>(window_, "input_vars", false, true);
-	// input_vars_widget_->set_border("label12_f2");
+	// input_vars_widget_->set_border("bg_12_f2f2f7");
 
 	name_widget_ = find_widget<tlabel>(window_, "name", false, true);
 

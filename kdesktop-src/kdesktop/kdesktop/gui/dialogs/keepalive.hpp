@@ -8,6 +8,8 @@
 class tbase_driver_core;
 
 namespace aplt {
+class twkocourse;
+class twkocourse_enroll;
 class twkoevent;
 }
 
@@ -21,7 +23,7 @@ class tkeepalive
 public:
 	enum {MSG_UPDATE_APP = tdialog::POST_MSG_MIN_APP, POST_MSG_BASECLASS};
 
-	explicit tkeepalive(const tbase_driver_core& base_driver);
+	tkeepalive(const tbase_driver_core& base_driver, std::map<std::string, aplt::twkocourse_enroll>& enrolls, std::map<std::string, aplt::twkocourse>& wkocourses);
 
 	void pre_show(twindow& window, tlabel& status_widget);
 
@@ -41,6 +43,8 @@ private:
 
 protected:
 	const tbase_driver_core& base_driver_;
+	std::map<std::string, aplt::twkocourse_enroll>& enrolls_;
+	std::map<std::string, aplt::twkocourse>& wkocourses_;
 	tlabel* status_widget_;
 	ttimer time_timer_;
 	const int relogin_interval_;

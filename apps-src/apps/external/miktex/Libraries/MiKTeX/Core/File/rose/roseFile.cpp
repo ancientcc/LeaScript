@@ -482,7 +482,7 @@ void File::Move(const PathName& source, const PathName& dest, FileMoveOptionSet 
 
 void File::Copy(const PathName& source, const PathName& dest, FileCopyOptionSet options)
 {
-    if (!SDL_CopyFiles(source.ToString().c_str(), dest.ToString().c_str())) {
+    if (!SDL_CopyFiles(source.ToString().c_str(), dest.ToString().c_str(), SDL_FALSE)) {
         return;
     }
 

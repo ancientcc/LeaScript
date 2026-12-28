@@ -363,7 +363,7 @@ void taction_lib2::reload_action_list(tlistbox& list)
 				&tmkcourse::longpress_widget, this,
 				_4, _5, std::ref(row)), gui2::event::tdispatcher::back_post_child);
 
-		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("label12_f2");
+		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("bg_12_f2f2f7");
 */
 		line_at ++;
 	}

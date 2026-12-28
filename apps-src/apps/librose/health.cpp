@@ -372,13 +372,13 @@ void thealth::upgrade_health_file(const std::string& filename)
 
 	// 1.2 save, use new thealth_header
 	int backup_type = nposm;
-	tsha1writer writer(filename, backup_type, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(h_)));
+	tsha1writer writer(filename, backup_type, false, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(h_)));
 	writer.write();
 }
 
-thealth::thealth(const std::string& launcher_user_dir)
-	: launcher_user_dir_(launcher_user_dir)
-	, me_health_dir_(game_config::preferences_dir + "/saves/health")
+thealth::thealth()
+	: me_health_dir_(game_config::preferences_dir + "/saves/health")
+	, fans_dir_(game_config::preferences_dir + "/saves/fans")
 	, curr_health_dir_(me_health_dir_)
 	, slash_health_("/health")
 	, max_save_days_(30)
@@ -1028,7 +1028,7 @@ twko_tlv_history_C thealth::get_wko_tlv_history(bool force_me, int64_t start_of_
 	// if don't 'set to 0', old'@id is 'lea_plank_cobraflow', new @id is 'lea_plank', will resul to keep 'lea_plank_cobraflow'.
 
 	// 'static_assert' is assert when compile.
-	static_assert(sizeof(twko_tlv_history_C) - offsetof(twko_tlv_history_C, id) == 204,
+	static_assert(sizeof(twko_tlv_history_C) - offsetof(twko_tlv_history_C, id) == 460,
               "non-history area size changed, check memset range!");
 
 	// Clear the non-history area (id, aplt, final_state_at, comment, reserved5).
@@ -1060,7 +1060,7 @@ bool thealth::migrate_health_dat_for_history(const std::string& filename) const
 {
 	VALIDATE(false, null_str);
 	bool is_bak = false;
-	int64_t t = start_of_file_day_from_filename(utils::extract_file(filename), &is_bak);
+	int64_t t = start_of_file_day_from_filename(utils::extract_file(filename), health_type_dat, &is_bak);
 	if (t == nposm || is_bak) {
 		return false;
 	}
@@ -1100,7 +1100,7 @@ bool thealth::migrate_health_dat_for_history(const std::string& filename) const
 
 		// Allow later workout on the same day to use it.
 		int backup_type = nposm;
-		tsha1writer writer(filename, backup_type, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
+		tsha1writer writer(filename, backup_type, false, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
 		writer.write();
 	}
 
@@ -1113,15 +1113,12 @@ std::string thealth::wkorevise_import(const twkorevise& revise) const
 
 	std::string revise_id2 = utils::join_app_prefix_id(revise.aplt, revise.id);
 
-	aplt::thealth::thealth_result result;
-	thealth_result2 result2;
-
 	bool force_me = true;
 	VALIDATE(force_me, null_str);
 	std::string err_msg;
 
-	if (revise.obj_type == twkorevise::objtype_health_dat) {
-		std::string fans_dir = launcher_user_dir_ + "/__fans";
+	if (revise.op_type == twkorevise::optype_upload_health_dat) {
+		const std::string& fans_dir = fans_dir_;
 		std::string uid_dir = fans_dir + "/11112__ancientcc";
 		SDL_MakeDirectory(uid_dir.c_str());
 
@@ -1130,12 +1127,22 @@ std::string thealth::wkorevise_import(const twkorevise& revise) const
 		if (!SDL_IsFile(src.c_str())) {
 			return _("Cannot load healxxxxxx.dat.");
 		}
-		SDL_CopyFiles(src.c_str(), dest.c_str());
+		SDL_CopyFiles(src.c_str(), dest.c_str(), SDL_FALSE);
 		return null_str;
 	}
 
-	VALIDATE(revise.obj_type == twkorevise::objtype_wkoscript, null_str);
-	load_health_dat(force_me, revise.ts, result);
+	VALIDATE(revise.op_type == twkorevise::optype_comment, null_str);
+	err_msg = do_question_or_comment(false, revise.ts, revise_id2, revise.msg);
+	return err_msg;
+}
+
+std::string thealth::do_question_or_comment(bool is_question, int64_t revise_ts, const std::string& revise_id2, const std::string& revise_msg) const
+{
+	aplt::thealth::thealth_result result;
+	thealth_result2 result2;
+
+	bool force_me = true;
+	load_health_dat(force_me, revise_ts, result);
 	if (!result.valid()) {
 		return _("Cannot load healxxxxxx.dat.");
 	}
@@ -1146,7 +1153,7 @@ std::string thealth::wkorevise_import(const twkorevise& revise) const
 	for (int workout_at = 0; retbool && workout_at < (int)result2.workouts.size(); workout_at ++) {
 		const aplt::thealth::tworkout_result2& workout = result2.workouts[workout_at];
 		int64_t ts = workout.start_of_today + workout.start_s;
-		if (revise.ts != ts) {
+		if (revise_ts != ts) {
 			continue;
 		}
 			
@@ -1163,26 +1170,27 @@ std::string thealth::wkorevise_import(const twkorevise& revise) const
 
 	bool dirty = false;
 
-	if (revise.op_type == twkorevise::optype_comment) {
-		int offset = nposm;
-		find_wko_history(result, hit_workout->start_s, &offset);
-		if (offset != nposm) {
-			VALIDATE(offset < result.workout_tlvs.vsize, null_str);
-			uint8_t* ptr = result.workout_tlvs.data + offset;
+	int offset = nposm;
+	find_wko_history(result, hit_workout->start_s, &offset);
+	if (offset != nposm) {
+		VALIDATE(offset < result.workout_tlvs.vsize, null_str);
+		uint8_t* ptr = result.workout_tlvs.data + offset;
 				
-			twko_tlv_history_C* hist = (twko_tlv_history_C*)ptr;
-			memset(hist->comment, 0, sizeof(hist->comment));
-			std::string msg = utils::truncate_to_max_bytes2(revise.msg, WKO_MAX_COMMENTBYTES, false);
-			memcpy(hist->comment, msg.c_str(), msg.size());
+		twko_tlv_history_C* hist = (twko_tlv_history_C*)ptr;
+		int arr_bytes = is_question? sizeof(hist->question): sizeof(hist->comment);
+		char* dstptr = is_question? hist->question: hist->comment;
 
-			dirty = true;
-		}
+		memset(dstptr, 0, arr_bytes);
+		std::string msg = utils::truncate_to_max_bytes2(revise_msg, arr_bytes - 1, false);
+		memcpy(dstptr, msg.c_str(), msg.size());
+
+		dirty = true;
 	}
 
 	if (dirty) {
 		const std::string filename = health_dat_filename(force_me, hit_workout->start_of_today);
 		int backup_type = nposm;
-		tsha1writer writer(filename, backup_type, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
+		tsha1writer writer(filename, backup_type, false, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
 		writer.write();
 
 	} else {
@@ -1295,7 +1303,7 @@ void thealth::write_health_dat()
 	VALIDATE(health_dat_dirty_, null_str);
 	VALIDATE(h_.start_of_today > 0, null_str);
 
-	tsha1writer writer(health_dat_filename(true, h_.start_of_today), backup_type_, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(h_)));
+	tsha1writer writer(health_dat_filename(true, h_.start_of_today), backup_type_, false, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(h_)));
 
 	writer.write();
 
@@ -1457,7 +1465,7 @@ bool thealth::move_unzip_workout_to_zip(thealth_result& result) const
 
 	} else {
 		std::string filename = health_dat_filename(true, result.start_of_today);
-		tsha1writer writer(filename, backup_type_, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
+		tsha1writer writer(filename, backup_type_, false, std::bind(&thealth::did_write_health_dat, this, _1, std::ref(result)));
 		writer.write();
 	}
 	return true;
@@ -2189,6 +2197,7 @@ bool thealth::health_result_to_result2(const thealth_result& result, thealth_res
 
 			workout.id.assign(workout.history.id, SDL_strlen(workout.history.id));
 			workout.aplt.assign(workout.history.aplt, SDL_strlen(workout.history.aplt));
+			workout.question = utils::truncate_to_max_bytes(workout.history.question, nposm, WKO_MAX_QUESTIONBYTES);
 			workout.comment = utils::truncate_to_max_bytes(workout.history.comment, nposm, WKO_MAX_COMMENTBYTES);
 
 		} else {

@@ -18,326 +18,16 @@
 #include "font.hpp"
 #include "game_config.hpp"
 
-#include "rapidcsv/rapidcsv.h"
-
 using namespace std::placeholders;
 
-extern std::string handle_browse_file(bool read_only, const std::string& _title, const std::string& ext_name);
-extern std::string handle_browse_file2(bool wkoscript, bool read_only, const std::string& title, bool set_pref);
-extern bool is_valid_wkoscript_or_wkocoruse_path(bool wkoscript, const std::string& path);
+extern std::string csv_get_header_str(const std::string& col0, const version_info& ver);
+extern std::string csv_get_help_str(const std::string& col0);
 
-bool evaluate_coruse_meta(aplt::twkocourse& course, int fid, const std::string& value)
-{
-	if (fid == aplt::twkocourse::fid_description) {
-		course.description = value;
+extern std::string handle_browse_file(const std::string& working_dir, bool read_only, const std::string& _title, const std::string& ext_name);
+extern std::string handle_browse_file2(const aplt::tapplet& working_aplt, bool wkoscript, bool read_only, const std::string& title, bool set_pref);
+extern bool is_same_full_path(const std::string& full_path1, const std::string full_path2);
 
-	} else if (fid == aplt::twkocourse::fid_reference) {
-		course.reference = value;
-
-	} else if (fid == aplt::twkocourse::fid_author) {
-		course.author = value;
-
-	} else if (fid == aplt::twkocourse::fid_total_days) {
-		course.total_days = utils::to_int(value);
-
-	} else if (fid == aplt::twkocourse::fid_grace_period_days) {
-		course.grace_period_days = utils::to_int(value);
-
-	} else if (fid == aplt::twkocourse::fid_price) {
-		course.price = utils::to_int(value);
-
-	} else if (fid == aplt::twkocourse::fid_currency) {
-		course.currency = value;
-
-	} else if (fid == aplt::twkocourse::fid_prerequisite) {
-		course.prerequisite = value;
-
-	} else {
-		VALIDATE(false, null_str);
-	}
-	return true;
-}
-
-bool parse_course_csv(const std::string& csv_file, std::vector<aplt::twkoscript>& scripts, aplt::twkocourse& course)
-{
-	scripts.clear();
-	course.clear();
-
-	std::string csv_str;
-	{
-		tfile file(csv_file, GENERIC_READ, OPEN_EXISTING);
-		if (!file.valid()) {
-			return false;
-		}
-		int fsize = file.read_2_data();
-		if (fsize == 0) {
-			return false;
-		}
-		csv_str.assign(file.data, fsize);
-	}
-
-	struct tcsvaction
-	{
-		tcsvaction(int min_state_duration_s, const std::string& tpl2_id, int max_count)
-			: min_state_duration_s(min_state_duration_s)
-			, tpl2_id(tpl2_id)
-			, max_count(max_count)
-		{
-			VALIDATE(min_state_duration_s == nposm || min_state_duration_s > 0, null_str);
-			VALIDATE(aplt::action_tpl2s.count(tpl2_id) != 0, null_str);
-			VALIDATE(max_count > 0, null_str);
-		}
-
-		int min_state_duration_s;
-		std::string tpl2_id;
-		int max_count;
-	};
-
-	struct tcsvworkout
-	{
-		tcsvworkout(const std::string& id, const std::string& title)
-			: id(id)
-			, title(title)
-		{}
-
-		std::string id;
-		std::string title;
-
-		std::vector<tcsvaction> actions;
-	};
-
-	std::map<std::string, tcsvworkout> csvworkouts;
-
-	int fids[] = {aplt::twkocourse::fid_description,  aplt::twkocourse::fid_reference,
-		aplt::twkocourse::fid_author,
-		aplt::twkocourse::fid_total_days, aplt::twkocourse::fid_grace_period_days,
-		aplt::twkocourse::fid_price, aplt::twkocourse::fid_currency, 
-		aplt::twkocourse::fid_prerequisite
-	};
-	int NUM = sizeof(fids) / sizeof(fids[0]);
-	std::map<std::string, int> course_metas;
-	for (int at = 0; at < NUM; at ++) {
-		int fid = fids[at];
-		const std::string name = aplt::twkocourse::get_field_str(aplt::twkocourse::typeid_course, fid);
-		course_metas.insert(std::make_pair(name, fid));
-	}
-	std::set<int> existed_meta_fid;
-
-    try {
-		std::stringstream sstream(csv_str);
-
-        // 1. Configure parsing parameters.
-		// Set to -1 to indicate that the first row is not treated as a fixed header but as a regular data row.
-        rapidcsv::LabelParams labelParams(-1);
-		// The delimiter is a comma, and true means automatically trimming leading and trailing spaces from cells (very important!).
-        rapidcsv::SeparatorParams separatorParams(',', true);
-        rapidcsv::Document doc(sstream, labelParams, separatorParams);
-
-        size_t rowCount = doc.GetRowCount();
-        // SDL_Log("total row count: %i", (int)rowCount);
-
-        // 2. Iterate through all rows.
-        for (size_t i = 0; i < rowCount; ++i) {
-            // Get all columns of the current row. Note: if a row does not end with a comma, the vector length here may be shorter.
-            std::vector<std::string> row = doc.GetRow<std::string>(i);
-            
-            if (row.empty()) {
-				continue; // Skip empty lines.
-			}
-
-            std::string type = row[0]; // First column: Type (Workout, Meta, Day)
-
-            // 3. Process by 'type' classification.
-			std::vector<std::string> v_str;
-            if (type == "Workout") {
-                // SDL_Log("--- found [Workout] ---");
-                // To be safe, check the number of columns.
-                if (row.size() >= 3) {
-                    std::string id = row[1];
-                    std::string name = row[2];
-                    // SDL_Log("ID: %s, name: %s", id.c_str(), name.c_str());
-                    
-					if (id.empty()) {
-						return false;
-					}
-					if (name.empty()) {
-						return false;
-					}
-					if (csvworkouts.count(id) != 0) {
-						return false;
-					}
-					std::pair<std::map<std::string, tcsvworkout>::iterator, bool> ins = csvworkouts.insert(std::make_pair(id, tcsvworkout(id, name)));		
-					tcsvworkout& csvworkout = ins.first->second;
-
-                    // Parse actions (starting from the 4th column, in groups of 3 columns: Ref_Item, Ref_Param, Ref_Note)
-                    for (size_t col = 3; col < row.size(); col += 3) {
-                        std::string item = row[col];
-                        if (item.empty()) {
-							// If the action column is empty, it means all actions for this exercise have been parsed.
-							break;
-						}
-
-                        std::string param = (col + 1 < row.size()) ? row[col + 1] : "";
-                        std::string note  = (col + 2 < row.size()) ? row[col + 2] : "";
-                        // SDL_Log("item: %s, param: %s, note: %s", item.c_str(), param.c_str(), note.c_str());
-						v_str = utils::split(item, '/');
-						std::string tpl2_id = v_str.back();
-						if (aplt::action_tpl2s.count(tpl2_id) == 0) {
-							return false;
-						}
-						const aplt::taction_tpl2& tpl2 = aplt::action_tpl2s.find(tpl2_id)->second;
-						if (csvworkout.actions.empty()) {
-							if (!tpl2.is_setup) {
-								return false;
-							}
-						} else if (tpl2.is_setup) {
-							return false;
-						}
-						int max_count = utils::to_int(param);
-						if (max_count <= 0) {
-							return false;
-						}
-						int min_state_duration_s = nposm;
-						if (!note.empty()) {
-							min_state_duration_s = utils::to_int(note);
-						}
-						if (min_state_duration_s != nposm && min_state_duration_s <= 0) {
-							return false;
-						}
-						if (min_state_duration_s != nposm && csvworkout.actions.size() < 2) {
-							// 0: setup, 1: first pose state
-							return false;
-						}
-						csvworkout.actions.push_back(tcsvaction(min_state_duration_s, tpl2_id, max_count));
-                    }
-                }
-            } else if (type == "Meta") {
-                // SDL_Log("--- found [Meta] ---");
-				if (course.id.empty()) {
-					// Note: The first row Meta is special; both ID and Name have values.
-					if (row.size() >= 3) {
-						course.id = row[1];
-						course.title = row[2];
-					}
-					if (course.id.empty()) {
-						return false;
-					}
-					if (course.title.empty()) {
-						return false;
-					}
-
-				} else if (row.size() >= 4) {
-                    // For the subsequent Meta rows, the Key is in the third column (index 2), and the Value is in the fourth column (index 3).
-                    if (!row[2].empty()) {
-                        std::string key = row[2];
-                        std::string value = row[3];
-                        // SDL_Log("key: %s = %s", key.c_str(), value.c_str());
-						if (course_metas.count(key) == 0) {
-							return false;
-						}
-						int fid = course_metas.find(key)->second;
-						if (existed_meta_fid.count(fid) != 0) {
-							return false;
-						}
-						existed_meta_fid.insert(fid);
-						bool ret = evaluate_coruse_meta(course, fid, value);
-						if (!ret) {
-							return false;
-						}
-						if (fid == aplt::twkocourse::fid_total_days) {
-							VALIDATE(course.days.empty(), null_str);
-							course.days.resize(course.total_days);
-						}
-                    }
-                }
-            } 
-            else if (type == "Day") {
-                // SDL_Log("--- found [Day] ---");
-                if (row.size() >= 3) {
-                    std::string day_str = row[1];
-                    std::string title = row[2];
-                    // SDL_Log("Day %s: title: %s", day_str.c_str(), title.c_str());
-                    
-					int day_at = utils::to_int(day_str) - 1;
-					if (day_at < 0 || day_at >= course.total_days) {
-						return false;
-					}
-					if (title.empty()) {
-						return false;
-					}
-					aplt::twkocourse::tday& day = course.days[day_at];
-					day.day_at = day_at;
-					day.title = title;
-
-                    // Parse the day's exercises (starting from the 4th column, in groups of 3 columns: exercise ID, number of rounds, remarks).
-                    for (size_t col = 3; col < row.size(); col += 3) {
-                        std::string workout_id2 = row[col];
-                        if (workout_id2.empty()) {
-							if (col == 3) {
-								return false;
-							}
-							break;
-						}
-						v_str = utils::split(workout_id2, '/');
-						const std::string& workout_id = v_str.back();
-						if (csvworkouts.count(workout_id) == 0) {
-							return false;
-						}
-                        
-                        std::string rounds_str = (col + 1 < row.size()) ? row[col + 1] : "";
-                        std::string note = (col + 2 < row.size()) ? row[col + 2] : "";
-                        // SDL_Log("workout: %s | rounds: %s | note: %s", 
-						//	workout_id.c_str(), rounds_str.c_str(), note.c_str());
-						
-						int rounds = utils::to_int(rounds_str);
-						if (!is_valid_workout_rounds(rounds)) {
-							return false;
-						}
-						day.workouts.push_back(aplt::twkocourse::tworkout());
-						aplt::twkocourse::tworkout& workout = day.workouts.back();
-						workout.id = workout_id;
-						workout.rounds = rounds;
-						workout.note = note;
-                    }
-                }
-            }
-        }
-    } catch (const std::exception& e) {
-        SDL_Log("parse CSV fail: %s", e.what());
-		return false;
-    }
-
-	for (std::map<std::string, tcsvworkout>::const_iterator it = csvworkouts.begin(); it != csvworkouts.end(); ++ it) {
-		const tcsvworkout& csvworkout = it->second;
-
-		scripts.push_back(aplt::twkoscript());
-		aplt::twkoscript& script = scripts.back();
-		script.id = csvworkout.id;
-		script.title = csvworkout.title;
-		script.author = course.author;
-
-		int action_count = csvworkout.actions.size();
-		for (int action_at = 0; action_at < action_count; action_at ++) {
-			const tcsvaction& csvaction = csvworkout.actions[action_at];
-
-			const aplt::taction_tpl2& tpl2 = aplt::action_tpl2s.find(csvaction.tpl2_id)->second;
-			script.insert_state_use_action_tpl2(action_at, csvaction.min_state_duration_s, tpl2, csvaction.max_count);
-		}
-
-		script.insert_end_state(null_str, null_str);
-
-		for (std::map<int, aplt::twkoscript::tstate2>::iterator it = script.states.begin(); it != script.states.end(); ++ it) {
-			aplt::twkoscript::tstate2& state2 = it->second;
-			if (state2.state < (int)(script.states.size() - 1)) {
-				state2.set_next_to_state(state2.state + 1);
-			}
-		}
-		// Ensure that the 'lmk33_png_at' value is the same as the value after 'script.from_file(...)'.
-		script.set_lmk33_png_at_equal_to_nposm();
-	}
-
-    return true;
-}
+extern std::string wko_parse_course_csv(const aplt::tapplet& working_aplt, const std::string& csv_file, std::vector<aplt::twkoscript>& scripts, aplt::twkocourse& course, std::string& err_msg);
 
 namespace gui2 {
 
@@ -348,14 +38,16 @@ tmkcourse::tclear_drag_candidate_lock::~tclear_drag_candidate_lock()
 	cursor::set(cursor::NORMAL);
 }
 
-tmkcourse::tmkcourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, std::map<aplt::taplt_key, aplt::tapplet>& applets)
+tmkcourse::tmkcourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& privacy, std::map<aplt::taplt_key, aplt::tapplet>& applets,
+	const aplt::tapplet& working_aplt)
 	: tstatusbar(rdpd_mgr, pble, privacy)
 	, applets_(applets)
+	, working_aplt_(working_aplt)
 	, file_ops_({
 		{file_new_from_csv, std::string(_("file^From csv")) + "..."},
 		{file_new_empty, _("file^Empty script")},
 		{file_open, _("file^Open")},
-		{file_save_as, _("file^Save as")},
+		// {file_save_as, _("file^Save as")},
 		{file_exit, _("file^Exit")},
 	})
 	, edit_widget_ids_({
@@ -372,7 +64,7 @@ tmkcourse::tmkcourse(net::trdpd_manager& rdpd_mgr, tpble2& pble, tprivacy& priva
 	, day_title_msgstr_(aplt::twkocourse::get_field_str(aplt::twkocourse::typeid_day, aplt::twkocourse::fid_title))
 	, workout_note_msgstr_(aplt::twkocourse::get_field_str(aplt::twkocourse::typeid_workout, aplt::twkocourse::fid_note))
 	, max_show_days_non_maximized_(45)
-	, target_aplt_(nullptr)
+	, wkocourse_dir_(working_aplt.wkocourse_dir(false))
 	, title_widget_(nullptr)
 	, save_widget_(nullptr)
 	, candidate_workout_list_(nullptr)
@@ -453,7 +145,7 @@ void tmkcourse::pre_show()
 			, std::bind(
 			&tmkcourse::click_target_aplt
 			, this, std::ref(*button)));
-	button->set_label(target_aplt_->name2());
+	button->set_label(working_aplt_.name2());
 
 	tlistbox* list = find_widget<tlistbox>(window_, "candidate_workout_list", false, true);
 	list->enable_select(false);
@@ -532,14 +224,12 @@ void tmkcourse::app_resize_screen()
 
 std::string tmkcourse::target_wkocourse_dir() const
 {
-	VALIDATE(target_aplt_ != nullptr, null_str);
-	return target_aplt_->preferences_dir + "/wkocourse";
+	return working_aplt_.wkocourse_dir(false);
 }
 
 std::string tmkcourse::candidate_wkoscript_dir() const
 {
-	VALIDATE(target_aplt_ != nullptr, null_str);
-	return target_aplt_->res_path + "/wkoscript";
+	return working_aplt_.wkoscript_dir(true);
 }
 
 void tmkcourse::click_target_aplt(tbutton& widget)
@@ -549,14 +239,6 @@ void tmkcourse::click_target_aplt(tbutton& widget)
 
 void tmkcourse::init_wkocourse()
 {
-	VALIDATE(target_aplt_ == nullptr, null_str);
-
-	aplt::tapplet* aplt = aplt::mutable_aplt_from_bundleid(applets_, aplt::get_bundleid(aplt::bundleid_leagor_khomelua));
-	VALIDATE(aplt != nullptr, null_str);
-
-	target_aplt_ = aplt;
-
-	wkocourse_dir_ = target_aplt_->preferences_dir + "/wkocourse";
 	std::string filename = preferences::last_wkocourse_file();
 
 	std::string must_ext_name = "cfg";
@@ -651,7 +333,6 @@ void tmkcourse::reload_candidate_workout_list(tlistbox& list)
 {
 	list.clear();
 
-	VALIDATE(target_aplt_ != nullptr, null_str);
 	candidate_scripts_.clear();
 
 	std::set<std::string> cfgfiles;
@@ -682,7 +363,7 @@ void tmkcourse::reload_candidate_workout_list(tlistbox& list)
 				&tmkcourse::longpress_widget, this,
 				_4, _5, std::ref(row)), gui2::event::tdispatcher::back_post_child);
 
-		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("label12_f2");
+		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("bg_12_f2f2f7");
 		// find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("blue_ellipse");
 	}
 }
@@ -738,7 +419,7 @@ void tmkcourse::did_drag_mouse_leave(const int x, const int y, bool up_result, i
 		const bool allow = point_in_rect(x, y, list_rect);
 
 		const aplt::twkoscript& script = candidate_scripts_[row_at];
-		const std::string candidate_id2 = utils::join_app_prefix_id(target_aplt_->bundleid, script.id);
+		const std::string candidate_id2 = utils::join_app_prefix_id(working_aplt_.bundleid, script.id);
 		if (allow) {
 			aplt::twkocourse::tday& day = tmp_course_.days[day_at_];
 
@@ -746,7 +427,7 @@ void tmkcourse::did_drag_mouse_leave(const int x, const int y, bool up_result, i
 			bool dirty = false;
 			for (std::vector<aplt::twkocourse::tworkout>::iterator it = day.workouts.begin(); it != day.workouts.end(); ++ it) {
 				aplt::twkocourse::tworkout& workout = *it;
-				if (workout.get_id2(target_aplt_->bundleid) != candidate_id2) {
+				if (workout.get_id2(working_aplt_.bundleid) != candidate_id2) {
 					continue;
 				}
 				found = true;
@@ -812,7 +493,7 @@ void tmkcourse::reload_calendar_report(int sel_at)
 		tcontrol& item = report.insert_item(null_str, ss.str());
 		item.set_best_size_1th(bg_surf->w, true, nposm, item.get_height_is_max());
 		item.set_text_font_size(font::SIZE_SMALL);
-		item.set_border("label12_f2");
+		item.set_border("bg_12_f2f2f7");
 
 		fill_surface(bg_surf, 0x0);
 		blit_integer_surface(day_at + 1, bg_surf, 0, 0);
@@ -850,7 +531,7 @@ void tmkcourse::update_calendar_day(int day_at)
 	item.set_label(ss.str());
 	// item.set_best_size_1th(bg_surf->w, true, nposm, item.get_height_is_max());
 	// item.set_text_font_size(font::SIZE_SMALL);
-	// item.set_border("label12_f2");
+	// item.set_border("bg_12_f2f2f7");
 
 	fill_surface(bg_surf, 0x0);
 	blit_integer_surface(day_at + 1, bg_surf, 0, 0);
@@ -885,7 +566,7 @@ void tmkcourse::reload_day_workout_list(tlistbox& list)
 	for (std::vector<aplt::twkocourse::tworkout>::const_iterator it = day.workouts.begin(); it != day.workouts.end(); ++ it) {
 		const aplt::twkocourse::tworkout& workout = *it;
 
-		const aplt::tapplet* aplt = aplt::aplt_from_bundleid(applets_, workout.aplt(target_aplt_->bundleid));
+		const aplt::tapplet* aplt = aplt::aplt_from_bundleid(applets_, workout.aplt(working_aplt_.bundleid));
 		script.from_aplt_file(*aplt, workout.id + ".cfg");
 		VALIDATE(script.valid(), null_str);
 
@@ -894,7 +575,7 @@ void tmkcourse::reload_day_workout_list(tlistbox& list)
 		data["rounds"] = get_rounds_msgstr(workout.rounds);
 
 		ttoggle_panel& row = list.insert_row(data);
-		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("label12_f2"); // blue_ellipse
+		find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("bg_12_f2f2f7"); // blue_ellipse
 		// find_widget<tpanel>(&row, "bg_panel", false, true)->set_border("blue_ellipse");
 
 		tbutton* button = find_widget<tbutton>(&row, "note", false, true);
@@ -1088,12 +769,8 @@ void tmkcourse::draw_flowchart_from_course(bool is_initial, const std::string& f
 	update_title_label();
 
 	const std::string path = utils::extract_directory(filename);
+	bool valid = is_same_full_path(path, wkocourse_dir_);
 
-	bool valid = is_valid_wkoscript_or_wkocoruse_path(false, path);
-	if (valid) {
-		wkocourse_dir_ = path;
-		preferences::set_wkocourse_dir(path);
-	}
 	update_status_label(valid);
 }
 
@@ -1277,26 +954,34 @@ void tmkcourse::handle_file_op(int sel)
 		}
 
 		std::string title;
-		std::string filename = handle_browse_file(true, title, "csv");
+		std::string filename = handle_browse_file(wkocourse_dir_, true, title, "csv");
 		if (filename.empty()) {
 			return;
 		}
 
 		std::vector<aplt::twkoscript> scripts;
 		aplt::twkocourse course;
-		bool ret = parse_course_csv(filename, scripts, course);
+		std::string err_msg;
+		const std::string err_msg2 = wko_parse_course_csv(working_aplt_, filename, scripts, course, err_msg);
 		std::string course_filename;
-		if (ret) {
-			const aplt::tapplet* curr_aplt = aplt::aplt_from_bundleid(applets_, "aplt.leagor.khomelua");
-			VALIDATE(curr_aplt != nullptr, null_str);
-			gui2::tnew_wkocourse dlg(rdpd_mgr_, pble_, privacy_, filename, scripts, course, *curr_aplt);
+		if (err_msg.empty()) {
+			// const aplt::tapplet* curr_aplt = aplt::aplt_from_bundleid(applets_, "aplt.leagor.khomelua");
+			// VALIDATE(curr_aplt != nullptr, null_str);
+			gui2::tnew_wkocourse dlg(rdpd_mgr_, pble_, privacy_, filename, scripts, course, 
+				working_aplt_);
 			dlg.show();
 			if (dlg.get_retval() != gui2::twindow::OK) {
 				return;
 			}
+
 			course_filename = dlg.course_filename();
+			if (course_filename.empty()) {
+				// gui2::show_message(null_str, );
+				return;
+			}
 
 		} else {
+			gui2::show_message(null_str, err_msg);
 			return;
 		}
 /*
@@ -1344,7 +1029,7 @@ void tmkcourse::handle_file_op(int sel)
 		gui_->show_context_menu();
 */
 	} else if (sel == file_open) {
-		const std::string filename = handle_browse_file2(false, true, null_str, false);
+		const std::string filename = handle_browse_file2(working_aplt_, false, true, null_str, false);
 		if (filename.empty()) {
 			return;
 		}
@@ -1352,10 +1037,14 @@ void tmkcourse::handle_file_op(int sel)
 		open_cfg_file_bh(filename);
 
 	} else if (sel == file_save_as) {
+		// The same filename must be kept; it would be better to force users to copy it manually. 
+		// This feature is currently disabled.
+		VALIDATE(false, null_str);
+
 		if (wkocourse_dirty() && !handle_pre_save()) {
 			return;
 		}
-		std::string filename = handle_browse_file2(false, false, null_str, true);
+		std::string filename = handle_browse_file2(working_aplt_, false, false, null_str, true);
 		if (filename.empty()) {
 			return;
 		}
@@ -1525,10 +1214,10 @@ SDL_Size tmkcourse::do_save_image(bool todo, int header_tail_truncate_days, std:
 	uint64_t res = tmp_course_.is_valid2(err_msg, nullptr);
 	VALIDATE(res == TCOOKIE3F_CHECK_OK, null_str);
 
-	const std::string aplt = "aplt.leagor.khomelua";
+	// const std::string aplt = "aplt.leagor.khomelua";
 	std::map<std::string, int> id2s;
 	// std::map<std::string, aplt::twkoscript> scripts;
-	course.get_workout_id2s(aplt, id2s);
+	course.get_workout_id2s(working_aplt_.bundleid, id2s);
 	if (scripts.empty()) {
 		for (std::map<std::string, int>::const_iterator it = id2s.begin(); it != id2s.end(); ++ it) {
 			const std::string& id2 = it->first;
@@ -1705,7 +1394,7 @@ SDL_Size tmkcourse::do_save_image(bool todo, int header_tail_truncate_days, std:
 		for (int workout_at = 0; workout_at < (int)day.workouts.size(); workout_at ++) {
 			const aplt::twkocourse::tworkout& workout = day.workouts[workout_at];
 			// (<rounds>)<title>  <note>
-			const std::string id2 = workout.get_id2(aplt);
+			const std::string id2 = workout.get_id2(working_aplt_.bundleid);
 			VALIDATE(scripts.count(id2) != 0, null_str);
 
 			line_str = "(";
@@ -1818,9 +1507,9 @@ std::string tmkcourse::do_save_csv() const
 {
 	const aplt::twkocourse& course = tmp_course_;
 
-	const std::string aplt = "aplt.leagor.khomelua";
+	// const std::string aplt = "aplt.leagor.khomelua";
 	std::map<std::string, int> id2s;
-	course.get_workout_id2s(aplt, id2s);
+	course.get_workout_id2s(working_aplt_.bundleid, id2s);
 
 	std::map<std::string, aplt::twkoscript> scripts;
 	for (std::map<std::string, int>::const_iterator it = id2s.begin(); it != id2s.end(); ++ it) {
@@ -1835,11 +1524,18 @@ std::string tmkcourse::do_save_csv() const
 		script.from_aplt_file(*aplt, aplt::twkoscript::id_to_filename(pair.second));
 	}
 
+	enum {type_header, type_help, type_workout, type_meta, type_day, type_count};
+	const char types[][20] = {"Header", "Help", "Workout", "Meta", "Day"};
+
 	std::string result = get_col_titles_str();
 	result.append("\n");
 
-	enum {type_workout, type_meta, type_day, type_count};
-	const char types[][20] = {"Workout", "Meta", "Day"};
+	version_info ver("1.0.0-20261103");
+	result.append(csv_get_header_str(types[type_header], ver));
+	result.append("\n");
+
+	result.append(csv_get_help_str(types[type_help]));
+	result.append("\n");
 
 	char buf[1024];
 	for (std::map<std::string, aplt::twkoscript>::const_iterator it = scripts.begin(); it != scripts.end(); ++ it) {
@@ -1899,7 +1595,7 @@ std::string tmkcourse::do_save_csv() const
 	SDL_snprintf(buf, sizeof(buf), "%s,%s,%s", types[type_meta], 
 			course.id.c_str(), course.title.c_str());
 	result.append(buf);
-
+/*
 	int fids[] = {aplt::twkocourse::fid_description,  aplt::twkocourse::fid_reference,
 		aplt::twkocourse::fid_author,
 		aplt::twkocourse::fid_total_days, aplt::twkocourse::fid_grace_period_days,
@@ -1907,6 +1603,10 @@ std::string tmkcourse::do_save_csv() const
 		aplt::twkocourse::fid_prerequisite
 	};
 	int NUM = sizeof(fids) / sizeof(fids[0]);
+*/
+	int NUM = sizeof(aplt::wkocourse_csv_fids) / sizeof(aplt::wkocourse_csv_fids[0]);
+	const int* fids = aplt::wkocourse_csv_fids; 
+
 	for (int at = 0; at < NUM; at ++) {
 		int fid = fids[at];
 		SDL_snprintf(buf, sizeof(buf), "\n%s,,", types[type_meta]);
@@ -1925,7 +1625,7 @@ std::string tmkcourse::do_save_csv() const
 		for (int workout_at = 0; workout_at < (int)day.workouts.size(); workout_at ++) {
 			const aplt::twkocourse::tworkout& workout = day.workouts[workout_at];
 			// (<rounds>)<title>  <note>
-			const std::string id2 = workout.get_id2(aplt);
+			const std::string id2 = workout.get_id2(working_aplt_.bundleid);
 			VALIDATE(scripts.count(id2) != 0, null_str);
 
 			const aplt::twkoscript& script = scripts.find(id2)->second;
@@ -2077,8 +1777,26 @@ bool tmkcourse::did_verify_text_changed(const std::string& label, const std::str
 	return isvalid_normal_utf8_name224(label);
 }
 
+bool tmkcourse::file_can_edit() const
+{
+	if (filename_.empty()) {
+		return true;
+	}
+
+	const std::string file_dir = utils::extract_directory(filename_);
+
+	if (!is_same_full_path(wkocourse_dir_, file_dir)) {
+		return false;
+	}
+	return true;
+}
+
 void tmkcourse::handle_edit_text(int type, int row_at)
 {
+	if (!file_can_edit()) {
+		return;
+	}
+
 	aplt::twkocourse& course = tmp_course_;
 	aplt::twkocourse::tday& wkoday = course.days[day_at_];
 

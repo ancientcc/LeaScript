@@ -14,7 +14,12 @@ const SDL_Rect empty_rect = {0, 0, 0, 0};
 // as if valid rect, x or y maybe negative.
 const SDL_Rect null_rect = {0, 0, -1, -1};
 
+namespace font {
+const SDL_Color TRANSPARENT_COLOR = {0, 0, 0, 0};
+};
+
 std::map<bool_set_t, tcode3> bool_set_types;
+std::map<int, tcode3> genders_msgstr;
 
 unsigned long main_tid = nposm;
 

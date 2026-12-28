@@ -307,7 +307,7 @@ SDL_bool linux_DeleteFilesFast(const char* name, SDL_bool file)
 	return ret == 0? SDL_TRUE: SDL_FALSE;
 }
 
-SDL_bool linux_CopyFiles(const char* src, const char* dst)
+SDL_bool linux_CopyFiles(const char* src, const char* dst, SDL_bool sync_data)
 {
 	if (!src || !src[0] || !dst || !dst[0]) {
 		return SDL_FALSE;
@@ -347,6 +347,10 @@ SDL_bool linux_CopyFiles(const char* src, const char* dst)
 		fpos += size;
 	}
 
+	if (sync_data && fsize > 0) {
+		SDL_RWflush(__dst);
+	}
+
 	SDL_free(data);
 	SDL_RWclose(__src);
 	SDL_RWclose(__dst);
@@ -363,11 +367,12 @@ SDL_bool linux_RenameFile(const char* oldname, const char* newname)
 	}
 
 	// oldname is full name.
-	int last_split_pos = -1, at, size = (int)SDL_strlen(oldname);
-	if (oldname[size - 1] == '\\' || oldname[size - 1] == '/') {
+	int size = (int)SDL_strlen(oldname);
+	if (size <= 0 || oldname[size - 1] == '\\' || oldname[size - 1] == '/') {
 		return SDL_FALSE;
 	}
-	for (at = size - 1; at >= 0; at -- ) {
+	int last_split_pos = -1;
+	for (int at = size - 1; at >= 0; at -- ) {
 		if (oldname[at] == '\\' || oldname[at] == '/') {
 			last_split_pos = at;
 			break;
@@ -376,13 +381,13 @@ SDL_bool linux_RenameFile(const char* oldname, const char* newname)
 	if (last_split_pos == -1) {
 		return SDL_FALSE;
 	}
-	if (!SDL_strcasecmp(oldname + last_split_pos + 1, newname)) {
+	if (SDL_strcasecmp(oldname + last_split_pos + 1, newname) == 0) {
 		return SDL_TRUE;
 	}
 
 	// newname is termimate name.
 	size = (int)SDL_strlen(newname);
-	for (at = 0; at < size; at ++ ) {
+	for (int at = 0; at < size; at ++ ) {
 		if (newname[at] == '\\' || newname[at] == '/' || newname[at] == ':') {
 			return SDL_FALSE;
 		}
@@ -401,6 +406,9 @@ SDL_bool linux_RenameFile(const char* oldname, const char* newname)
 			return SDL_FALSE;
 
 		} else if (SDL_IsDirectory(newname2)) {
+			// 兼容旧行为：同名目录先删除再重命名。
+            // 注意：该路径不是原子操作，只适合通用目录重命名，
+            // .pb 文件保存不会走到这里。
 			if (!SDL_DeleteFiles(newname2)) {
 				SDL_free(newname2);
 				return SDL_FALSE;
@@ -412,12 +420,11 @@ SDL_bool linux_RenameFile(const char* oldname, const char* newname)
 			SDL_free(newname2);
 			return SDL_FALSE;
 
-		} else if (SDL_IsFile(newname2)) {
-			if (!SDL_DeleteFiles(newname2)) {
-				SDL_free(newname2);
-				return SDL_FALSE;
-			}
-		}
+		} 
+		// 关键修改：
+        // 如果目标是已存在的文件，不要先删除！
+        // POSIX rename() 会原子地用 oldname 覆盖 newname2。
+
 	} else {
 		SDL_free(newname2);
 		return SDL_FALSE;
@@ -474,7 +481,7 @@ SDL_bool linux_MoveFile(const char* src_name, const char* dest_name)
 		return SDL_TRUE;
 	}
 
-	if (!linux_CopyFiles(src_name, dest_name)) {
+	if (!linux_CopyFiles(src_name, dest_name, SDL_FALSE)) {
 		return SDL_FALSE;
 	}
 	linux_DeleteFiles(src_name);

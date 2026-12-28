@@ -5,6 +5,7 @@
 #include "rose_sdl_utils.hpp"
 // #include "aplt2.hpp"
 #include "health.hpp"
+#include "wkocoaches.pb.h"
 
 #define IS_MULTIPLE_OF_4(x) (((x) & 3) == 0)
 
@@ -65,14 +66,16 @@ public:
 	double y;
 };
 
+int calc_del_cr_extra_height(int cr_radius);
+
 void draw_rounded_rectangle(cairo_t* cr, double x, double y, double width, double height, double radius,
 	bool ltop = true, bool rtop = true, bool lbottom = true, bool rbottom = true);
 
 void draw_rounded_rectangle2(const SDL_DColor* fill_color, const SDL_DColor* line_color, double line_width, cairo_t* cr, double x, double y, double width, double height, double radius,
-    bool ltop = true, bool rtop = true, bool lbottom = true, bool rbottom = true);
+    bool ltop = true, bool rtop = true, bool lbottom = true, bool rbottom = true, int cr_radius = nposm, bool at_rtop = false);
 
 void draw_rounded_rectangle3(const ticon* icon, const SDL_DColor* fill_color, const SDL_DColor* line_color, double line_width,  cairo_t* cr, double x, double y, double width, double height, double radius,
-    bool ltop, bool rtop, bool lbottom, bool rbottom);
+    bool ltop, bool rtop, bool lbottom, bool rbottom, int cr_radius, bool at_rtop);
 
 void draw_line_with_arrow(cairo_t* cr, const SDL_DPoint& start, const SDL_DPoint& end, const SDL_DColor& color,
    double arrow_size = 15.0, double line_width = 2.0, double arrow_width_ratio = 0.45);
@@ -95,9 +98,11 @@ surface draw_rounded_rectangle_for_shape(const SDL_Size& bg_size, int margin, bo
 surface draw_line_width_arrow_for_shape(const SDL_Point& start, const SDL_Point& end, const SDL_DColor& color,
 	double arrow_size = 15.0, double line_width = 2.0, double arrow_width_ratio = 0.45, SDL_Rect* _enclose_rect = nullptr);
 
+SDL_Size get_rounded_rectangle_bg_size_for_text_surf(const surface& text_surf, const SDL_Size& margin, ticon* icon, int cr_radius, bool at_rtop);
+
 surface draw_rounded_rectangle_for_text_surf(const surface& text_surf, const SDL_Size& margin, 
 	ticon* icon, const SDL_DColor& fill_color, const SDL_DColor& line_color, double line_width, double radius,
-    bool ltop, bool rtop, bool lbottom, bool rbottom);
+    bool ltop, bool rtop, bool lbottom, bool rbottom, int cr_radius, bool at_rtop);
 
 struct tsdl_field
 {
@@ -113,7 +118,7 @@ struct tsdl_field
 		, offset({0, 0})
 	{}
 
-	void set(const std::string& _icon, const std::string& _name, int _name_font_size, const std::string& _val, int _val_font_size, const SDL_Point& _margin, const SDL_Point& _gap);
+	void set(const std::string& _icon, const std::string& _name, int _name_font_size, const std::string& _val, int _val_font_size, const SDL_Point& _margin, const SDL_Point& _gap, int _maximum_width = nposm);
 
 	void clear()
 	{
@@ -126,6 +131,8 @@ struct tsdl_field
 		val.clear();
 		val_font_size = nposm;
 		val_text_size = SDL_Point{0, 0};
+
+		maximum_width = nposm;
 	}
 
 	std::string icon;
@@ -139,6 +146,7 @@ struct tsdl_field
 	tpoint val_text_size;
 	SDL_Point margin;
 	SDL_Point gap;
+	int maximum_width;
 	// used for cairo module.
 	SDL_DColor cairo_color;
 
@@ -319,6 +327,7 @@ enum {coltype_voice_state, coltype_pose_state, coltype_rep, coltype_seg, coltype
 
 #define misc_btn_open_url	pl_btn_stop
 #define misc_btn_do_comment	pl_btn_step_backward
+#define misc_btn_copy_to_plans	pl_btn_step_forward
 
 struct tworkout_fields
 {
@@ -327,7 +336,7 @@ public:
 		fid_legend_nonpose_state_duration, fid_legend_pose_state_duration, 
 		fid_legend_satisfied_duration, fid_legend_unsatisfied_duration, fid_legend_improper_alert,
 		fid_legend_seg_duration, fid_legend_rep_duration, fid_legend_active_period, fid_legend_cooldown_period,
-		fid_unsatisfied_msg, fid_chart_remark, fid_comment, fid_do_comment, fid_count};
+		fid_unsatisfied_msg, fid_chart_remark, fid_question, fid_comment, fid_do_comment, fid_count};
 
 	tworkout_fields(const SDL_Range& range_ms)
 		: Y_axis_label_width(33)
@@ -338,7 +347,7 @@ public:
 		, share(bool_set_none)
 		, range_ms(range_ms)
 		, draw_start_btn(false)
-		, draw_comment_btn(false)
+		, draw_comment_btn(bool_set_none)
 		, cols(nullptr)
 		, col_count(0)
 		, has_seg(false)
@@ -366,6 +375,7 @@ public:
 		arrays[fid_legend_cooldown_period] = &legend_cooldown_period;
 		arrays[fid_unsatisfied_msg] = &unsatisfied_msg;
 		arrays[fid_chart_remark] = &chart_remark;
+		arrays[fid_question] = &question;
 		arrays[fid_comment] = &comment;
 		arrays[fid_do_comment] = &do_comment;
 
@@ -431,11 +441,13 @@ public:
 	tsdl_field legend_cooldown_period;
 	tsdl_field unsatisfied_msg;
 	tsdl_field chart_remark;
+	tsdl_field question;
 	tsdl_field comment;
 	tsdl_field do_comment;
 	tsdl_field* arrays[fid_count];
 	bool draw_start_btn;
-	bool draw_comment_btn;
+	// bool_set_none: don't draw, bool_set_false: draw question, bool_set_true: draw_comment
+	bool_set_t draw_comment_btn;
 
 	struct tcol2_C
 	{
@@ -552,6 +564,88 @@ public:
 		tsdl_field sit;
 		// tsdl_field improper;
 		tsdl_field improper_alert;
+		tsdl_field share_alert;
+		tsdl_field day;
+	};
+	std::vector<tbar_4label> bar_4labels;
+
+	SDL_Rect* pl_btn_rects;
+	SDL_Rect* tip_rects;
+};
+
+struct tdays_coach_summary_fields
+{
+public:
+	enum {fid_title, fid_this_days, fid_left_y_axis, fid_right_y_axis, 
+		fid_legend_session_duration, fid_legend_coach_duration, fid_legend_daily_session, fid_legend_share_alert, fid_chart_remark, fid_count};
+
+	tdays_coach_summary_fields(bool is_sharing)
+		: is_sharing(is_sharing)
+		, Y_axis_label_width(33)
+		, Y_axis_label_chart_gap(20)
+		, legend_2legend_gap_y(5)
+		, y_axis_title_gap_y(Y_AXIS_TITLE_GAP_Y)
+		, share(bool_set_none)
+		, pl_btn_rects(nullptr)
+		, tip_rects(nullptr)
+	{
+		memset(arrays, 0, sizeof(arrays));
+
+		arrays[fid_title] = &title;
+		arrays[fid_this_days] = &this_days;
+		arrays[fid_left_y_axis] = &left_y_axis;
+		arrays[fid_right_y_axis] = &right_y_axis;
+		arrays[fid_legend_session_duration] = &legend_session_duration;
+		arrays[fid_legend_coach_duration] = &legend_coach_duration;
+		arrays[fid_legend_daily_session] = &legend_daily_session;
+		arrays[fid_legend_share_alert] = &legend_share_alert;
+		arrays[fid_chart_remark] = &chart_remark;
+
+		for (int at = 0; at < fid_count; at ++) {
+			VALIDATE(arrays[at] != nullptr, null_str);
+		}
+	}
+
+	void clear()
+	{
+		bar_4labels.clear();
+	}
+
+public:
+	const bool is_sharing;
+	const int Y_axis_label_width;
+	const int Y_axis_label_chart_gap;
+	int title_height;
+	int legend_height;
+	const int legend_2legend_gap_y;
+	const int y_axis_title_gap_y;
+	int day_labels_height;
+	bool_set_t share;
+
+	tsdl_field title;
+	tsdl_field this_days;
+	tsdl_field left_y_axis;
+	tsdl_field right_y_axis;
+	tsdl_field legend_session_duration;
+	tsdl_field legend_coach_duration;
+	tsdl_field legend_daily_session;
+	tsdl_field legend_share_alert;
+	tsdl_field chart_remark;
+	tsdl_field* arrays[fid_count];
+
+	int session_durations[MAX_HEALTH_DAYS];
+	int coach_durations[MAX_HEALTH_DAYS];
+	int daily_sessions[MAX_HEALTH_DAYS];
+	int share_alerts[MAX_HEALTH_DAYS];
+
+	struct tbar_4label
+	{
+		tbar_4label()
+		{}
+
+		tsdl_field session;
+		tsdl_field coach;
+		tsdl_field daily_session;
 		tsdl_field share_alert;
 		tsdl_field day;
 	};
@@ -804,12 +898,175 @@ public:
 	std::vector<tcol> cols;
 };
 
+enum {wkocoach_coltype_prep_ex, wkocoach_coltype_workout_ex, 
+	wkocoach_coltype_workout_set, wkocoach_coltype_summary_ex, wkocoach_coltype_count};
+
+struct tflow_ex_C
+{
+	int at;
+	int phase;
+	int ex_at;
+/*
+	int start_ms;
+	int end_ms;
+	int satisfied_duration_ms;
+	int unsatisfied_duration_ms;
+	int alerts;
+
+	// 'seg_count' and 'rep_count' should be mutually exclusive, meaning at most one of them isn't 0.
+	int seg_count;
+*/
+	int rep_count;
+	int rep_step;
+};
+
+struct twkocoach_fields
+{
+public:
+	enum {fid_title, fid_this_days, fid_status, fid_left_y_axis, fid_right_y_axis,
+		fid_user, fid_course, fid_last_modified,
+		fid_legend_prep_phase, fid_legend_workout_phase, fid_legend_summary_phase, fid_legend_workout_ex_set,
+		fid_legend_improper_alert, fid_legend_cooldown_period,
+		fid_unsatisfied_msg, fid_chart_remark, fid_summary_note, fid_copy_to_plans, fid_count};
+
+	twkocoach_fields(const pb2::twkocoach& wkocoach, const SDL_Range& range_ms);
+
+	~twkocoach_fields()
+	{
+		clear();
+	}
+
+	posix_noncopyable(twkocoach_fields);
+
+	void clear()
+	{
+		if (cols != nullptr) {
+			VALIDATE(col_count != 0, null_str);
+			free(cols);
+			cols = nullptr;
+			col_count = 0;
+
+		} else {
+			VALIDATE(col_count == 0, null_str);
+		}
+		bar_4labels.clear();
+
+		has_seg = false;
+		has_rep = false;
+		has_pose_state = false;
+		flow_ex_count = 0;
+
+		pl_btn_rects = nullptr;
+		tip_rects = nullptr;
+	}
+
+	#define MAX_SETS_PER_COL2_C		25
+	struct tset_duration_C
+	{
+		int val;
+		bool estimated;
+	};
+
+	struct tcol2_C
+	{
+		int type;
+
+		SDL_Point improper_alert;
+
+		tset_duration_C set_duration_s[MAX_SETS_PER_COL2_C];
+		int set_duration_count;
+
+		float avg_weight_kg;
+		int avg_reps;
+		int avg_duration_sec;
+
+		int phase;
+		int ex_at;
+		int64_t t;
+	};
+
+	int calc_total_set_duration_s(const tcol2_C& col2) const
+	{
+		int total = 0;
+		for (int at = 0; at < col2.set_duration_count; at ++) {
+			total += col2.set_duration_s[at].val;
+		}
+		return total;
+	}
+
+public:
+	const pb2::twkocoach& wkocoach;
+	const int Y_axis_label_width;
+	const int Y_axis_label_chart_gap;
+	int title_height;
+	int legend_height;
+	const int user_u_b_gap_y;
+	const int legend_2legend_gap_y;
+	const int y_axis_title_gap_y;
+	const int unsatisfied_msg_to_chart_remark_gap_y;
+	int day_labels_height;
+	bool_set_t share;
+	const SDL_Range range_ms;
+
+	tsdl_field title;
+	tsdl_field this_days;
+	tsdl_field status;
+	tsdl_field left_y_axis;
+	tsdl_field right_y_axis;
+	tsdl_field user;
+	tsdl_field course;
+	tsdl_field last_modified;
+	tsdl_field legend_prep_phase;
+	tsdl_field legend_workout_phase;
+	tsdl_field legend_summary_phase;
+	tsdl_field legend_improper_alert;
+	tsdl_field legend_workout_ex_set;
+	tsdl_field legend_cooldown_period;
+	tsdl_field unsatisfied_msg;
+	tsdl_field chart_remark;
+	tsdl_field summary_note;
+	tsdl_field copy_to_plans;
+	tsdl_field* arrays[fid_count];
+	bool draw_start_btn;
+	bool draw_copy_to_plans_btn;
+
+	tcol2_C* cols;
+	int col_count;
+
+	struct tbar_4label
+	{
+		tbar_4label()
+		{}
+
+		tsdl_field metrics;
+		tsdl_field ex_note;
+		tsdl_field unsatisfied;
+		tsdl_field improper_alert;
+		tsdl_field rep_duration;
+		tsdl_field day;
+	};
+	std::vector<tbar_4label> bar_4labels;
+
+	bool has_seg;
+	bool has_rep;
+	// Although it is a time_counter or rep_counter state, 
+	// the user ended it too early, resulting in it not generating even one 'seg_count' or 'rep_count'.
+	// add 'has_pose_state', make both 'legend_pose_state_duration' and 'legend_improper_alert' are added.
+	bool has_pose_state;
+
+	tflow_ex_C flow_exs[WORKOUT_MAX_FLOW_STATES];
+	int flow_ex_count;
+
+	SDL_Rect* pl_btn_rects;
+	SDL_Rect* tip_rects;
+};
+
 cv::Mat draw_header_mat(bool to_image, int width, int height, double radius, const SDL_Point& margin, theader_fields& fields);
 cv::Mat draw_sit_dual_axis_stacked_bar_chart(bool to_image, int width, int height, double radius, const SDL_Point& margin,
 	tsit_fields& fields);
 cv::Mat draw_days_posture_dual_axis_stacked_bar_chart(bool to_image, int width, int height, double radius, const SDL_Point& margin,
 	int days, tdays_posture_fields& fields);
-cv::Mat draw_workout_bar_chart(int mat_type, int width, int height, double radius, const SDL_Point& margin,
+cv::Mat draw_workout_mat(int mat_type, int width, int height, double radius, const SDL_Point& margin,
 	tworkout_fields& fields);
 
 cv::Mat draw_landmarks_mat(bool to_image, int width, int height, double radius, const SDL_Point& margin,
@@ -819,6 +1076,9 @@ cv::Mat draw_landmarks_mat(bool to_image, int width, int height, double radius, 
 cv::Mat draw_days_workout_dual_axis_stacked_bar_chart(bool to_image, int width, int height, double radius, const SDL_Point& margin,
 	int days, tdays_workout_fields& fields);
 
+cv::Mat draw_days_coach_summary_mat(bool to_image, int width, int height, double radius, const SDL_Point& margin,
+    int days, tdays_coach_summary_fields& fields);
+
 cv::Mat draw_days_course_summary_mat(bool to_image, int width, int height, double radius, const SDL_Point& margin,
 	int days, tdays_course_summary_fields& fields);
 
@@ -826,6 +1086,27 @@ cv::Mat draw_tip_mat(bool to_image, int width, int height, double radius, const 
 	int shadow_blur_radius, ttip_fields& fields);
 
 cv::Mat draw_multcol_mat(double radius, const SDL_DColor& fill_color, const SDL_Point& margin, tmultcol_fields& fields);
+
+#define VALIDATE_EX_REP_STEP(step)	VALIDATE((step) >= 1 && (step) <= 100, null_str)
+
+inline int calc_flow_ex_rep_cols2(int rep_count, int rep_step)
+{
+	VALIDATE_EX_REP_STEP(rep_step);
+
+	// return state.rep_count / state.rep_step + (state.rep_count % state.rep_step != 0? 1: 0);
+
+	// Since it can be determined that both a and b are positive numbers, 
+	// to speed up the calculation, this classic formula for integer ceiling division can be used.
+	return (rep_count + rep_step - 1) / rep_step;
+}
+
+inline int calc_flow_ex_rep_cols(const tflow_ex_C& ex)
+{
+	return calc_flow_ex_rep_cols2(ex.rep_count, ex.rep_step);
+}
+
+cv::Mat draw_wkocoach_mat(int mat_type, int width, int height, double radius, const SDL_Point& margin,
+    twkocoach_fields& fields);
 
 }
 

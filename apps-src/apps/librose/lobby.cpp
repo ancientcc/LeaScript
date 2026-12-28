@@ -1199,7 +1199,7 @@ void tlobby::tchat_sock::process()
 		VALIDATE(socket_.get() == nullptr, "s_none, must be null_connection");
 		
 		std::stringstream ss;
-		ss << "Connecting to " << ht::generate_format(host_, color_to_uint32(font::GOOD_COLOR)) << ":" << ht::generate_format(port_, color_to_uint32(font::GOOD_COLOR));
+		ss << "Connecting to " << ht::generate_format(host_, color_to_uint32(font::GOOD_COLOR)) << ":" << ht::generate_format(str_cast(port_), color_to_uint32(font::GOOD_COLOR));
 		ss << " Nick: " << ht::generate_format(nick_, color_to_uint32(font::GOOD_COLOR));
 		lobby->add_log(*this, ss.str());
 

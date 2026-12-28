@@ -895,7 +895,7 @@ void write_facestore_dat()
 
 	int personversion = slot_personversion();
 	bool use_backup = !oem_3s2;
-	tsha1writer writer(facestore_dat(), use_backup, std::bind(&did_write_facestore_dat, _1, personversion));
+	tsha1writer writer(facestore_dat(), use_backup, false, std::bind(&did_write_facestore_dat, _1, personversion));
 	writer.write();
 
 	last_write_facestore_ticks = 0;

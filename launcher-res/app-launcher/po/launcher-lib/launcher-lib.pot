@@ -2,7 +2,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: launcher-lib\n"
-"POT-Creation-Date: 2026-10-27 10:22+0800\n"
+"POT-Creation-Date: 2026-11-09 21:30+0800\n"
 "PO-Revision-Date: 2016-01-03 20:34+0800\n"
 "Last-Translator: service <service@leagor.com>\n"
 "Language-Team: \n"
@@ -11,7 +11,7 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
-"X-Generator: Poedit 3.9\n"
+"X-Generator: Poedit 3.10\n"
 "X-Poedit-KeywordsList: _;vgettext2\n"
 "X-Poedit-Basepath: ../../../..\n"
 "X-Poedit-SearchPath-0: apps-src/apps/launcher\n"
@@ -22,7 +22,7 @@ msgid "launcher"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:1
-#: apps-src/apps/launcher/main.cpp:763 apps-src/apps/launcher/main.cpp:1604
+#: apps-src/apps/launcher/main.cpp:763 apps-src/apps/launcher/main.cpp:1608
 msgid "AI driver"
 msgstr ""
 
@@ -72,7 +72,7 @@ msgid "Charge"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:23
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:137
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:140
 #: apps-src/apps/launcher/main.cpp:760
 msgid "DCamera driver"
 msgstr ""
@@ -154,7 +154,7 @@ msgid "Insert if judge"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:61
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:143
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:146
 #: apps-src/apps/launcher/main.cpp:761
 msgid "IoT driver"
 msgstr ""
@@ -177,13 +177,13 @@ msgid "Map position"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:71
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:508
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:529
 msgid "Mass send"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:73
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:138
-#: apps-src/apps/launcher/main.cpp:759 apps-src/apps/launcher/main.cpp:3702
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:141
+#: apps-src/apps/launcher/main.cpp:759 apps-src/apps/launcher/main.cpp:3703
 msgid "Moveit driver"
 msgstr ""
 
@@ -206,18 +206,18 @@ msgstr ""
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:81
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:3203
 #: apps-src/apps/launcher/gui/dialogs/func_editor.cpp:335
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:368
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:402
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:532
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:395
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:429
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:553
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:908
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1117
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1283
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1993
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:2040
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2159
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:453
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:585
-#: apps-src/apps/launcher/mkscript_controller.cpp:2638
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1877
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:456
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:588
+#: apps-src/apps/launcher/mkscript_controller.cpp:2623
 msgid "OK"
 msgstr ""
 
@@ -239,9 +239,9 @@ msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:91
 #: apps-src/apps/launcher/gui/dialogs/base_courseware.cpp:170
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:615
-#: apps-src/apps/launcher/mkscript_controller.cpp:1078
-#: apps-src/apps/launcher/mkscript_controller.cpp:2609
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:297
+#: apps-src/apps/launcher/mkscript_controller.cpp:1058
+#: apps-src/apps/launcher/mkscript_controller.cpp:2594
 msgid "Reference"
 msgstr ""
 
@@ -265,98 +265,106 @@ msgid "Save map"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:101
-msgid "Show nagtive"
+msgid "Save profile"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:103
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:144
-#: apps-src/apps/launcher/main.cpp:762 apps-src/apps/launcher/main.cpp:3758
-msgid "Speech driver"
+msgid "Show nagtive"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:105
-#: apps-src/apps/launcher/gui/dialogs/task2.cpp:58
-#: apps-src/apps/launcher/mkscript_controller.cpp:2922
-msgid "State"
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:147
+#: apps-src/apps/launcher/main.cpp:762 apps-src/apps/launcher/main.cpp:3759
+msgid "Speech driver"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:107
-#: apps-src/apps/launcher/gui/dialogs/statusbar.cpp:245
-#: apps-src/apps/launcher/mkscript_controller.cpp:2615
-msgid "State name"
+#: apps-src/apps/launcher/gui/dialogs/task2.cpp:58
+#: apps-src/apps/launcher/mkscript_controller.cpp:2907
+msgid "State"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:109
+#: apps-src/apps/launcher/gui/dialogs/statusbar.cpp:245
+#: apps-src/apps/launcher/mkscript_controller.cpp:2600
+msgid "State name"
+msgstr ""
+
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:111
 #: apps-src/apps/launcher/chart_controller.cpp:911
 msgid "Stop"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:111
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:113
 #: apps-src/apps/launcher/game_tray.cpp:325
 msgid "Stop speak"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:113
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:115
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:785
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:903
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1112
 msgid "String"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:115
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:117
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:164
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:70
 msgid "Task"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:117
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:119
 msgid "To state"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:119
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:121
 msgid "Turn on Bluetooth Discovery. To make kDesktop discover Launcher, you need to turn on the service."
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:121
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:399
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:123
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:426
 msgid "Update BLE password"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:123
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:125
 msgid "Upgrade app"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:125
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:127
 msgid "View"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:127
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:129
 msgid "Voice"
 msgstr ""
 
-#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:129
-msgid "camera^Snapshot"
-msgstr ""
-
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:131
-msgid "exam^Points"
+msgid "Working applet"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:133
-msgid "misc/arrow_down.png"
+msgid "camera^Snapshot"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:135
-msgid "misc/erase.png"
+msgid "exam^Points"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:137
-#: apps-src/apps/launcher/mkscript_controller.cpp:1072
-#: apps-src/apps/launcher/mkscript_controller.cpp:1147
-msgid "object^Name"
+msgid "misc/arrow_down.png"
 msgstr ""
 
 #: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:139
+msgid "misc/erase.png"
+msgstr ""
+
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:141
+#: apps-src/apps/launcher/mkscript_controller.cpp:1052
+#: apps-src/apps/launcher/mkscript_controller.cpp:1127
+msgid "object^Name"
+msgstr ""
+
+#: apps-res/app-launcher/po/cfg-cpp/launcher-lib/gui.cpp:143
 msgid "pose_unsatisfied_msgstr label"
 msgstr ""
 
@@ -397,7 +405,7 @@ msgid "Timing is not right, it cannot be executed"
 msgstr ""
 
 #: apps-src/apps/launcher/bg_task2.cpp:126
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:803
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:870
 msgid "Valid base-drive needs to be set up, as well as serial's path and baudrate"
 msgstr ""
 
@@ -489,7 +497,7 @@ msgstr ""
 msgid "Play"
 msgstr ""
 
-#: apps-src/apps/launcher/game_config.cpp:623
+#: apps-src/apps/launcher/game_config.cpp:636
 msgid "As long as this window is displayed, no new $klink task will run."
 msgstr ""
 
@@ -518,7 +526,7 @@ msgid "Video"
 msgstr ""
 
 #: apps-src/apps/launcher/game_tray.cpp:341
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:199
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:208
 msgid "User guide"
 msgstr ""
 
@@ -637,9 +645,9 @@ msgid "Tex tail"
 msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/base_courseware.cpp:162
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:599
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2108
-#: apps-src/apps/launcher/mkscript_controller.cpp:2599
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:281
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1826
+#: apps-src/apps/launcher/mkscript_controller.cpp:2584
 msgid "Title"
 msgstr ""
 
@@ -783,7 +791,7 @@ msgid "Choose where to go"
 msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/center.cpp:746
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:181
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:183
 msgid "Unknown"
 msgstr ""
 
@@ -1018,8 +1026,8 @@ msgid "Teacher Version"
 msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:2643
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2033
-#: apps-src/apps/launcher/mkscript_controller.cpp:3143
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1733
+#: apps-src/apps/launcher/mkscript_controller.cpp:3128
 msgid ""
 "$type file has been generated.\n"
 "Path: $file"
@@ -1063,7 +1071,7 @@ msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/courseware2.cpp:2757
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:349
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:487
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:490
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:626
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:969
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:972
@@ -1286,112 +1294,112 @@ msgstr ""
 msgid "Freq value"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:168
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:170
 msgid "battery^max"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:169
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:171
 msgid "battery^charge"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:170
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:172
 msgid "battery^cutoff"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:171
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:173
 msgid "battery^curr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:200
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:209
 msgid "help desc, $icon, $user_guide"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:224
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:233
 msgid "Device name"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:285
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:312
 msgid "Restart base node"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:346
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:373
 msgid "Failed to start Bluetooth advertising(Peripheral). Please check whether the device has a Bluetooth hardware module installed."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:362
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:389
 msgid "ASCII printable characters or chinese"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:367
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:394
 msgid "device name remark [$min, $max]"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:400
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:427
 msgid "Digit or alpha"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:401
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:428
 msgid "If not modified, the password is $password"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:460
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:487
 msgid "upgrade launcher on windows"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:516
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:548
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:537
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:569
 msgid "Message"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:522
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:543
 msgid "wko^mass send remark, $min_charts, $max_chars"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:525
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:546
 msgid "wko^mass msg sample1"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:526
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:547
 msgid "wko^mass msg sample2"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:527
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:548
 msgid "wko^mass msg sample3"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:528
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:549
 msgid "wko^mass msg sample4"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:579
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:592
 msgid "Sent"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:652
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:719
 msgid "Is using LaTex pack(V$version)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:654
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:721
 msgid "Upgrade"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:657
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:724
 msgid "No LaTex pack"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:658
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:725
 msgid "Install"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:702
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:769
 msgid "Failed to extract zip data from File '$rspfile'."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:752
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:819
 msgid "Please upgrade the Android image. To use LaTeX, the version must be at least '$ver'."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/home.cpp:796
+#: apps-src/apps/launcher/gui/dialogs/home.cpp:863
 msgid "It has been $time that the battery voltage has not been received, check the base serial's connection. After improve, click"
 msgstr ""
 
@@ -1402,14 +1410,14 @@ msgstr ""
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:117
 #: apps-src/apps/launcher/gui/dialogs/if_block2.cpp:1212
 #: apps-src/apps/launcher/gui/dialogs/klink.cpp:1772
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:691
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1166
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1857
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:358
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:692
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1167
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1858
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:361
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:223
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:431
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:2759
-#: apps-src/apps/launcher/mkscript_controller.cpp:2771
+#: apps-src/apps/launcher/mkscript_controller.cpp:2756
 msgid "Empty"
 msgstr ""
 
@@ -1674,166 +1682,168 @@ msgstr ""
 msgid "Move"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:355
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:107
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:47
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:112
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:49
 msgid "file^From csv"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:356
-#: apps-src/apps/launcher/mkscript_controller.cpp:671
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:48
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:50
+#: apps-src/apps/launcher/mkscript_controller.cpp:651
 msgid "file^Empty script"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:357
-#: apps-src/apps/launcher/mkscript_controller.cpp:672
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:49
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:51
+#: apps-src/apps/launcher/mkscript_controller.cpp:652
 msgid "file^Open"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:358
-#: apps-src/apps/launcher/mkscript_controller.cpp:673
-msgid "file^Save as"
-msgstr ""
-
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:359
-#: apps-src/apps/launcher/mkscript_controller.cpp:674
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:51
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:53
+#: apps-src/apps/launcher/mkscript_controller.cpp:654
 msgid "file^Exit"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:594
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:276
 msgid "ID"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:604
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2113
-#: apps-src/apps/launcher/mkscript_controller.cpp:1075
-#: apps-src/apps/launcher/mkscript_controller.cpp:2604
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:286
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1831
+#: apps-src/apps/launcher/mkscript_controller.cpp:1055
+#: apps-src/apps/launcher/mkscript_controller.cpp:2589
 msgid "Author"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:609
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:291
 msgid "wkocourse^Description"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:622
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:646
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1032
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:304
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:328
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:713
 msgid "$name: $value"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:869
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:550
 msgid "$count rounds"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:998
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:679
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:499
 msgid "Workout"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1040
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:721
 #: apps-src/apps/launcher/gui/dialogs/mkscript_scene.cpp:41
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:67
-#: apps-src/apps/launcher/mkscript_controller.cpp:1006
+#: apps-src/apps/launcher/mkscript_controller.cpp:110
+#: apps-src/apps/launcher/mkscript_controller.cpp:986
 msgid "Working directory"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1048
-#: apps-src/apps/launcher/mkscript_controller.cpp:1013
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:729
+#: apps-src/apps/launcher/mkscript_controller.cpp:993
 msgid "invalid wkoscript_dir remark, $add_to_working_dir"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1173
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:850
 #: apps-src/apps/launcher/gui/dialogs/mkscript_scene.cpp:82
 msgid "file^New"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1209
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:886
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:54
-#: apps-src/apps/launcher/mkscript_controller.cpp:2043
+#: apps-src/apps/launcher/mkscript_controller.cpp:2024
 msgid "file^New from benchmark"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1212
-#: apps-src/apps/launcher/mkscript_controller.cpp:2046
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:889
+#: apps-src/apps/launcher/mkscript_controller.cpp:2027
 msgid "file^New empty script"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1217
-#: apps-src/apps/launcher/mkscript_controller.cpp:2051
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:894
+#: apps-src/apps/launcher/mkscript_controller.cpp:2032
 msgid "Are you sure you want to $action?"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1221
-#: apps-src/apps/launcher/mkscript_controller.cpp:2055
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:898
+#: apps-src/apps/launcher/mkscript_controller.cpp:2036
 msgid "The file has been modified. Do you want to $action without saving?"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1241
-#: apps-src/apps/launcher/mkscript_controller.cpp:2106
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:918
+#: apps-src/apps/launcher/mkscript_controller.cpp:2087
 msgid "The filename and ID are different."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1243
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:920
 msgid "Course script"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1407
-#: apps-src/apps/launcher/mkscript_controller.cpp:2312
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1096
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:618
+#: apps-src/apps/launcher/mkscript_controller.cpp:2297
 msgid "There is a data error, and cannot save."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1434
-#: apps-src/apps/launcher/mkscript_controller.cpp:2478
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1123
+#: apps-src/apps/launcher/mkscript_controller.cpp:2463
 msgid "The target location already contains '$file'. Do you want to replace this file?"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1562
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:302
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1251
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:315
 msgid "noun^Workout"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1564
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1253
 msgid "todo^workout"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1607
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1296
 msgid "$count seconds"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1613
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1302
 msgid "$count reps"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1624
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1313
 msgid "todo^miss action"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1635
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:326
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1324
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:344
 msgid "Course"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1637
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1326
 msgid "todo^course"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1728
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1417
 msgid "# ... other days"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1952
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1652
 msgid "Todo list(*.png)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1953
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1653
 msgid "Todo list(*.csv)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2096
-#: apps-src/apps/launcher/mkscript_controller.cpp:2587
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1814
+#: apps-src/apps/launcher/mkscript_controller.cpp:2572
 msgid "It will be used as the stem name of the script file."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:2152
-#: apps-src/apps/launcher/mkscript_controller.cpp:2631
+#: apps-src/apps/launcher/gui/dialogs/mkcourse.cpp:1870
+#: apps-src/apps/launcher/mkscript_controller.cpp:2616
 msgid "Edit $type"
 msgstr ""
 
@@ -1929,20 +1939,28 @@ msgstr ""
 msgid "csv^flag_diff method"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:62
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:66
 msgid "wko^New course from csv"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:81
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:66
+msgid "wko^New workout from csv"
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:86
 msgid "new_wkocourse remark, $csv_file, $working_dir"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:108
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:113
 msgid "Files requiring manual handling have been detected. After resolving the issues, please select \"$new\" again."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:112
-msgid "Click \"$next\" to generate the script file associated with this course."
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:119
+msgid "Click \"$next\" to generate $workout_count script and 1 course script file."
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/new_wkocourse.cpp:122
+msgid "Click \"$next\" to generate only $workout_count script file."
 msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:39
@@ -1978,7 +1996,7 @@ msgid "wko^speak opening msgstr, cam_pos_right"
 msgstr ""
 
 #: apps-src/apps/launcher/gui/dialogs/new_wkoscript.cpp:287
-#: apps-src/apps/launcher/mkscript_controller.cpp:213
+#: apps-src/apps/launcher/mkscript_controller.cpp:192
 msgid "wko^Setup"
 msgstr ""
 
@@ -2002,203 +2020,203 @@ msgstr ""
 msgid "wko^speak ended msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:117
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:118
 msgid "desc^timerule_total"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:118
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:119
 msgid "desc^timerule_satisfied"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:119
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:120
 msgid "desc^timerule_strict"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:122
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:123
 msgid "desc^timetone_full"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:123
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:124
 msgid "desc^timetone_split"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:124
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:125
 msgid "desc^timetone_silent"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:153
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:154
 msgid "desc^angle3p(180)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:154
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:155
 msgid "desc^angle3p(360)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:155
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:156
 msgid "desc^angle2p"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:156
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:157
 msgid "desc^diff(point)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:157
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:158
 msgid "desc^diff(x)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:158
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:159
 msgid "desc^diff(y)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:159
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:160
 msgid "desc^diff(dist_x)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:160
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:161
 msgid "desc^diff(dist_y)"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:222
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:223
 msgid "ime warning"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:264
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:265
 #: apps-src/apps/launcher/gui/dialogs/speech2.cpp:625
 #: apps-src/apps/launcher/gui/dialogs/task2.cpp:862
 msgid "There is a data error, and cannot save. Do you want to keep exiting without saving?"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:325
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:326
 msgid "wko^is_setup label"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:335
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:336
 #: apps-src/apps/launcher/gui/dialogs/speak_state2.cpp:49
 msgid "wko^debug_skip label"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:357
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:358
 msgid "rep_counter, unsatisfied_threshold_ms label"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:387
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:388
 msgid "$type task"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:421
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:422
 msgid "track_pose remark"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:533
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:534
 msgid "pose_unsatisfied_msgstr remark, $generic, $max"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:548
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:549
 msgid "rep_counter, unsatisfied_2th_msgstr placeholder"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:668
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:669
 msgid "Angle in degrees. Can be empty"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:670
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:671
 msgid "Length as a float, typically < 2.0. Can be empty"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:673
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:674
 msgid "Angle in degrees, or length as a float (<2.0). Can be empty"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:762
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:763
 msgid "unsatisfied remark, tasktype_rep_counter, $unsatisfied_threshold_ms, $unsatisfied_2th_threshold_s, $unsatisfied_2th_msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:765
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:766
 msgid "unsatisfied remark, tasktype_time_counter, $unsatisfied_threshold_ms"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:769
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:770
 msgid "unsatisfied remark, tasktype_time_counter, 2th is empty, $unsatisfied_threshold_ms, $unsatisfied_2th_threshold_s, $unsatisfied_2th_msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:771
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:772
 msgid "unsatisfied remark, tasktype_time_counter, 2th isn't empty, $unsatisfied_threshold_ms, $unsatisfied_2th_threshold_s, $unsatisfied_2th_msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:786
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:787
 msgid "satisfied remark, $satisfied_threshold_s, $satisfied_2th_msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:930
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:931
 msgid "task_time_counter remark, $max_count"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:937
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:938
 msgid "task_rep_counter remark, $max_count"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1211
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1212
 msgid "At least one pose judgment is required; this item cannot be deleted."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1216
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1217
 msgid "track_pose^pose"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1605
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1612
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1619
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1606
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1613
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1620
 msgid "Point x, y coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1607
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1614
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1621
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1608
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1615
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1622
 msgid "Midpoint x, y coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1625
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1626
 msgid "Point x coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1627
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1628
 msgid "Midpoint x coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1631
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1632
 msgid "Point y coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1633
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1634
 msgid "Midpoint y coordinates"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1637
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1643
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1638
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1644
 msgid "A second landmark must be added"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1639
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1640
 msgid "Horizontal (x) distance between two points"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1645
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1646
 msgid "Vertical (y) distance between two points"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1677
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1678
 msgid "The image did not detect enough landmark."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1694
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1695
 msgid "Calculation failed. Not enough landmarks have been set."
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1934
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1935
 msgid "Operand $number"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1943
+#: apps-src/apps/launcher/gui/dialogs/pose_state2.cpp:1944
 msgid "Real-time value"
 msgstr ""
 
@@ -2214,56 +2232,56 @@ msgstr ""
 msgid "Open im948"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:83
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:86
 msgid "$dist mm"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:85
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:88
 msgid "Unset"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:139
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:142
 msgid "dcamera_moveit_driver_help $dcamera_driver $moveit_driver"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:145
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:148
 msgid "iot_speech_driver_help $iot_driver $speech_driver"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:288
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:291
 msgid "Not logged in"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:450
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:453
 msgid "im948 serial remark $baudrate"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:472
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:475
 msgid "Close im948"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:488
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:491
 msgid "1/2: step1 of Calibrate magnetometer '$ok'"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:489
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:495
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:492
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:498
 msgid "Calibrate magnetometer"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:494
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:497
 msgid "2/2: step1 of Calibrate magnetometer"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:569
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:572
 msgid "Set charge pile width"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:581
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:584
 msgid "Charging pile width, in mm. Range: [$min, $max]"
 msgstr ""
 
-#: apps-src/apps/launcher/gui/dialogs/settings.cpp:652
+#: apps-src/apps/launcher/gui/dialogs/settings.cpp:655
 #: apps-src/apps/launcher/map_controller.cpp:1532
 msgid "$file isn't a valid map file"
 msgstr ""
@@ -2773,6 +2791,26 @@ msgstr ""
 msgid "strategy^strategy_finished $state"
 msgstr ""
 
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:57
+msgid "edit^Required"
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:58
+msgid "edit^Optional"
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:101
+msgid "wko^Student"
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:102
+msgid "wko^Coach"
+msgstr ""
+
+#: apps-src/apps/launcher/gui/dialogs/usermgr.cpp:524
+msgid "Edit $role Profile"
+msgstr ""
+
 #: apps-src/apps/launcher/main.cpp:738
 msgid "_Idle"
 msgstr ""
@@ -2878,7 +2916,7 @@ msgstr ""
 msgid "Buildmap(rosbag play)"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:838 apps-src/apps/launcher/main.cpp:1553
+#: apps-src/apps/launcher/main.cpp:838 apps-src/apps/launcher/main.cpp:1557
 msgid "Navigation"
 msgstr ""
 
@@ -2898,33 +2936,33 @@ msgstr ""
 msgid "speech_cfg"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1164
+#: apps-src/apps/launcher/main.cpp:1168
 msgid "Not implete 'aplt_create_task_api' method, or aplt::tcamera_api object."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1181
+#: apps-src/apps/launcher/main.cpp:1185
 msgid "Cannot reach the '$position' position. Not charging"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1189
+#: apps-src/apps/launcher/main.cpp:1193
 #: apps-src/apps/launcher/map_controller.cpp:4126
 msgid "Start charge fail. Please set a valid charging pile width first."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1210
+#: apps-src/apps/launcher/main.cpp:1214
 msgid "Not implete 'aplt_create_task_api' method, or aplt::tnonblock_api object."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1227
+#: apps-src/apps/launcher/main.cpp:1231
 msgid "block task finished"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1231
+#: apps-src/apps/launcher/main.cpp:1235
 msgid "Not implete 'aplt_create_task_api' method, or aplt::tblock_api object."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:1606 apps-src/apps/launcher/main.cpp:3704
-#: apps-src/apps/launcher/main.cpp:3760
+#: apps-src/apps/launcher/main.cpp:1610 apps-src/apps/launcher/main.cpp:3705
+#: apps-src/apps/launcher/main.cpp:3761
 msgid "To enter '$target', first select a valid $driver in '$settings'."
 msgstr ""
 
@@ -2956,99 +2994,94 @@ msgstr ""
 msgid "Cannot execute $task. $reason"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2372
+#: apps-src/apps/launcher/main.cpp:2373
 msgid "Base node not started"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2376
+#: apps-src/apps/launcher/main.cpp:2377
 msgid "Base is in moveable mode"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2381
+#: apps-src/apps/launcher/main.cpp:2382
 msgid "A background task using the camera is currently running"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2407
+#: apps-src/apps/launcher/main.cpp:2408
 msgid "No scenes available to suspend"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2420
+#: apps-src/apps/launcher/main.cpp:2421
 msgid "Unable to start scene"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2464
+#: apps-src/apps/launcher/main.cpp:2465
 msgid "The AI driver is not installed."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2468
+#: apps-src/apps/launcher/main.cpp:2469
 msgid "The AI agent task is terminating and cannot send new NLP request."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2525
+#: apps-src/apps/launcher/main.cpp:2526
 msgid "device: $device"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2565
+#: apps-src/apps/launcher/main.cpp:2566
 msgid "Receive a IoT event, but timing is not right, it cannot be executed"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2598
+#: apps-src/apps/launcher/main.cpp:2599
 msgid "For voice chat, first select a aiagent drive in '$settings'"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2602
+#: apps-src/apps/launcher/main.cpp:2603
 msgid "The large language model is answering the question. Please wait to ask your question by voice."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2617
+#: apps-src/apps/launcher/main.cpp:2618
 msgid "$question. Keep your response under $max words."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2682
+#: apps-src/apps/launcher/main.cpp:2683
 msgid "The timing is not right, and speech commands cannot be executed at this time"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2687
+#: apps-src/apps/launcher/main.cpp:2688
 msgid "What you say satisfies speech command: $speech. But the applet or task associated with this command does not exist"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2693
+#: apps-src/apps/launcher/main.cpp:2694
 msgid "Unsupported speech commands"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2733
+#: apps-src/apps/launcher/main.cpp:2734
 msgid "function^distance desc"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2798
+#: apps-src/apps/launcher/main.cpp:2799
 #: apps-src/apps/launcher/map_controller.cpp:1585
 #: apps-src/apps/launcher/map_controller.cpp:4067
 msgid "icon^Settings"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2799
+#: apps-src/apps/launcher/main.cpp:2800
 msgid "To perform '$task', first select a base drive in '$settings'"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:2801
+#: apps-src/apps/launcher/main.cpp:2802
 msgid "To perform '$task', select valid serial and baudrate for base drive"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:3677
+#: apps-src/apps/launcher/main.cpp:3678
 msgid "Base works in unmovable mode and cannot enter '$map'."
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:3686
+#: apps-src/apps/launcher/main.cpp:3687
 msgid "It is operating '$moveit' and cannot enter '$map'. To view the camera video, go to '$dcamera'"
 msgstr ""
 
-#: apps-src/apps/launcher/main.cpp:3809
-#: apps-src/apps/launcher/mkscript_controller.cpp:113
-msgid "kHome"
-msgstr ""
-
-#: apps-src/apps/launcher/main.cpp:3811
-msgid "Before using the '$target', please install the '$aplt' first. You can download and install it from the $store."
+#: apps-src/apps/launcher/main.cpp:3826
+msgid "Before using the '$target', please first select a working applet at the bottom"
 msgstr ""
 
 #: apps-src/apps/launcher/map_controller.cpp:438
@@ -3264,96 +3297,96 @@ msgstr ""
 msgid "Navigation finished($go|$position): $result"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:127
+#: apps-src/apps/launcher/mkscript_controller.cpp:124
 msgid "The file extension must be '.$ext_name'."
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:208
+#: apps-src/apps/launcher/mkscript_controller.cpp:187
 msgid "SKIP"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:279
+#: apps-src/apps/launcher/mkscript_controller.cpp:258
 msgid "voice_state's label surf msg, $msgstr"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:282
+#: apps-src/apps/launcher/mkscript_controller.cpp:261
 msgid "The state lasts at least $min_duration."
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:287
+#: apps-src/apps/launcher/mkscript_controller.cpp:266
 msgid "Repeat the voice every $repeat_s seconds."
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:374
+#: apps-src/apps/launcher/mkscript_controller.cpp:353
 msgid "tasktype_rep_counter, line desc, $number, $action_msg, $min_duration_ms, $cooldowned_ms"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:385
+#: apps-src/apps/launcher/mkscript_controller.cpp:364
 msgid "pose_state's label surf msg, $tast_type, $pose_count, $special"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:663
+#: apps-src/apps/launcher/mkscript_controller.cpp:643
 msgid "shape^voice state"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:664
-#: apps-src/apps/launcher/mkscript_controller.cpp:665
+#: apps-src/apps/launcher/mkscript_controller.cpp:644
+#: apps-src/apps/launcher/mkscript_controller.cpp:645
 msgid "shape^pose state"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:666
+#: apps-src/apps/launcher/mkscript_controller.cpp:646
 msgid "shape^edge"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:667
+#: apps-src/apps/launcher/mkscript_controller.cpp:647
 msgid "shape^text"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:670
+#: apps-src/apps/launcher/mkscript_controller.cpp:650
 msgid "file^From benchmark..."
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:681
+#: apps-src/apps/launcher/mkscript_controller.cpp:661
 msgid "Add to working"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:1087
+#: apps-src/apps/launcher/mkscript_controller.cpp:1067
 msgid "$key: $value"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2087
+#: apps-src/apps/launcher/mkscript_controller.cpp:2068
 msgid "load file fail. $type, $filename"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2093
+#: apps-src/apps/launcher/mkscript_controller.cpp:2074
 msgid "load file fail. $type, $short_filename, $full_filename"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2108
+#: apps-src/apps/launcher/mkscript_controller.cpp:2089
 msgid "Action script"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2303
+#: apps-src/apps/launcher/mkscript_controller.cpp:2288
 msgid "Any state appears at most once as the next state of another state."
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:2994
+#: apps-src/apps/launcher/mkscript_controller.cpp:2979
 msgid "Action copied to clipboard: $name"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3017
+#: apps-src/apps/launcher/mkscript_controller.cpp:3002
 msgid "Clipboard"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3024
+#: apps-src/apps/launcher/mkscript_controller.cpp:3009
 msgid "Action library"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3075
+#: apps-src/apps/launcher/mkscript_controller.cpp:3060
 msgid "A file with the same name exists in the working directory. Do you want to overwrite it?"
 msgstr ""
 
-#: apps-src/apps/launcher/mkscript_controller.cpp:3141
+#: apps-src/apps/launcher/mkscript_controller.cpp:3126
 msgid "Action flowchart"
 msgstr ""
 
